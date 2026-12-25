@@ -1,0 +1,1 @@
+aa2b7015417ae9ce20dc3785ba5fdcc5a039159bf967bb0078c95917dbba3b47 SHA-256 del archivo secreto con 60 lambda

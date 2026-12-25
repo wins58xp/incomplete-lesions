@@ -1,0 +1,6 @@
+Experimentos: 217440 de 217440 (20 semillas, 10872 por semilla) con 12 trabajadores
+Niveles de salud: 4 | "lesionada" en la familia S: 2/4
+Huella de la semilla 0: 7669143772162428390
+Huella de todo: 18390863751038845668
+Control: las 200 copias del circuito sano dan la misma huella en cada semilla y momento: true
+Escrito: parciales.csv

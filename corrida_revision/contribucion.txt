@@ -1,0 +1,14 @@
+referencia (muerto): parte media de fuerte 0.382
+ya no aprende      se equivoca a ratos  el artículo dice  60, con este ajuste  77
+ya no aprende      se calla a ratos     el artículo dice  53, con este ajuste  68
+ya no aprende      pierde unidades      el artículo dice  21, con este ajuste  19
+ya no aprende      todas rinden menos   el artículo dice  90, con este ajuste  92
+sigue aprendiendo  se equivoca a ratos  el artículo dice 100, con este ajuste 100
+sigue aprendiendo  se calla a ratos     el artículo dice 100, con este ajuste 100
+sigue aprendiendo  pierde unidades      el artículo dice   0, con este ajuste   0
+sigue aprendiendo  todas rinden menos   el artículo dice   0, con este ajuste   0
+error del método menor con 1/8 que con 1 (se equivoca a ratos, ya no aprende): 100 de 100
+
+real	8m52.755s
+user	17m28.753s
+sys	0m0.316s

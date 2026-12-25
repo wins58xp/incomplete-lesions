@@ -1,0 +1,101 @@
+pesos entrenados: huella 3946249334478431037
+máscara 4095, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.967
+   lamidas fuera de hora       1.000
+   caída sin premio           -0.982
+   precisión temporal          0.619
+   sorpresa con la luz         0.954
+   sorpresa con el sonido      0.924
+   ganancia por ensayo         0.858
+   huella: 3084232811552646322
+máscara 0, momento 0
+   ensayos hasta aprender    201.000
+   premios al final            0.000
+   lamidas fuera de hora       0.000
+   caída sin premio            0.000
+   precisión temporal          0.000
+   sorpresa con la luz         0.000
+   sorpresa con el sonido      0.000
+   ganancia por ensayo         0.000
+   huella: 1882974809436143103
+máscara 4094, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.267
+   lamidas fuera de hora       0.933
+   caída sin premio           -0.018
+   precisión temporal          0.045
+   sorpresa con la luz         0.267
+   sorpresa con el sonido      0.721
+   ganancia por ensayo         0.207
+   huella: 8246479373388997640
+máscara 4031, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.967
+   lamidas fuera de hora       1.000
+   caída sin premio           -0.975
+   precisión temporal          0.585
+   sorpresa con la luz         0.933
+   sorpresa con el sonido      0.929
+   ganancia por ensayo         0.858
+   huella: 3230178623659568007
+máscara 3135, momento 0
+   ensayos hasta aprender    201.000
+   premios al final            0.933
+   lamidas fuera de hora       9.700
+   caída sin premio            0.000
+   precisión temporal          0.000
+   sorpresa con la luz         0.000
+   sorpresa con el sonido      0.000
+   ganancia por ensayo         0.358
+   huella: 10397372615081015504
+máscara 4095, momento 1
+   premios justo después       1.000
+   premios al final            1.000
+   lamidas fuera de hora       0.600
+   caída sin premio           -0.991
+   precisión temporal          0.597
+   sorpresa con la luz         0.851
+   sorpresa con el sonido      0.953
+   ganancia por ensayo         0.912
+   huella: 2046346728641747476
+máscara 0, momento 1
+   premios justo después       0.000
+   premios al final            0.000
+   lamidas fuera de hora       0.000
+   caída sin premio            0.000
+   precisión temporal          0.000
+   sorpresa con la luz         0.000
+   sorpresa con el sonido      0.000
+   ganancia por ensayo         0.000
+   huella: 5435994280413614007
+máscara 4094, momento 1
+   premios justo después       0.200
+   premios al final            0.200
+   lamidas fuera de hora       1.200
+   caída sin premio            0.005
+   precisión temporal          0.016
+   sorpresa con la luz         0.125
+   sorpresa con el sonido      0.162
+   ganancia por ensayo         0.128
+   huella: 16070349336051188915
+máscara 4031, momento 1
+   premios justo después       1.000
+   premios al final            1.000
+   lamidas fuera de hora       0.633
+   caída sin premio           -1.017
+   precisión temporal          0.581
+   sorpresa con la luz         0.883
+   sorpresa con el sonido      0.982
+   ganancia por ensayo         0.910
+   huella: 18078428366573940975
+máscara 3135, momento 1
+   premios justo después       1.000
+   premios al final            1.000
+   lamidas fuera de hora       0.700
+   caída sin premio            0.000
+   precisión temporal          0.000
+   sorpresa con la luz         0.000
+   sorpresa con el sonido      0.000
+   ganancia por ensayo         0.907
+   huella: 8627242947987491016

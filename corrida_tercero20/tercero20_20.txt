@@ -1,0 +1,6 @@
+Tercer sistema con 20 módulos, Shapley por muestreo después de aprender: 20 individuos, 1000 órdenes cada uno, 2 trabajadores; retomados: 0
+Huella: 4423118247855944991
+D1. Red sana, ganancia: media 0.3176 [0.1870, 0.4107], negativos 0 de 20, p del signo 0.000002 (72.6 % de la mejor)
+D2. Celdas (módulo, medida) firmes con los 1000 órdenes: 4 de 80; firmes con el mismo signo en la mitad A: 4, en la B: 4; firmes con signos contrarios en las dos mitades: 0
+D2 se cumple: true
+D3. Eficiencia: mayor error 1.6653345369377348e-16 -> bajo 1e-9: true

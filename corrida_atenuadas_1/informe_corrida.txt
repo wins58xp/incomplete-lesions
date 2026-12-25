@@ -1,0 +1,7 @@
+Forma de la lesión: atenuada
+Experimentos: 10792 de 10792 (1 semillas, 10792 por semilla) con 2 trabajadores
+Niveles de salud: 4 | "lesionada" en la familia S: 2/4
+Huella de la semilla 0: 11206598764985691330
+Huella de todo: 11206598764985691330
+Control: las 10 copias del circuito sano dan la misma huella en cada semilla y momento: true
+Escrito: atenuadas.csv

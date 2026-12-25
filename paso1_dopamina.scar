@@ -1,0 +1,391 @@
+# Paso 1 del estudio de lesiones (INVESTIGACION.md, parte 2, sección 8): el ejemplo 357_dopamina de
+# Scar Nous, portado al lenguaje de hoy sin cambiar el modelo. Tiene que imprimir
+# exactamente lo mismo que el 357, más una huella de 64 bits al final.
+#
+# Lo que cambió respecto del 357:
+#   - `ceros` reserva el largo de una vez (`vec_new(n)`).
+#   - `valor` guarda la percepción anterior con `anterior.copiar(p.x)`, sobre el mismo
+#     Vec, en vez de armar uno nuevo en cada paso (`percibir_copia`, que ya no está).
+#   - `huella`: los bits de cada sorpresa y cada valor esperado de las tablas y de los
+#     pesos finales, en una sola cuenta de 64 bits (como en el ejemplo 393_tensor). Si el
+#     intérprete y el binario dan la misma huella, dieron los mismos números bit a bit.
+#
+# Lo que sigue igual, a propósito: tres regiones, la regla de aprendizaje local y las
+# seis afirmaciones. La sexta se cumple por construcción (sin sorpresas, `valor` no
+# llama a `acumular`): prueba que el cableado está bien, no es un hallazgo.
+#
+# --- Lo que sigue es el comentario original del 357 ---
+#
+# Dopamina y anticipación de la recompensa (14-11-2026). Tres regiones que se
+# hablan por canales reproducen lo que se midió en las neuronas de dopamina: la
+# "sorpresa" aparece primero cuando llega el premio, con el entrenamiento se
+# corre a la señal que lo anuncia, y si el premio no llega hay una caída justo
+# cuando se lo esperaba.
+#
+#   sentidos  arma cada ensayo de 25 pasos: en el paso 5 se prende una luz y en
+#             el 20 llega el premio. En cada paso le manda a `valor` lo que
+#             percibe (cuánto hace que se prendió la luz) y a `dopamina` el
+#             premio de ese paso.
+#   valor     estima cuánto premio espera de ahí en adelante: sus pesos por lo
+#             que percibe (`punto`). Es la única que aprende.
+#   dopamina  calcula la sorpresa: premio + lo que se espera ahora - lo que se
+#             esperaba un paso antes. Se la devuelve a `valor` y a main.
+#
+# El aprendizaje es una regla local: `pesos.acumular(percepción anterior,
+# tasa * sorpresa)`. `valor` solo usa lo que ella percibió y un número que le
+# llega por un canal; no hay cinta de derivadas ni memoria compartida.
+#
+# Después, sobre las mismas regiones: un premio más grande y uno más chico de lo
+# esperado; un sonido que anuncia la luz, que `sentidos` recibe en caliente
+# (inject_chan); y una lesión: `dopamina` termina y `valor` deja de aprender.
+#
+# Imprime todos los datos: la sorpresa y el valor esperado en cada uno de los 25
+# pasos de los ensayos que importan, y al final la respuesta del estudio, con
+# cada afirmación comprobada sobre esos números. Con el argumento `csv` imprime
+# además los 150 ensayos del aprendizaje, paso por paso (ensayo,paso,sorpresa,
+# valor), para graficarlos.
+#
+# Cada región espera lo que necesita de las otras, así que el resultado no
+# depende de cómo se reparten los núcleos: es el mismo en cada corrida, en el
+# intérprete y en el binario.
+
+use "text"
+
+struct Percepcion {
+    x: Vec<f32>
+}
+
+fn pasos() -> i32 { return 25 }
+fn paso_luz() -> i32 { return 5 }
+fn paso_premio() -> i32 { return 20 }
+
+fn ceros(n: i32) -> Vec<f32> {
+    let v: Vec<f32> = vec_new(n)
+    for i in 0..n {
+        v.push(0.0)
+    }
+    return v
+}
+
+# Lo que se percibe en el paso t: dos líneas de tiempo, una por señal. En cada
+# una hay un solo 1.0, en la posición "cuántos pasos hace que empezó", desde que
+# la señal empieza hasta el paso anterior al premio. Sin señal, todo ceros.
+fn percibir(t: i32, paso_sonido: i32) -> Vec<f32> {
+    let x = ceros(2 * pasos())
+    if t >= paso_luz() and t < paso_premio() {
+        x[t - paso_luz()] = 1.0
+    }
+    if paso_sonido >= 0 and t >= paso_sonido and t < paso_premio() {
+        x[pasos() + t - paso_sonido] = 1.0
+    }
+    return x
+}
+
+# Cada orden es un ensayo: el tamaño de su premio (0.0: no hay premio). Un canal
+# inyectado en caliente trae el paso en que empieza a sonar un sonido.
+task sentidos(ordenes: Chan<f32>, percepciones: Chan<Percepcion>, premios: Chan<f32>) accepts Chan<i32> -> i32 {
+    let mut paso_sonido = -1
+    let mut ensayos = 0
+    while let Some(premio) = ordenes.recv() {
+        let mut nuevo: Option<Chan<i32>> = accept_chan()
+        while let Some(canal) = nuevo {
+            nuevo = None
+            while let Some(p) = canal.recv() {
+                paso_sonido = p
+            }
+        }
+        for t in 0..pasos() {
+            percepciones.send(Percepcion { x: percibir(t, paso_sonido) })
+            if t == paso_premio() {
+                premios.send(premio)
+            } else {
+                premios.send(0.0)
+            }
+        }
+        ensayos = ensayos + 1
+    }
+    percepciones.close()
+    return ensayos
+}
+
+# Estima el premio que viene y aprende de la sorpresa que le devuelve dopamina.
+# Si dopamina ya no está (su canal se cerró), sigue estimando pero no aprende.
+task valor(percepciones: Chan<Percepcion>, a_dopamina: Chan<f32>, a_main: Chan<f32>,
+           sorpresas: Chan<f32>, tasa: f32) -> Vec<f32> {
+    let pesos = ceros(2 * pasos())
+    let mut anterior = ceros(2 * pasos())
+    while let Some(p) = percepciones.recv() {
+        let v = pesos.dot(p.x)
+        a_dopamina.send(v)
+        a_main.send(v)
+        match sorpresas.recv() {
+            Some(d) => {
+                pesos.accumulate(anterior, tasa * d)
+            }
+            None => {}
+        }
+        anterior.copy_from(p.x)
+    }
+    return pesos
+}
+
+# La sorpresa de cada paso. Vive mientras main le mande una ficha por ensayo;
+# cuando ese canal se cierra, termina (la lesión) y cierra el de las sorpresas.
+task dopamina(vida: Chan<i32>, premios: Chan<f32>, valores: Chan<f32>, sorpresas: Chan<f32>,
+              registro: Chan<f32>, descuento: f32) -> i32 {
+    let mut antes: f32 = 0.0
+    let mut ensayos = 0
+    while let Some(ficha) = vida.recv() {
+        for t in 0..pasos() {
+            let r = premios.recv().unwrap_or(0.0)
+            let v = valores.recv().unwrap_or(0.0)
+            let d = r + descuento * v - antes
+            antes = v
+            sorpresas.send(d)
+            registro.send(d)
+        }
+        ensayos = ensayos + ficha
+    }
+    sorpresas.close()
+    return ensayos
+}
+
+struct Ensayo {
+    sorpresa: Vec<f32>
+    valor: Vec<f32>
+}
+
+# Un ensayo completo, visto desde afuera: la sorpresa y el valor de cada paso.
+fn ensayo(premio: f32, viva: bool, vida: Chan<i32>, ordenes: Chan<f32>, registro: Chan<f32>,
+          valores: Chan<f32>) -> Ensayo {
+    if viva {
+        vida.send(1)
+    }
+    ordenes.send(premio)
+    let e = Ensayo { sorpresa: vec_new(), valor: vec_new() }
+    for t in 0..pasos() {
+        if viva {
+            e.sorpresa.push(registro.recv().unwrap_or(0.0))
+        }
+        e.valor.push(valores.recv().unwrap_or(0.0))
+    }
+    return e
+}
+
+fn num(x: f32) -> str {
+    let mut t = text.to_fixed(to_f64(x), 2)
+    if t == "-0.00" {
+        t = "0.00"
+    }
+    return text.pad_left(t, 9, " ")
+}
+
+fn marca(t: i32, paso_sonido: i32) -> str {
+    if t == paso_sonido {
+        return "  <- sonido"
+    }
+    if t == paso_luz() {
+        return "  <- luz"
+    }
+    if t == paso_premio() {
+        return "  <- premio"
+    }
+    return ""
+}
+
+# Una tabla con una columna por ensayo y una fila por paso. `que`: 0 la
+# sorpresa, 1 el valor esperado.
+fn tabla(titulo: str, columnas: Vec<str>, ensayos: Vec<Ensayo>, que: i32, paso_sonido: i32) {
+    print(titulo)
+    let mut cabeza = "  paso"
+    for k in 0..columnas.len() {
+        match columnas.get(k) {
+            Some(nombre) => { cabeza = cabeza + text.pad_left(nombre, 9, " ") }
+            None => {}
+        }
+    }
+    print(cabeza)
+    for t in 0..pasos() {
+        let mut fila = text.pad_left(text.to_fixed(to_f64(t), 0), 6, " ")
+        for k in 0..ensayos.len() {
+            if que == 0 {
+                fila = fila + num(ensayos[k].sorpresa[t])
+            } else {
+                fila = fila + num(ensayos[k].valor[t])
+            }
+        }
+        print(fila + marca(t, paso_sonido))
+    }
+}
+
+# FNV-1a de 64 bits sobre los bits de cada número: cambia si cambia un solo bit.
+fn huella_de(h0: u64, v: Vec<f32>) -> u64 {
+    let mut h = h0
+    for x in v {
+        h = wrapping_mul(h ^ to_u64(bits_f32(x)), 1099511628211)
+    }
+    return h
+}
+
+fn huella_ensayos(h0: u64, ensayos: Vec<Ensayo>) -> u64 {
+    let mut h = h0
+    for k in 0..ensayos.len() {
+        h = huella_de(h, ensayos[k].sorpresa)
+        h = huella_de(h, ensayos[k].valor)
+    }
+    return h
+}
+
+fn cerca(x: f32, y: f32) -> bool {
+    let d = x - y
+    return d < 0.05 and d > -0.05
+}
+
+fn main() {
+    let mut con_csv = false
+    match arg(0) {
+        Some(a) => { con_csv = a == "csv" }
+        None => {}
+    }
+    let ordenes: Chan<f32> = chan_new()
+    let percepciones: Chan<Percepcion> = chan_new()
+    let premios: Chan<f32> = chan_new()
+    let valores_dopamina: Chan<f32> = chan_new()
+    let valores_main: Chan<f32> = chan_new()
+    let sorpresas: Chan<f32> = chan_new()
+    let registro: Chan<f32> = chan_new()
+    let vida: Chan<i32> = chan_new()
+    let hs = spawn sentidos(ordenes, percepciones, premios)
+    let hv = spawn valor(percepciones, valores_dopamina, valores_main, sorpresas, 0.5)
+    let hd = spawn dopamina(vida, premios, valores_dopamina, sorpresas, registro, 1.0)
+    print("Parámetros: 25 pasos por ensayo, luz en el paso 5, premio de 1.0 en el paso 20,")
+    print("tasa de aprendizaje 0.5, sin descuento. Pesos iniciales en 0.")
+    print("")
+
+    # 1. aprender: luz en el paso 5, premio en el 20
+    let fase1: Vec<Ensayo> = vec_new()
+    let mut primero_en_la_luz = -1
+    let mut ultimo_en_el_premio = -1
+    if con_csv {
+        print("CSV ensayo,paso,sorpresa,valor")
+    }
+    for n in 1..151 {
+        let e = ensayo(1.0, true, vida, ordenes, registro, valores_main)
+        if con_csv {
+            for t in 0..pasos() {
+                print("CSV", n, t, e.sorpresa[t], e.valor[t])
+            }
+        }
+        if primero_en_la_luz < 0 and e.sorpresa[paso_luz()] > 0.5 {
+            primero_en_la_luz = n
+        }
+        if e.sorpresa[paso_premio()] > 0.5 {
+            ultimo_en_el_premio = n
+        }
+        if n == 1 or n == 10 or n == 30 or n == 60 or n == 150 {
+            fase1.push(e)
+        }
+    }
+    let columnas1: Vec<str> = ["ens. 1", "ens. 10", "ens. 30", "ens. 60", "ens. 150"]
+    tabla("== 1. Aprendizaje. Sorpresa (señal de dopamina) en cada paso", columnas1, fase1, 0, -1)
+    print("")
+    tabla("== 1b. Valor esperado en cada paso", columnas1, fase1, 1, -1)
+    print("")
+    print("Último ensayo con sorpresa mayor que 0.5 al llegar el premio:", ultimo_en_el_premio)
+    print("Primer ensayo con sorpresa mayor que 0.5 al prenderse la luz:", primero_en_la_luz)
+    print("")
+
+    # 2. el premio no llega, o llega distinto de lo esperado
+    let fase2: Vec<Ensayo> = vec_new()
+    fase2.push(ensayo(0.0, true, vida, ordenes, registro, valores_main))
+    for n in 0..15 {
+        ensayo(1.0, true, vida, ordenes, registro, valores_main)
+    }
+    fase2.push(ensayo(2.0, true, vida, ordenes, registro, valores_main))
+    for n in 0..15 {
+        ensayo(1.0, true, vida, ordenes, registro, valores_main)
+    }
+    fase2.push(ensayo(0.5, true, vida, ordenes, registro, valores_main))
+    for n in 0..15 {
+        ensayo(1.0, true, vida, ordenes, registro, valores_main)
+    }
+    let columnas2: Vec<str> = ["sin", "doble", "mitad"]
+    tabla("== 2. Premio distinto del esperado (ya entrenada). Sorpresa en cada paso", columnas2, fase2, 0, -1)
+    print("(entre una prueba y la siguiente, 15 ensayos normales para volver a lo aprendido)")
+    print("")
+
+    # 3. un sonido en el paso 2 anuncia la luz: sentidos lo recibe en caliente
+    let aviso: Chan<i32> = chan_new()
+    aviso.send(2)
+    aviso.close()
+    let r = inject_chan(hs, aviso)
+    if r.is_err() {
+        print("no se pudo inyectar:", r.err())
+    }
+    let fase3: Vec<Ensayo> = vec_new()
+    for n in 1..101 {
+        let e = ensayo(1.0, true, vida, ordenes, registro, valores_main)
+        if n == 1 or n == 10 or n == 30 or n == 100 {
+            fase3.push(e)
+        }
+    }
+    let columnas3: Vec<str> = ["ens. 1", "ens. 10", "ens. 30", "ens. 100"]
+    tabla("== 3. Un sonido en el paso 2 anuncia la luz (canal inyectado en caliente). Sorpresa", columnas3,
+          fase3, 0, 2)
+    print("")
+
+    # 4. lesión: dopamina termina. El premio se duplica, pero valor ya no aprende
+    vida.close()
+    let ensayos_dopamina = hd.join()
+    let fase4: Vec<Ensayo> = vec_new()
+    fase4.push(ensayo(2.0, false, vida, ordenes, registro, valores_main))
+    for n in 0..19 {
+        ensayo(2.0, false, vida, ordenes, registro, valores_main)
+    }
+    fase4.push(ensayo(2.0, false, vida, ordenes, registro, valores_main))
+    let columnas4: Vec<str> = ["ens. 1", "ens. 21"]
+    tabla("== 4. Lesión: dopamina termina y el premio pasa a ser doble. Valor esperado", columnas4, fase4, 1, 2)
+    print("dopamina vivió", ensayos_dopamina, "ensayos")
+    print("")
+
+    ordenes.close()
+    let ensayos = hs.join()
+    let pesos = hv.join()
+
+    # la respuesta, comprobada sobre los números de arriba
+    let l = paso_luz()
+    let p = paso_premio()
+    print("== RESPUESTA DEL ESTUDIO")
+    print("Pregunta: ¿tres regiones que solo se hablan por canales, con una regla de aprendizaje")
+    print("local, reproducen el patrón de la señal de dopamina al anticipar una recompensa?")
+    let a1 = cerca(fase1[0].sorpresa[p], 1.0) and cerca(fase1[0].sorpresa[l], 0.0)
+    print("1. Antes de aprender, la sorpresa está en el premio y no en la luz:", a1)
+    let a2 = cerca(fase1[4].sorpresa[l], 1.0) and cerca(fase1[4].sorpresa[p], 0.0)
+    print("2. Después de aprender, está en la luz y el premio ya no sorprende:", a2)
+    let a3 = cerca(fase2[0].sorpresa[p], -1.0)
+    print("3. Si el premio no llega, hay una caída justo en su paso:", a3)
+    let a4 = cerca(fase2[1].sorpresa[p], 1.0) and cerca(fase2[2].sorpresa[p], -0.5)
+    print("4. La sorpresa es la diferencia con lo esperado (doble: +1.0, mitad: -0.5):", a4)
+    let a5 = cerca(fase3[3].sorpresa[2], 1.0) and cerca(fase3[3].sorpresa[l], 0.0)
+    print("5. Con un sonido que anuncia la luz, la sorpresa se corre al sonido:", a5)
+    let mut a6 = true
+    for t in 0..pasos() {
+        if fase4[0].valor[t] != fase4[1].valor[t] {
+            a6 = false
+        }
+    }
+    print("6. Sin dopamina, lo aprendido queda igual aunque el premio cambie:", a6)
+    if a1 and a2 and a3 and a4 and a5 and a6 {
+        print("Respuesta: sí. Las seis se cumplen.")
+    } else {
+        print("Respuesta: no del todo. Alguna de las seis no se cumple.")
+    }
+    print("(sentidos armó", ensayos, "ensayos; valor terminó con", pesos.len(), "pesos)")
+    let mut h: u64 = 14695981039346656037
+    h = huella_ensayos(h, fase1)
+    h = huella_ensayos(h, fase2)
+    h = huella_ensayos(h, fase3)
+    h = huella_ensayos(h, fase4)
+    h = huella_de(h, pesos)
+    print("huella:", h)
+}

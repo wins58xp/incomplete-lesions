@@ -1,0 +1,42 @@
+== Datos reales: 226 pacientes, 12 territorios arteriales (sin LVL, que es el ventrículo)
+-- R1. R2 fuera de muestra (10 partes, 20 repeticiones: media, menor y mayor)
+   territorios, gamma elegido     0.500   (0.489 a 0.512)
+   territorios, gamma = 1         0.456   (0.444 a 0.468)
+   territorios, dañado sí o no    0.455   (0.433 a 0.470)
+   edad y volumen                 0.430   (0.422 a 0.438)
+   ganancia de R2 sobre edad y volumen: 0.070 (IC 95 % 0.016 a 0.120)
+-- R2. ¿La pérdida es proporcional al daño?
+   gamma = 0.42 (IC 95 % 0.25 a 0.59; menor que 1 en 100.0 % de los remuestreos, mayor en 0.0 %)
+   C = 2.15 (IC 95 % 1.67 a 2.74)
+   si la verdad fuera gamma = 1: gamma estimado 0.59 a 1.41, mediana 1.00; C 0.57 a 1.75
+   p bilateral = 0.0080
+   perfil (gamma: R2 en la muestra): 0.25: 0.533  0.30: 0.538  0.35: 0.542  0.42: 0.544  0.50: 0.543  0.59: 0.538  0.71: 0.529  0.84: 0.517  1.00: 0.501  1.19: 0.482  1.41: 0.461  1.68: 0.439  2.00: 0.416  2.38: 0.393  2.83: 0.370  3.36: 0.349  4.00: 0.329  4.76: 0.310  5.66: 0.292  6.73: 0.275  8.00: 0.258
+-- R3. La ínsula sola
+   pérdida con la mitad dañada: 5.2 puntos; con toda: -6.3
+   K = 8.3 (IC 95 % -0.4 a 17.3); p bilateral = 0.0440
+   con Holm (2 pruebas): gamma p = 0.0160; K p = 0.0440
+-- Mapas (Shapley en puntos de WAB; parte = porcentaje del mapa)
+   territorio  típica  n>=0,5   todo (IC 95 %)            parcial (IC 95 %)        parte todo  parte parcial
+   MCATL        0.29      22    25.6 (    0.0 a 40.8)        15.3 (  0.0 a 23.6)       22.8 %        23.9 %
+   MCAPL        0.28      45    24.9 (    4.9 a 38.3)        14.6 (  3.4 a 22.5)       22.2 %        22.8 %
+   LLSL         0.24      25    23.4 (    0.7 a 37.7)        12.8 (  0.5 a 20.1)       20.8 %        20.1 %
+   MCAFL        0.27      25    22.3 (    2.9 a 35.2)        12.8 (  1.8 a 21.1)       19.9 %        20.1 %
+   MCAOL        0.28      18    10.5 (    0.0 a 23.0)         6.1 (  0.0 a 15.6)        9.3 %         9.6 %
+   PCTPL        0.10       0     5.5 (    0.0 a 40.5)         2.1 (  0.0 a 14.3)        4.9 %         3.3 %
+   MCAIL        0.65     104     0.1 (    0.0 a 20.8)         0.1 (  0.0 a 18.3)        0.1 %         0.2 %
+   ACAL         0.13       1     0.0 (    0.0 a 22.1)         0.0 (  0.0 a 10.8)        0.0 %         0.0 %
+   MLSL         0.12       0     0.0 (    0.0 a 12.1)         0.0 (   0.0 a 5.2)        0.0 %         0.0 %
+   PCATL        0.13       4     0.0 (    0.0 a 15.8)         0.0 (   0.0 a 8.2)        0.0 %         0.0 %
+   PCAOL        0.10       1     0.0 (    0.0 a 16.9)         0.0 (   0.0 a 7.0)        0.0 %         0.0 %
+   ACTPL        0.13       0     0.0 (    0.0 a 20.3)         0.0 (  0.0 a 10.8)        0.0 %         0.0 %
+   control: diferencia con la fórmula cerrada bajo 1e-9: True; eficiencia bajo 1e-9: True
+-- R4. Parte de la ínsula: parcial menos todo = 0.1 puntos (IC 95 % 0.0 a 6.4)
+   con gamma = 1 sería 6.7 (aritmética)
+-- R5 (exploratoria). Tiempo desde el infarto (mediana 721 días)
+   gamma: tarde 0.25 (n = 113), temprano 0.59 (n = 113); p por permutación = 0.078
+-- Sensibilidad
+   con LVL (13):            gamma = 0.42 (IC 95 % 0.25 a 0.59); LVL: 0.0 puntos
+   sin beta >= 0:           gamma = 0.50 (IC 95 % 0.25 a 0.84); negativos: ACAL -3.2, MLSL -10.7, MCAIL -4.5, PCATL -6.6, PCAOL -2.4, ACTPL -9.7
+   salida logística:        gamma = 0.25 (IC 95 % 0.25 a 0.50); C = 2.45 (IC 95 % 2.08 a 3.39; 300 remuestreos)
+     R2 en la muestra: aditivo 0.544, logístico 0.558
+     parte de cada territorio (todo / parcial): MCAPL 26/25, MCATL 19/19, MCAFL 16/16, LLSL 15/15, MCAOL 8/8, MCAIL 7/9, ACTPL 5/4, ACAL 4/3, PCTPL 0/0, MLSL 0/0, PCATL 0/0, PCAOL 0/0

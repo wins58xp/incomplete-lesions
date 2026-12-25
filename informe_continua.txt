@@ -1,0 +1,171 @@
+== A. El circuito: reparto dentro de cada grupo, con el resto sano (20 individuos, m = 4)
+   control de eficiencia bajo 1e-9: True
+   control: todo o nada igual en las dos formas: True
+-- precisión temporal, lesión antes de aprender (medias)
+   región         todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua | atenuada por tramo (0-1/4, 1/4-2/4, 2/4-3/4, 3/4-1)
+   reloj_luz            0.530 |                  0.421     0.530 |              0.198     0.530 |  0.174  0.158  0.124  0.074
+   reloj_sonido         0.000 |                  0.000     0.000 |              0.000     0.000 |  0.000  0.000  0.000  0.000
+   valor_1              0.069 |                  0.127     0.101 |              0.049     0.060 | -0.001  0.010  0.024  0.027
+   valor_2              0.071 |                  0.108     0.088 |              0.044     0.062 |  0.003  0.013  0.022  0.024
+   valor_3              0.366 |                  0.147     0.212 |              0.006     0.359 |  0.296  0.050 -0.005  0.018
+   valor_4             -0.017 |                  0.121     0.088 |              0.065     0.008 | -0.020 -0.027  0.034  0.021
+   dopamina_1           0.143 |                  0.013     0.058 |             -0.000     0.140 |  0.143 -0.000 -0.001 -0.001
+   dopamina_2           0.141 |                  0.015     0.222 |              0.001     0.146 |  0.141  0.001  0.002  0.002
+   dopamina_3           0.147 |                  0.027     0.112 |              0.000     0.149 |  0.147  0.000  0.001  0.001
+   dopamina_4           0.144 |                  0.012     0.183 |             -0.001     0.140 |  0.144 -0.001 -0.002 -0.002
+   actor_1              0.275 |                  0.085     0.234 |              0.087     0.293 |  0.054  0.157  0.083 -0.002
+   actor_2              0.250 |                  0.056     0.291 |              0.077     0.233 |  0.057  0.093  0.078  0.005
+-- precisión temporal, lesión después de aprender (medias)
+   región         todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua | atenuada por tramo (0-1/4, 1/4-2/4, 2/4-3/4, 3/4-1)
+   reloj_luz            0.509 |                  0.398     0.509 |              0.154     0.509 |  0.270  0.086  0.073  0.080
+   reloj_sonido         0.000 |                  0.000     0.000 |              0.000     0.000 |  0.000  0.000  0.000  0.000
+   valor_1              0.067 |                  0.102     0.079 |              0.027     0.070 |  0.027  0.016  0.017  0.010
+   valor_2              0.069 |                  0.110     0.095 |              0.036     0.062 |  0.018  0.007  0.020  0.017
+   valor_3              0.352 |                  0.180     0.204 |              0.040     0.251 |  0.182  0.038  0.016  0.015
+   valor_4             -0.020 |                  0.095     0.091 |             -0.002     0.085 |  0.100 -0.020 -0.015  0.020
+   dopamina_1           0.145 |                  0.005     0.244 |             -0.000     0.144 |  0.145 -0.000 -0.000  0.000
+   dopamina_2           0.150 |                  0.017     0.110 |              0.001     0.151 |  0.150  0.001  0.000  0.000
+   dopamina_3           0.142 |                  0.013     0.089 |             -0.003     0.136 |  0.142 -0.003 -0.002 -0.001
+   dopamina_4           0.145 |                  0.012     0.139 |              0.002     0.150 |  0.145  0.002  0.002  0.001
+   actor_1              0.281 |                  0.144     0.282 |              0.009     0.283 |  0.166  0.108  0.006  0.002
+   actor_2              0.201 |                  0.062     0.200 |              0.009     0.199 |  0.139  0.051  0.011 -0.002
+-- ganancia, lesión antes de aprender (medias)
+   región         todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua | atenuada por tramo (0-1/4, 1/4-2/4, 2/4-3/4, 3/4-1)
+   reloj_luz            0.762 |                  0.374     0.762 |              0.385     0.762 |  0.037  0.340  0.296  0.089
+   reloj_sonido         0.000 |                  0.000     0.000 |              0.000     0.000 |  0.000  0.000  0.000  0.000
+   valor_1             -0.001 |                  0.003    -0.002 |              0.000    -0.002 |  0.002 -0.003 -0.001 -0.000
+   valor_2              0.001 |                  0.021    -0.019 |              0.001    -0.006 | -0.001 -0.006  0.003 -0.002
+   valor_3             -0.018 |                  0.005    -0.013 |             -0.003    -0.004 | -0.004 -0.004  0.002  0.001
+   valor_4              0.004 |                  0.009     0.018 |             -0.001    -0.002 |  0.001  0.002 -0.003 -0.002
+   dopamina_1           0.129 |                  0.004     0.143 |             -0.001     0.132 |  0.129 -0.001  0.002  0.001
+   dopamina_2           0.127 |                  0.003     0.130 |             -0.000     0.123 |  0.127 -0.000 -0.002 -0.002
+   dopamina_3           0.128 |                  0.007     0.126 |              0.001     0.127 |  0.128  0.001 -0.001  0.000
+   dopamina_4           0.127 |                  0.001     0.113 |              0.001     0.129 |  0.127  0.001  0.001  0.001
+   actor_1              0.436 |                  0.191     0.411 |              0.213     0.449 |  0.055  0.185  0.165  0.043
+   actor_2              0.408 |                  0.146     0.432 |              0.178     0.395 |  0.092  0.121  0.138  0.044
+-- ganancia, lesión después de aprender (medias)
+   región         todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua | atenuada por tramo (0-1/4, 1/4-2/4, 2/4-3/4, 3/4-1)
+   reloj_luz            0.747 |                  0.401     0.747 |              0.166     0.747 |  0.308  0.273  0.109  0.057
+   reloj_sonido         0.000 |                  0.000     0.000 |              0.000     0.000 |  0.000  0.000  0.000  0.000
+   valor_1              0.003 |                  0.001    -0.003 |              0.001    -0.000 |  0.001 -0.001 -0.001  0.000
+   valor_2             -0.007 |                 -0.003     0.001 |             -0.002    -0.004 |  0.000 -0.003 -0.001 -0.000
+   valor_3             -0.010 |                  0.000    -0.004 |             -0.004     0.000 |  0.002  0.001 -0.003  0.001
+   valor_4              0.009 |                  0.005     0.002 |              0.001    -0.000 |  0.001 -0.000  0.000 -0.001
+   dopamina_1           0.004 |                  0.002     0.005 |              0.000     0.005 |  0.004  0.000  0.000 -0.000
+   dopamina_2           0.005 |                  0.001     0.002 |              0.001     0.005 |  0.005  0.001 -0.000  0.000
+   dopamina_3           0.003 |                 -0.000     0.006 |             -0.000     0.003 |  0.003 -0.000  0.000  0.000
+   dopamina_4           0.004 |                 -0.000     0.003 |             -0.001     0.003 |  0.004 -0.001 -0.000 -0.000
+   actor_1              0.504 |                  0.274     0.528 |              0.098     0.526 |  0.257  0.172  0.066  0.030
+   actor_2              0.381 |                  0.151     0.358 |              0.069     0.359 |  0.169  0.120  0.047  0.024
+   m = 4 contra m = 2 en la precisión temporal: la mayor diferencia media de un grupo es 0.064
+   m = 4 contra m = 2 en la ganancia: la mayor diferencia media de un grupo es 0.081
+-- Después de ver el resultado (no confirmatorio): la continua contra la de todo o nada, precisión temporal
+   intermitente, lesión antes de aprender: distancia al mapa de todo o nada (suma de |diferencias| de las 4 de valor) 0.341
+      valor_3: media -0.154 (-0.299 a -0.028), positivos 0 de 20; p sin corregir 1.9e-06
+      valor_4: media +0.104 (-0.004 a +0.241), positivos 19 de 20; p sin corregir 4e-05
+   atenuada, lesión antes de aprender: distancia al mapa de todo o nada (suma de |diferencias| de las 4 de valor) 0.068
+      valor_3: media -0.006 (-0.043 a +0.065), positivos 5 de 20; p sin corregir 0.041
+      valor_4: media +0.025 (-0.027 a +0.071), positivos 19 de 20; p sin corregir 4e-05
+   intermitente, lesión después de aprender: distancia al mapa de todo o nada (suma de |diferencias| de las 4 de valor) 0.335
+      valor_3: media -0.148 (-0.322 a -0.006), positivos 0 de 20; p sin corregir 1.9e-06
+      valor_4: media +0.111 (+0.027 a +0.198), positivos 20 de 20; p sin corregir 1.9e-06
+   atenuada, lesión después de aprender: distancia al mapa de todo o nada (suma de |diferencias| de las 4 de valor) 0.248
+      valor_3: media -0.100 (-0.128 a -0.054), positivos 0 de 20; p sin corregir 1.9e-06
+      valor_4: media +0.106 (+0.040 a +0.164), positivos 20 de 20; p sin corregir 1.9e-06
+
+== B. La red de módulos: 76800 experimentos (72560 distintos), 20 individuos
+   huella de todo: 4373270343309694294
+   control: copias del mismo experimento con distinta huella: 0
+   control de eficiencia bajo 1e-8 (los CSV tienen 9 decimales): True
+   control: contra los Shapley publicados (todo o nada y los dos mapas a 2/4): mayor diferencia 0.000000
+   control: contra los Shapley por tramo de modulos.scar, diferencia bajo 1e-8: True
+   convergencia, diferencia media con m = 8: m = 1: 0.2370, m = 2: 0.1834, m = 4: 0.0639; m = 4 bajo 0,02: False
+-- precisión total, lesión antes de aprender (medias)
+   módulo    todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua
+   par_1           0.096 |                  0.037     0.116 |              0.005     0.121
+   par_2           0.082 |                  0.028     0.097 |              0.005     0.103
+   fuerte          0.703 |                  0.355     0.684 |             -0.000     0.669
+   debil           0.008 |                  0.000     0.009 |             -0.000    -0.000
+   general         0.112 |                  0.039     0.092 |              0.005     0.104
+   ruido          -0.005 |                 -0.001    -0.003 |             -0.001    -0.002
+-- precisión total, lesión después de aprender (medias)
+   módulo    todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua
+   par_1           0.124 |                  0.491     0.148 |              0.758     0.578
+   par_2           0.119 |                  0.385     0.121 |              0.330    -0.067
+   fuerte          0.659 |                  0.336     0.662 |              0.299     0.652
+   debil           0.015 |                  0.005     0.013 |              0.003     0.015
+   general         0.076 |                  0.292     0.050 |              0.214    -0.172
+   ruido           0.002 |                  0.002     0.001 |              0.010    -0.010
+-- precisión en a y b, lesión antes de aprender (medias)
+   módulo    todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua
+   par_1           0.296 |                  0.113     0.352 |              0.015     0.362
+   par_2           0.247 |                  0.084     0.293 |              0.016     0.312
+   fuerte          0.129 |                  0.063     0.078 |             -0.002     0.034
+   debil          -0.002 |                 -0.006    -0.003 |             -0.001    -0.034
+   general         0.317 |                  0.117     0.261 |              0.017     0.305
+   ruido          -0.014 |                 -0.004    -0.007 |             -0.002    -0.005
+-- precisión en a y b, lesión después de aprender (medias)
+   módulo    todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua
+   par_1           0.364 |                  1.453     0.352 |              2.036     1.732
+   par_2           0.386 |                  1.166     0.434 |              0.792    -0.597
+   fuerte          0.000 |                  0.000     0.000 |              0.000     0.000
+   debil           0.000 |                  0.000     0.000 |              0.000     0.000
+   general         0.224 |                  0.876     0.187 |              0.613    -0.162
+   ruido           0.000 |                  0.001     0.000 |              0.000     0.000
+-- precisión en c, lesión antes de aprender (medias)
+   módulo    todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua
+   par_1           0.000 |                  0.009     0.008 |              0.000     0.000
+   par_2           0.000 |                  0.004     0.003 |             -0.000     0.000
+   fuerte          1.000 |                  0.504     0.998 |              0.000     1.000
+   debil           0.000 |                  0.000     0.002 |             -0.000     0.000
+   general         0.000 |                  0.002    -0.009 |              0.000     0.000
+   ruido          -0.000 |                 -0.001    -0.003 |             -0.000    -0.000
+-- precisión en c, lesión después de aprender (medias)
+   módulo    todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua
+   par_1           0.000 |                  0.458     0.009 |              0.000     0.000
+   par_2           0.000 |                  0.361     0.011 |              0.000     0.000
+   fuerte          1.000 |                  0.486     0.982 |              0.454     1.000
+   debil           0.000 |                  0.000    -0.000 |              0.000     0.000
+   general         0.000 |                  0.259    -0.000 |              0.000     0.000
+   ruido           0.000 |                  0.002    -0.001 |              0.000     0.000
+-- precisión en d, lesión antes de aprender (medias)
+   módulo    todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua
+   par_1           0.004 |                  0.428     0.378 |              0.000     0.030
+   par_2           0.009 |                  0.233    -0.014 |              0.002     0.019
+   fuerte          0.025 |                  0.164     0.001 |             -0.000     0.019
+   debil           0.489 |                  0.201     0.566 |             -0.000     0.559
+   general         0.469 |                  0.284     0.206 |             -0.002     0.370
+   ruido           0.001 |                 -0.034    -0.142 |             -0.000     0.000
+-- precisión en d, lesión después de aprender (medias)
+   módulo    todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua
+   par_1           0.000 |                 20.391    -0.864 |              0.000     0.000
+   par_2           0.000 |                 15.770     0.089 |              0.000     0.000
+   fuerte          0.000 |                  0.001    -0.004 |              0.000     0.000
+   debil           0.927 |                  0.452     0.826 |              0.191     1.030
+   general         0.069 |                 11.527     0.979 |              0.069    -0.033
+   ruido           0.000 |                  0.055    -0.029 |              0.000     0.000
+-- dónde está el valor de `fuerte` (precisión en c, antes de aprender): lo que suma cada octavo de salud
+   intermitente  0.128  0.124  0.119  0.128  0.130  0.123  0.119  0.127
+   atenuada      1.000 -0.000 -0.000  0.000 -0.000  0.000 -0.000 -0.000
+   parte bajo 1/4 de salud: intermitente 0.253, atenuada 1.000
+-- T1. Después de aprender, intermitente, precisión total: continua menos todo o nada
+   par_1    media +0.024 (-0.058 a +0.179), positivos 11 de 20; p (Holm, 6) = 1.000
+   par_2    media +0.001 (-0.181 a +0.139), positivos 10 de 20; p (Holm, 6) = 1.000
+   fuerte   media +0.003 (-0.103 a +0.082), positivos 12 de 20; p (Holm, 6) = 1.000
+   debil    media -0.002 (-0.013 a +0.011), positivos 10 de 20; p (Holm, 6) = 1.000
+   general  media -0.026 (-0.123 a +0.098), positivos 9 de 20; p (Holm, 6) = 1.000
+   ruido    media -0.001 (-0.016 a +0.005), positivos 8 de 20; p (Holm, 6) = 1.000
+   T1 se cumple: False
+-- X1 (exploratoria). Distancia entre los mapas atenuado e intermitente, precisión total, antes de aprender
+   a 2/4: 0.475; continua: 0.164; diferencia media -0.311 (-0.486 a -0.152), positivos 0 de 20; p sin corregir 1.9e-06
+-- Después de ver el resultado (no confirmatorio)
+   convergencia, |m = 8 menos m = 4| media, por medida (antes / después de aprender): precisión total 0.015 / 0.010; precisión en a y b 0.044 / 0.013; precisión en c 0.006 / 0.006; precisión en d 0.251 / 0.167
+   T1: Owen en los mismos 8 tramos contra Shapley, sin azar: mayor diferencia 0.0000
+   T1: media / error estándar de lo medido menos Shapley: par_1 +1.6, par_2 +0.1, fuerte +0.2, debil -1.1, general -2.2, ruido -0.9
+   distancia al mapa de todo o nada (como en X1), precisión total, antes de aprender: intermitente 0.164; atenuada 0.151
+   distancia al mapa de todo o nada (como en X1), precisión total, después de aprender: intermitente 0.223; atenuada 3.030
+
+== RESPUESTAS (Holm sobre 3)
+   V1. valor_3, atenuada: continua menos la mitad de todo o nada (se espera +): media +0.177 (+0.136 a +0.266), positivos 20 de 20; p 1.9e-06, corregido 5.7e-06; se cumple: True
+   V2. valor_4, intermitente: continua menos mapa a 2/4 (se espera -): media -0.033 (-0.144 a +0.065), positivos 8 de 20; p 0.5, corregido 0.5; se cumple: False
+   V3. fuerte: parte bajo 1/4, atenuada menos intermitente (se espera +): media +0.747 (+0.700 a +0.786), positivos 20 de 20; p 1.9e-06, corregido 5.7e-06; se cumple: True

@@ -1,0 +1,632 @@
+# Lesiones por grupos e interacciones (INVESTIGACION.md, parte 2, sección 7, punto 1). No corre
+# experimentos: lee resultados_semillas.csv (lo que escribe `circuito semillas`) y mira
+# las mismas 4.096 combinaciones de otra manera.
+#
+#   1. Los grupos naturales del circuito como jugadores: relojes (bits 0-1), valor (2-5),
+#      dopamina (6-9) y actores (10-11). Para cada grupo: su lesión entera y su Shapley
+#      con 4 jugadores (las 16 combinaciones de grupos enteros vivos o muertos).
+#   2. La interacción de Shapley entre dos grupos: cuánto vale tenerlos juntos más allá de
+#      lo que vale cada uno. Positiva: se necesitan (complementarios). Negativa: se
+#      reemplazan (redundantes).
+#   3. La interacción de Shapley entre dos regiones (las 66 parejas de las 12), con todas
+#      las combinaciones de las otras 10. Dentro de una población redundante se espera
+#      negativa.
+#
+# Los CSV guardan 6 decimales, así que los números de aquí pueden diferir de los de
+# `circuito` en el sexto decimal.
+#
+#   grupos [resultados_semillas.csv]
+# Escribe informe en la salida, y grupos.csv e interacciones.csv en la carpeta actual.
+use "text"
+
+fn n_regiones() -> i32 { return 12 }
+fn n_mascaras() -> i32 { return 4096 }
+fn completa() -> i32 { return 4095 }
+fn n_medidas() -> i32 { return 8 }
+fn n_grupos() -> i32 { return 4 }
+
+fn nombre_region(i: i32) -> str {
+    if i == 0 { return "reloj_luz" }
+    if i == 1 { return "reloj_sonido" }
+    if i < 6 { return "valor_" + to_str(i - 1) }
+    if i < 10 { return "dopamina_" + to_str(i - 5) }
+    return "actor_" + to_str(i - 9)
+}
+
+fn nombre_grupo(g: i32) -> str {
+    if g == 0 { return "relojes" }
+    if g == 1 { return "valor" }
+    if g == 2 { return "dopamina" }
+    return "actores"
+}
+
+fn nombre_medida(k: i32, momento: i32) -> str {
+    if k == 0 {
+        if momento == 0 { return "ensayos hasta aprender" }
+        return "premios justo después"
+    }
+    if k == 1 { return "premios al final" }
+    if k == 2 { return "lamidas fuera de hora" }
+    if k == 3 { return "caída sin premio" }
+    if k == 4 { return "precisión temporal" }
+    if k == 5 { return "sorpresa con la luz" }
+    if k == 6 { return "sorpresa con el sonido" }
+    return "ganancia por ensayo"
+}
+
+# Los bits de cada grupo.
+fn mascara_grupo(g: i32) -> i32 {
+    if g == 0 { return 3 }
+    if g == 1 { return 60 }
+    if g == 2 { return 960 }
+    return 3072
+}
+
+fn viva(m: i32, bit: i32) -> bool {
+    return ((m >> bit) & 1) == 1
+}
+
+fn unos(m: i32) -> i32 {
+    let mut n = 0
+    let mut x = m
+    while x > 0 {
+        n = n + (x & 1)
+        x = x >> 1
+    }
+    return n
+}
+
+fn ceros64(n: i32) -> Vec<f64> {
+    let v: Vec<f64> = vec_new(n)
+    for i in 0..n {
+        v.push(0.0)
+    }
+    return v
+}
+
+fn absd(x: f64) -> f64 {
+    return if x < 0.0 { 0.0 - x } else { x }
+}
+
+fn factorial(n: i32) -> f64 {
+    let mut f: f64 = 1.0
+    for i in 2..n + 1 {
+        f = f * to_f64(i)
+    }
+    return f
+}
+
+# --- los datos ----------------------------------------------------------------------
+
+struct Datos {
+    semillas: i32
+    f: Vec<f64>
+}
+
+# f[((semilla * 2 + momento) * 4096 + máscara) * 8 + medida]
+fn medida(d: Datos, semilla: i32, momento: i32, m: i32, k: i32) -> f64 {
+    return d.f[((semilla * 2 + momento) * n_mascaras() + m) * n_medidas() + k]
+}
+
+fn campo(c: Vec<str>, i: i32) -> str {
+    match c.get(i) {
+        Some(t) => { return t + "" }
+        None => { return "" }
+    }
+}
+
+# Cada fila: semilla,momento,mascara,huella,m0..m7. Hay 8.192 filas por semilla.
+fn leer(ruta: str) -> Result<Datos> {
+    let archivo = file_open(ruta, "r")?
+    let todo = archivo.read_all()?
+    archivo.close()
+    let lineas = text.lines(todo)
+    let mut filas = 0
+    for i in 1..lineas.len() {
+        if len(campo(lineas, i)) > 0 {
+            filas = filas + 1
+        }
+    }
+    let semillas = filas / (2 * n_mascaras())
+    if semillas * 2 * n_mascaras() != filas {
+        return Err("resultados_semillas.csv tiene " + to_str(filas) + " filas, que no son 8.192 por semilla")
+    }
+    let d = Datos { semillas: semillas, f: ceros64(filas * n_medidas()) }
+    for i in 1..lineas.len() {
+        let l = campo(lineas, i)
+        if len(l) > 0 {
+            let c = text.split(l, ",")
+            let s = int(campo(c, 0))?
+            let momento = int(campo(c, 1))?
+            let m = int(campo(c, 2))?
+            for k in 0..n_medidas() {
+                d.f[((s * 2 + momento) * n_mascaras() + m) * n_medidas() + k] = text.parse_f64(campo(c, 4 + k))?
+            }
+        }
+    }
+    return Ok(d)
+}
+
+# --- Shapley ------------------------------------------------------------------------
+
+# Una coalición de grupos (4 bits) como máscara de regiones.
+fn mascara_de(c: i32) -> i32 {
+    let mut m = 0
+    for g in 0..n_grupos() {
+        if viva(c, g) {
+            m = m | mascara_grupo(g)
+        }
+    }
+    return m
+}
+
+# Shapley de las 12 regiones: (12 x 4096) por (4096 x 8), como en circuito.scar.
+fn shapley_regiones(d: Datos, s: i32, momento: i32) -> Vec<f64> {
+    let n = n_regiones()
+    let c = ceros64(n * n_mascaras())
+    for i in 0..n {
+        for m in 0..n_mascaras() {
+            let t = unos(m)
+            if viva(m, i) {
+                c[i * n_mascaras() + m] = factorial(t - 1) * factorial(n - t) / factorial(n)
+            } else {
+                c[i * n_mascaras() + m] = 0.0 - factorial(t) * factorial(n - t - 1) / factorial(n)
+            }
+        }
+    }
+    let f = ceros64(n_mascaras() * n_medidas())
+    for m in 0..n_mascaras() {
+        for k in 0..n_medidas() {
+            f[m * n_medidas() + k] = medida(d, s, momento, m, k)
+        }
+    }
+    let phi = ceros64(n * n_medidas())
+    phi.accumulate_product(c, f, n, n_mascaras(), n_medidas())
+    return phi
+}
+
+# Shapley de los 4 grupos como jugadores: (4 x 16) por (16 x 8).
+fn shapley_grupos(d: Datos, s: i32, momento: i32) -> Vec<f64> {
+    let n = n_grupos()
+    let coaliciones = 16
+    let c = ceros64(n * coaliciones)
+    for g in 0..n {
+        for co in 0..coaliciones {
+            let t = unos(co)
+            if viva(co, g) {
+                c[g * coaliciones + co] = factorial(t - 1) * factorial(n - t) / factorial(n)
+            } else {
+                c[g * coaliciones + co] = 0.0 - factorial(t) * factorial(n - t - 1) / factorial(n)
+            }
+        }
+    }
+    let f = ceros64(coaliciones * n_medidas())
+    for co in 0..coaliciones {
+        for k in 0..n_medidas() {
+            f[co * n_medidas() + k] = medida(d, s, momento, mascara_de(co), k)
+        }
+    }
+    let phi = ceros64(n * n_medidas())
+    phi.accumulate_product(c, f, n, coaliciones, n_medidas())
+    return phi
+}
+
+# Interacción de Shapley entre dos jugadores a y b de n, donde `valor(c)` es la medida
+# de la coalición c (en bits de jugadores). Se pasa la tabla de valores ya armada:
+# v[c] para las 2^n coaliciones.
+fn interaccion(v: Vec<f64>, n: i32, a: i32, b: i32) -> f64 {
+    let mut total: f64 = 0.0
+    let ab = (1 << a) | (1 << b)
+    let todas = 1 << n
+    for c in 0..todas {
+        if (c & ab) == 0 {
+            let t = unos(c)
+            let peso = factorial(t) * factorial(n - t - 2) / factorial(n - 1)
+            total = total + peso * (v[c | ab] - v[c | (1 << a)] - v[c | (1 << b)] + v[c])
+        }
+    }
+    return total
+}
+
+# La interacción de Shapley de un conjunto S de jugadores (en bits), de cualquier tamaño:
+# el promedio, con los pesos de Shapley, de la derivada discreta de orden |S| sobre todas
+# las coaliciones T de los demás. Con |S| = 2 es `interaccion`. Para una redundancia pura
+# (con uno basta), es negativa.
+fn interaccion_conjunto(v: Vec<f64>, n: i32, conjunto: i32) -> f64 {
+    let s = unos(conjunto)
+    let mut total: f64 = 0.0
+    let todas = 1 << n
+    for t in 0..todas {
+        if (t & conjunto) == 0 {
+            let nt = unos(t)
+            let peso = factorial(nt) * factorial(n - nt - s) / factorial(n - s + 1)
+            let mut delta: f64 = 0.0
+            # cada subconjunto L de S, con signo (-1)^(|S| - |L|)
+            let mut l = conjunto
+            let mut seguir = true
+            while seguir {
+                let signo: f64 = if (s - unos(l)) % 2 == 0 { 1.0 } else { -1.0 }
+                delta = delta + signo * v[t | l]
+                if l == 0 {
+                    seguir = false
+                } else {
+                    l = (l - 1) & conjunto
+                }
+            }
+            total = total + peso * delta
+        }
+    }
+    return total
+}
+
+fn valores_regiones(d: Datos, s: i32, momento: i32, k: i32) -> Vec<f64> {
+    let v = ceros64(n_mascaras())
+    for m in 0..n_mascaras() {
+        v[m] = medida(d, s, momento, m, k)
+    }
+    return v
+}
+
+fn valores_grupos(d: Datos, s: i32, momento: i32, k: i32) -> Vec<f64> {
+    let v = ceros64(16)
+    for c in 0..16 {
+        v[c] = medida(d, s, momento, mascara_de(c), k)
+    }
+    return v
+}
+
+# --- estadística e impresión --------------------------------------------------------
+
+fn media(v: Vec<f64>) -> f64 {
+    let mut t: f64 = 0.0
+    for x in v {
+        t = t + x
+    }
+    return t / to_f64(v.len())
+}
+
+fn desviacion(v: Vec<f64>) -> f64 {
+    if v.len() < 2 {
+        return 0.0
+    }
+    let m = media(v)
+    let mut t: f64 = 0.0
+    for x in v {
+        t = t + (x - m) * (x - m)
+    }
+    return sqrt(t / to_f64(v.len() - 1))
+}
+
+fn todos_positivos(v: Vec<f64>) -> bool {
+    for x in v {
+        if not (x > 0.0) {
+            return false
+        }
+    }
+    return true
+}
+
+fn todos_negativos(v: Vec<f64>) -> bool {
+    for x in v {
+        if not (x < 0.0) {
+            return false
+        }
+    }
+    return true
+}
+
+fn num(x: f64, ancho: i32) -> str {
+    let mut t = text.to_fixed(x, 3)
+    if t == "-0.000" {
+        t = "0.000"
+    }
+    return text.pad_left(t, ancho, " ")
+}
+
+fn lista(v: Vec<f64>) -> str {
+    let mut t = ""
+    for x in v {
+        t = t + " " + text.to_fixed(x, 3)
+    }
+    return t
+}
+
+fn escribir(f: File, s: str) {
+    match f.write(s) {
+        Ok(n) => {}
+        Err(e) => { print("no se pudo escribir:", e) }
+    }
+}
+
+fn argumento(i: i32, defecto: str) -> str {
+    match arg(i) {
+        Some(a) => { return a }
+        None => { return defecto }
+    }
+}
+
+# --- el informe ---------------------------------------------------------------------
+
+# Una lista con un número por semilla.
+struct PorSemilla {
+    v: Vec<f64>
+}
+
+fn tabla_grupos(d: Datos, momento: i32, k: i32) {
+    let ns = d.semillas
+    print("-- " + nombre_medida(k, momento))
+    print("   grupo        lesión del grupo   Shapley del grupo   suma de Shapley de sus regiones")
+    print("                 media    desv.     media    desv.        media    desv.")
+    for g in 0..n_grupos() {
+        let lesion: Vec<f64> = vec_new(ns)
+        let phig: Vec<f64> = vec_new(ns)
+        let suma: Vec<f64> = vec_new(ns)
+        for s in 0..ns {
+            lesion.push(medida(d, s, momento, completa(), k) - medida(d, s, momento, completa() ^ mascara_grupo(g), k))
+            let pg = shapley_grupos(d, s, momento)
+            phig.push(pg[g * n_medidas() + k])
+            let pr = shapley_regiones(d, s, momento)
+            let mut t: f64 = 0.0
+            for i in 0..n_regiones() {
+                if viva(mascara_grupo(g), i) {
+                    t = t + pr[i * n_medidas() + k]
+                }
+            }
+            suma.push(t)
+        }
+        print("   " + text.pad_right(nombre_grupo(g), 10, " ") + num(media(lesion), 10) + num(desviacion(lesion), 9) +
+              num(media(phig), 10) + num(desviacion(phig), 9) + num(media(suma), 13) + num(desviacion(suma), 9))
+    }
+}
+
+fn tabla_interacciones_grupos(d: Datos, momento: i32, k: i32) {
+    let ns = d.semillas
+    print("-- " + nombre_medida(k, momento) + ": interacción entre grupos (+ se necesitan, - se reemplazan)")
+    for a in 0..n_grupos() {
+        for b in a + 1..n_grupos() {
+            let v: Vec<f64> = vec_new(ns)
+            for s in 0..ns {
+                v.push(interaccion(valores_grupos(d, s, momento, k), n_grupos(), a, b))
+            }
+            print("   " + text.pad_right(nombre_grupo(a) + " x " + nombre_grupo(b), 22, " ") + num(media(v), 9) +
+                  " ±" + num(desviacion(v), 7) + "   por semilla:" + lista(v))
+        }
+    }
+}
+
+fn main() {
+    let ruta = argumento(0, "resultados_semillas.csv")
+    match leer(ruta) {
+        Ok(d) => { informe(d, ruta) }
+        Err(e) => { print("no se pudo leer", ruta, ":", e) }
+    }
+}
+
+fn informe(d: Datos, ruta: str) {
+    let ns = d.semillas
+    print("Leídas", ns, "semillas de", ruta)
+    print("")
+
+    # los CSV
+    match file_open("grupos.csv", "w") {
+        Ok(f) => {
+            escribir(f, "semilla,momento,grupo,medida,lesion_grupo,shapley_grupo,suma_shapley_regiones\n")
+            for s in 0..ns {
+                for momento in 0..2 {
+                    let pg = shapley_grupos(d, s, momento)
+                    let pr = shapley_regiones(d, s, momento)
+                    for g in 0..n_grupos() {
+                        for k in 0..n_medidas() {
+                            let lesion = medida(d, s, momento, completa(), k) - medida(d, s, momento, completa() ^ mascara_grupo(g), k)
+                            let mut t: f64 = 0.0
+                            for i in 0..n_regiones() {
+                                if viva(mascara_grupo(g), i) {
+                                    t = t + pr[i * n_medidas() + k]
+                                }
+                            }
+                            escribir(f, to_str(s) + "," + to_str(momento) + "," + nombre_grupo(g) + "," + to_str(k) + "," +
+                                     text.to_fixed(lesion, 6) + "," + text.to_fixed(pg[g * n_medidas() + k], 6) + "," +
+                                     text.to_fixed(t, 6) + "\n")
+                        }
+                    }
+                }
+            }
+            f.close()
+        }
+        Err(e) => { print("no se pudo abrir grupos.csv:", e) }
+    }
+    match file_open("interacciones.csv", "w") {
+        Ok(f) => {
+            escribir(f, "semilla,momento,tipo,a,b,medida,interaccion\n")
+            for s in 0..ns {
+                for momento in 0..2 {
+                    for k in 0..n_medidas() {
+                        let vg = valores_grupos(d, s, momento, k)
+                        for a in 0..n_grupos() {
+                            for b in a + 1..n_grupos() {
+                                escribir(f, to_str(s) + "," + to_str(momento) + ",grupos," + nombre_grupo(a) + "," +
+                                         nombre_grupo(b) + "," + to_str(k) + "," +
+                                         text.to_fixed(interaccion(vg, n_grupos(), a, b), 6) + "\n")
+                            }
+                        }
+                        let vr = valores_regiones(d, s, momento, k)
+                        for a in 0..n_regiones() {
+                            for b in a + 1..n_regiones() {
+                                escribir(f, to_str(s) + "," + to_str(momento) + ",regiones," + nombre_region(a) + "," +
+                                         nombre_region(b) + "," + to_str(k) + "," +
+                                         text.to_fixed(interaccion(vr, n_regiones(), a, b), 6) + "\n")
+                            }
+                        }
+                    }
+                }
+            }
+            f.close()
+        }
+        Err(e) => { print("no se pudo abrir interacciones.csv:", e) }
+    }
+
+    print("== Los grupos como jugadores (media y desviación entre semillas)")
+    print("")
+    print("Lesión antes de aprender")
+    tabla_grupos(d, 0, 7)
+    print("")
+    tabla_grupos(d, 0, 4)
+    print("")
+    print("Lesión después de aprender")
+    tabla_grupos(d, 1, 7)
+    print("")
+    tabla_grupos(d, 1, 4)
+    print("")
+
+    print("== Interacciones entre grupos")
+    print("")
+    print("Lesión antes de aprender")
+    tabla_interacciones_grupos(d, 0, 7)
+    print("")
+    tabla_interacciones_grupos(d, 0, 4)
+    print("")
+    print("Lesión después de aprender")
+    tabla_interacciones_grupos(d, 1, 7)
+    print("")
+
+    # interacciones entre regiones del mismo grupo, ganancia antes de aprender
+    print("== Interacciones entre regiones del mismo grupo (ganancia, antes de aprender)")
+    print("   pareja                      media      desv.   por semilla")
+    let dentro_dop: Vec<f64> = vec_new(ns)
+    for s in 0..ns {
+        dentro_dop.push(0.0)
+    }
+    for g in 0..n_grupos() {
+        for a in 0..n_regiones() {
+            for b in a + 1..n_regiones() {
+                if viva(mascara_grupo(g), a) and viva(mascara_grupo(g), b) {
+                    let v: Vec<f64> = vec_new(ns)
+                    for s in 0..ns {
+                        let x = interaccion(valores_regiones(d, s, 0, 7), n_regiones(), a, b)
+                        v.push(x)
+                        if g == 2 {
+                            dentro_dop[s] = dentro_dop[s] + x / 6.0
+                        }
+                    }
+                    print("   " + text.pad_right(nombre_region(a) + " x " + nombre_region(b), 26, " ") +
+                          num(media(v), 7) + num(desviacion(v), 11) + "  " + lista(v))
+                }
+            }
+        }
+    }
+    print("")
+
+    # --- la respuesta, comprobada sobre los números
+    print("== RESPUESTA (grupos e interacciones)")
+    let mut eficiente = true
+    for s in 0..ns {
+        for momento in 0..2 {
+            let pg = shapley_grupos(d, s, momento)
+            for k in 0..n_medidas() {
+                let mut t: f64 = 0.0
+                for g in 0..n_grupos() {
+                    t = t + pg[g * n_medidas() + k]
+                }
+                let esperado = medida(d, s, momento, completa(), k) - medida(d, s, momento, 0, k)
+                if absd(t - esperado) > 0.000001 * (1.0 + absd(esperado)) {
+                    eficiente = false
+                }
+            }
+        }
+    }
+    print("0. Control: en cada semilla y medida, los Shapley de los 4 grupos suman lo que va del")
+    print("   circuito vacío al completo:", eficiente)
+
+    let lesion_dop: Vec<f64> = vec_new(ns)
+    let phi_dop: Vec<f64> = vec_new(ns)
+    let suma_dop: Vec<f64> = vec_new(ns)
+    for s in 0..ns {
+        lesion_dop.push(medida(d, s, 0, completa(), 7) - medida(d, s, 0, completa() ^ mascara_grupo(2), 7))
+        let pg = shapley_grupos(d, s, 0)
+        phi_dop.push(pg[2 * n_medidas() + 7])
+        let pr = shapley_regiones(d, s, 0)
+        let mut t: f64 = 0.0
+        for i in 6..10 {
+            t = t + pr[i * n_medidas() + 7]
+        }
+        suma_dop.push(t)
+    }
+    print("1. La dopamina como grupo (ganancia, antes de aprender):")
+    print("   lesión del grupo:" + lista(lesion_dop))
+    print("   Shapley del grupo (4 jugadores):" + lista(phi_dop))
+    print("   suma de los Shapley de sus 4 regiones (12 jugadores):" + lista(suma_dop))
+    let mut a1 = true
+    for s in 0..ns {
+        if not (phi_dop[s] > 0.1 and phi_dop[s] > 4.0 * absd(suma_dop[s])) {
+            a1 = false
+        }
+    }
+    print("   ¿Como grupo, Shapley sí la ve (más de 0.1 y más de 4 veces la suma de sus regiones)")
+    print("   en todas las semillas?", a1)
+
+    let orden4: Vec<f64> = vec_new(ns)
+    let actores2: Vec<f64> = vec_new(ns)
+    for s in 0..ns {
+        let vr = valores_regiones(d, s, 0, 7)
+        orden4.push(interaccion_conjunto(vr, n_regiones(), mascara_grupo(2)))
+        actores2.push(interaccion(vr, n_regiones(), 10, 11))
+    }
+    print("2. La redundancia dentro de los grupos (ganancia, antes de aprender):")
+    print("   dopamina, interacción media de sus 6 parejas:" + lista(dentro_dop))
+    print("   dopamina, interacción de las 4 juntas (orden 4):" + lista(orden4))
+    print("   actores, interacción de la pareja:" + lista(actores2))
+    let a2a = todos_negativos(orden4)
+    let a2b = todos_negativos(actores2)
+    print("   ¿La de orden 4 de la dopamina es negativa en todas (con una basta)?", a2a)
+    print("   ¿La de los dos actores es negativa en todas (se reemplazan)?", a2b)
+    let mut parejas_chicas = true
+    for s in 0..ns {
+        if absd(dentro_dop[s]) > 0.25 * absd(orden4[s]) {
+            parejas_chicas = false
+        }
+    }
+    print("   ¿Las parejas de dopamina no la ven (menos de un cuarto de la de orden 4, en todas)?", parejas_chicas)
+
+    let rel_dop: Vec<f64> = vec_new(ns)
+    let act_dop: Vec<f64> = vec_new(ns)
+    for s in 0..ns {
+        let vg = valores_grupos(d, s, 0, 7)
+        rel_dop.push(interaccion(vg, n_grupos(), 0, 2))
+        act_dop.push(interaccion(vg, n_grupos(), 2, 3))
+    }
+    print("3. Interacción de la dopamina con los relojes (ganancia, antes):" + lista(rel_dop))
+    print("   y con los actores:" + lista(act_dop))
+    let a3 = todos_positivos(rel_dop)
+    print("   ¿Con los relojes es positiva en todas (aprender solo sirve si se sabe la hora)?", a3)
+    print("   (La primera es igual a relojes x actores por construcción: sin actores la ganancia es 0,")
+    print("   y sin dopamina nadie aprende, así que los relojes no sirven.)")
+
+    let valor_gan: Vec<f64> = vec_new(ns)
+    let valor_prec: Vec<f64> = vec_new(ns)
+    for s in 0..ns {
+        valor_gan.push(medida(d, s, 0, completa(), 7) - medida(d, s, 0, completa() ^ mascara_grupo(1), 7))
+        valor_prec.push(medida(d, s, 0, completa(), 4) - medida(d, s, 0, completa() ^ mascara_grupo(1), 4))
+    }
+    print("4. Sin las 4 valor (antes de aprender), lo que se pierde de ganancia:" + lista(valor_gan))
+    print("   y de precisión:" + lista(valor_prec))
+    let mut a4 = true
+    for s in 0..ns {
+        if not (absd(valor_gan[s]) < 0.1 and valor_prec[s] > 0.3) {
+            a4 = false
+        }
+    }
+    print("   ¿En todas, la conducta no las necesita (menos de 0.1) y la señal sí (más de 0.3)?", a4)
+
+    let dop_desp: Vec<f64> = vec_new(ns)
+    for s in 0..ns {
+        dop_desp.push(medida(d, s, 1, completa(), 7) - medida(d, s, 1, completa() ^ mascara_grupo(2), 7))
+    }
+    print("5. Sin las 4 dopamina después de aprender, lo que se pierde de ganancia:" + lista(dop_desp))
+    let mut a5 = true
+    for s in 0..ns {
+        if absd(dop_desp[s]) > 0.1 {
+            a5 = false
+        }
+    }
+    print("   ¿En todas, lo aprendido se mantiene sin dopamina (menos de 0.1)?", a5)
+}

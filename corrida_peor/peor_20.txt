@@ -1,0 +1,31 @@
+== Prueba 2: las regiones de valor aprenden con diferencias temporales (TD) o con Monte Carlo (MC)
+   lesión antes de aprender; D = región de valor a 2/4 intermitente menos muerta
+Huella de la prueba: 6330227093369277879
+
+Control 3: con MC el circuito sano aprende en todos (ensayos hasta aprender: TD 7.5, MC 7.2): true; precisión temporal sana TD 0.575, MC 0.679 -> MC al menos la mitad: true
+   error del valor del circuito sano: TD 0.2008, MC 0.1807
+
+-- TD
+   valor_1, precisión temporal: D media -0.0532 [-0.1201, 0.0807], negativos 17 de 20, firme negativa: false, firme positiva: false
+   valor_1, error del valor:    D media -0.0456 [-0.0882, 0.0373], negativos 18 de 20, firme negativa: false, firme positiva: false
+   valor_2, precisión temporal: D media -0.0293 [-0.1948, 0.1109], negativos 15 de 20, firme negativa: false, firme positiva: false
+   valor_2, error del valor:    D media -0.0770 [-0.1433, -0.0255], negativos 20 de 20, firme negativa: true, firme positiva: false
+   valor_3, precisión temporal: D media 0.2109 [0.0697, 0.3344], negativos 0 de 20, firme negativa: false, firme positiva: true
+   valor_3, error del valor:    D media -0.0582 [-0.1233, 0.0276], negativos 18 de 20, firme negativa: false, firme positiva: false
+   valor_4, precisión temporal: D media -0.1631 [-0.2436, -0.0544], negativos 20 de 20, firme negativa: true, firme positiva: false
+   valor_4, error del valor:    D media -0.0955 [-0.1911, 0.0397], negativos 19 de 20, firme negativa: false, firme positiva: false
+-- MC
+   valor_1, precisión temporal: D media 0.1096 [0.0059, 0.2230], negativos 0 de 20, firme negativa: false, firme positiva: true
+   valor_1, error del valor:    D media -0.0096 [-0.0207, 0.0062], negativos 18 de 20, firme negativa: false, firme positiva: false
+   valor_2, precisión temporal: D media 0.0979 [-0.0025, 0.2663], negativos 1 de 20, firme negativa: false, firme positiva: false
+   valor_2, error del valor:    D media -0.0087 [-0.0314, 0.0356], negativos 16 de 20, firme negativa: false, firme positiva: false
+   valor_3, precisión temporal: D media 0.1538 [0.0516, 0.4348], negativos 0 de 20, firme negativa: false, firme positiva: true
+   valor_3, error del valor:    D media -0.0149 [-0.0351, 0.0132], negativos 18 de 20, firme negativa: false, firme positiva: false
+   valor_4, precisión temporal: D media 0.1609 [-0.0026, 0.4173], negativos 1 de 20, firme negativa: false, firme positiva: false
+   valor_4, error del valor:    D media -0.0155 [-0.0383, 0.0313], negativos 18 de 20, firme negativa: false, firme positiva: false
+
+== RESPUESTA
+P2b. TD, precisión: valor_4 intermitente firme peor que muerta: true
+P2. MC, error del valor: valor_4 intermitente no es firme peor (más error) y su diferencia media es menor que 0,1 del error sano (0.0181): true
+   MC, precisión: D de valor_4 es -0.987 veces la de TD
+Decisión: con MC, valor_4 intermitente deja de ser peor: lo explica el supuesto 2 (las diferencias temporales)

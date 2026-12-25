@@ -1,0 +1,9 @@
+individuo 169, aprende 0, forma 0, octavos 7, máscara 51: 0.826582867 aquí, 0.826582867 guardado
+individuo 137, aprende 0, forma 1, octavos 4, máscara 39: 0.471765070 aquí, 0.471765070 guardado
+individuo 103, aprende 0, forma 2, octavos 7, máscara 39: 0.985064044 aquí, 0.985064044 guardado
+individuo 183, aprende 1, forma 0, octavos 7, máscara 52: 0.988853119 aquí, 0.988853119 guardado
+individuo 126, aprende 1, forma 0, octavos 0, máscara 62: 0.990820281 aquí, 0.990820281 guardado
+individuo 132, aprende 1, forma 1, octavos 6, máscara 3: 0.816895433 aquí, 0.816895433 guardado
+individuo 150, aprende 1, forma 2, octavos 7, máscara 24: 0.992555394 aquí, 0.992555394 guardado
+individuo 182, aprende 1, forma 2, octavos 4, máscara 8: 0.991298933 aquí, 0.991298933 guardado
+mayor diferencia 3.1e-10

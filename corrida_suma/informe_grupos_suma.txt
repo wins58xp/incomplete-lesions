@@ -1,0 +1,109 @@
+Leídas 20 semillas de resultados_semillas_suma.csv
+
+== Los grupos como jugadores (media y desviación entre semillas)
+
+Lesión antes de aprender
+-- ganancia por ensayo
+   grupo        lesión del grupo   Shapley del grupo   suma de Shapley de sus regiones
+                 media    desv.     media    desv.        media    desv.
+   relojes        0.762    0.077     0.254    0.026        0.396    0.044
+   valor         -0.015    0.047    -0.004    0.012        0.008    0.021
+   dopamina       0.512    0.075     0.131    0.030        0.064    0.029
+   actores        0.843    0.040     0.462    0.040        0.375    0.055
+
+-- precisión temporal
+   grupo        lesión del grupo   Shapley del grupo   suma de Shapley de sus regiones
+                 media    desv.     media    desv.        media    desv.
+   relojes        0.530    0.072     0.136    0.022        0.154    0.017
+   valor          0.489    0.057     0.123    0.014        0.272    0.028
+   dopamina       0.575    0.060     0.180    0.023        0.090    0.026
+   actores        0.525    0.072     0.135    0.021        0.058    0.016
+
+Lesión después de aprender
+-- ganancia por ensayo
+   grupo        lesión del grupo   Shapley del grupo   suma de Shapley de sus regiones
+                 media    desv.     media    desv.        media    desv.
+   relojes        0.747    0.094     0.369    0.050        0.387    0.064
+   valor         -0.004    0.020     0.000    0.007        0.007    0.018
+   dopamina       0.016    0.037     0.001    0.014        0.006    0.024
+   actores        0.885    0.029     0.515    0.049        0.485    0.079
+
+-- precisión temporal
+   grupo        lesión del grupo   Shapley del grupo   suma de Shapley de sus regiones
+                 media    desv.     media    desv.        media    desv.
+   relojes        0.509    0.064     0.133    0.020        0.134    0.017
+   valor          0.468    0.084     0.120    0.024        0.250    0.037
+   dopamina       0.582    0.055     0.204    0.032        0.087    0.029
+   actores        0.482    0.067     0.125    0.020        0.110    0.030
+
+== Interacciones entre grupos
+
+Lesión antes de aprender
+-- ganancia por ensayo: interacción entre grupos (+ se necesitan, - se reemplazan)
+   relojes x valor          -0.002 ±  0.018   por semilla: -0.017 -0.003 -0.022 0.015 0.025 0.001 0.004 0.002 -0.003 0.013 -0.031 0.010 0.009 -0.015 0.004 0.002 -0.024 -0.006 -0.037 0.035
+   relojes x dopamina        0.382 ±  0.039   por semilla: 0.334 0.385 0.400 0.448 0.385 0.410 0.376 0.347 0.367 0.353 0.388 0.292 0.439 0.400 0.416 0.380 0.437 0.334 0.393 0.356
+   relojes x actores         0.382 ±  0.039   por semilla: 0.334 0.385 0.400 0.448 0.385 0.410 0.376 0.347 0.367 0.352 0.388 0.292 0.439 0.400 0.416 0.380 0.437 0.334 0.393 0.356
+   valor x dopamina         -0.006 ±  0.016   por semilla: 0.007 -0.002 -0.023 0.017 0.021 -0.015 0.004 0.002 -0.003 0.000 -0.031 0.003 0.001 -0.014 0.003 0.001 -0.024 -0.029 -0.037 -0.009
+   valor x actores          -0.006 ±  0.016   por semilla: 0.007 -0.002 -0.023 0.017 0.021 -0.015 0.004 0.002 -0.003 0.000 -0.031 0.003 0.001 -0.014 0.003 0.001 -0.024 -0.029 -0.037 -0.009
+   dopamina x actores        0.136 ±  0.058   por semilla: 0.159 0.259 0.181 0.149 0.182 0.066 0.178 0.054 0.134 0.133 0.051 0.165 0.194 0.139 0.156 0.161 0.024 0.146 0.061 0.132
+
+-- precisión temporal: interacción entre grupos (+ se necesitan, - se reemplazan)
+   relojes x valor           0.163 ±  0.020   por semilla: 0.157 0.129 0.137 0.185 0.183 0.159 0.154 0.205 0.187 0.172 0.137 0.166 0.164 0.150 0.171 0.154 0.165 0.142 0.183 0.153
+   relojes x dopamina        0.185 ±  0.033   por semilla: 0.209 0.129 0.181 0.243 0.232 0.176 0.134 0.144 0.205 0.205 0.130 0.145 0.194 0.202 0.198 0.195 0.175 0.208 0.183 0.205
+   relojes x actores         0.183 ±  0.032   por semilla: 0.209 0.141 0.180 0.228 0.225 0.172 0.143 0.139 0.216 0.213 0.141 0.124 0.188 0.206 0.207 0.190 0.166 0.200 0.190 0.175
+   valor x dopamina          0.166 ±  0.019   por semilla: 0.159 0.135 0.139 0.190 0.172 0.168 0.152 0.211 0.192 0.177 0.150 0.174 0.161 0.156 0.168 0.154 0.166 0.150 0.184 0.159
+   valor x actores           0.161 ±  0.021   por semilla: 0.160 0.141 0.136 0.170 0.176 0.154 0.164 0.201 0.197 0.179 0.147 0.145 0.158 0.154 0.181 0.149 0.155 0.134 0.190 0.124
+   dopamina x actores        0.182 ±  0.031   por semilla: 0.209 0.141 0.180 0.224 0.225 0.172 0.141 0.150 0.211 0.211 0.141 0.115 0.188 0.206 0.204 0.190 0.166 0.199 0.190 0.175
+
+Lesión después de aprender
+-- ganancia por ensayo: interacción entre grupos (+ se necesitan, - se reemplazan)
+   relojes x valor          -0.005 ±  0.024   por semilla: -0.007 0.012 0.003 0.004 0.020 -0.003 -0.007 -0.018 -0.004 -0.001 -0.075 0.028 -0.001 0.024 -0.008 -0.002 -0.017 0.001 -0.052 0.001
+   relojes x dopamina        0.020 ±  0.059   por semilla: -0.006 0.011 -0.077 0.010 0.090 -0.025 0.017 0.043 -0.036 0.029 0.098 0.024 0.029 -0.038 0.032 0.043 -0.060 0.030 0.189 0.004
+   relojes x actores         0.732 ±  0.108   por semilla: 0.796 0.811 0.701 0.869 0.510 0.775 0.715 0.713 0.664 0.852 0.589 0.724 0.789 0.701 0.803 0.758 0.777 0.827 0.457 0.802
+   valor x dopamina          0.000 ±  0.013   por semilla: 0.005 0.001 -0.007 0.006 -0.006 -0.004 -0.007 -0.013 -0.008 -0.001 0.041 -0.017 -0.016 0.005 0.007 0.013 -0.006 -0.001 0.012 0.004
+   valor x actores           0.000 ±  0.013   por semilla: 0.005 0.001 -0.007 0.006 -0.006 -0.004 -0.007 -0.013 -0.008 -0.001 0.041 -0.017 -0.016 0.005 0.007 0.013 -0.006 -0.001 0.012 0.004
+   dopamina x actores       -0.005 ±  0.047   por semilla: 0.005 -0.002 0.068 -0.010 -0.003 0.021 -0.033 -0.052 0.034 0.026 -0.097 -0.014 0.044 0.075 -0.013 -0.033 0.009 -0.016 -0.111 0.007
+
+== Interacciones entre regiones del mismo grupo (ganancia, antes de aprender)
+   pareja                      media      desv.   por semilla
+   reloj_luz x reloj_sonido    0.000      0.000   0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000 0.000
+   valor_1 x valor_2           0.001      0.009   0.012 0.013 0.009 0.006 0.001 0.006 0.000 -0.003 0.005 -0.000 -0.005 -0.004 -0.027 -0.003 -0.004 0.003 0.016 0.002 -0.002 0.004
+   valor_1 x valor_3           0.001      0.006   0.005 0.011 0.012 -0.001 -0.009 0.012 0.001 -0.004 0.002 0.003 -0.007 0.000 0.000 -0.006 -0.002 0.005 0.004 0.006 -0.004 -0.002
+   valor_1 x valor_4           0.005      0.009   0.001 0.022 0.009 0.006 0.003 0.008 -0.003 -0.002 -0.009 0.004 -0.003 0.012 0.015 0.001 0.016 0.015 0.015 -0.001 -0.005 -0.005
+   valor_2 x valor_3           0.004      0.010   -0.010 -0.006 0.005 0.004 0.004 0.004 -0.001 0.016 0.008 0.027 0.001 0.005 0.020 0.002 0.008 -0.002 -0.013 -0.001 -0.006 0.007
+   valor_2 x valor_4           0.005      0.011   0.013 0.016 0.011 -0.007 0.010 -0.007 0.005 0.013 -0.021 0.024 0.001 0.003 0.011 -0.001 0.025 0.005 0.001 -0.012 0.005 0.004
+   valor_3 x valor_4           0.003      0.010   0.021 0.014 -0.010 0.005 0.003 -0.010 -0.008 -0.002 0.004 0.007 -0.010 0.023 0.009 -0.001 0.014 0.003 0.014 -0.003 0.001 -0.010
+   dopamina_1 x dopamina_2    -0.011      0.014   -0.035 -0.021 -0.023 -0.026 -0.019 -0.016 -0.008 0.004 -0.008 -0.008 -0.000 -0.008 -0.014 -0.010 -0.013 -0.018 0.036 -0.018 -0.009 0.001
+   dopamina_1 x dopamina_3    -0.011      0.014   -0.037 -0.033 -0.021 -0.020 -0.002 0.009 -0.010 -0.006 -0.012 -0.010 -0.007 -0.006 -0.012 -0.011 -0.035 -0.013 0.015 -0.001 -0.004 0.004
+   dopamina_1 x dopamina_4    -0.013      0.012   -0.037 -0.015 -0.020 -0.025 -0.018 -0.023 -0.012 -0.008 -0.005 0.002 0.002 -0.003 -0.026 -0.021 -0.029 -0.016 0.013 -0.000 -0.013 -0.005
+   dopamina_2 x dopamina_3    -0.011      0.012   -0.026 -0.031 -0.024 -0.030 -0.011 -0.003 -0.004 -0.001 -0.009 -0.011 -0.004 -0.017 -0.012 -0.005 -0.019 -0.003 0.021 -0.017 -0.010 -0.003
+   dopamina_2 x dopamina_4    -0.012      0.011   -0.029 -0.019 -0.017 -0.028 -0.019 -0.014 -0.008 0.006 -0.001 -0.015 0.002 -0.011 -0.013 -0.012 -0.031 -0.025 0.012 -0.013 -0.002 -0.011
+   dopamina_3 x dopamina_4    -0.013      0.010   -0.037 -0.021 -0.021 -0.026 -0.008 -0.009 -0.009 -0.010 -0.007 -0.009 -0.003 -0.016 -0.014 -0.011 -0.032 -0.016 0.003 -0.003 -0.008 -0.005
+   actor_1 x actor_2          -0.478      0.071   -0.232 -0.498 -0.397 -0.520 -0.511 -0.462 -0.495 -0.481 -0.460 -0.566 -0.460 -0.467 -0.497 -0.530 -0.460 -0.424 -0.557 -0.518 -0.497 -0.518
+
+== RESPUESTA (grupos e interacciones)
+0. Control: en cada semilla y medida, los Shapley de los 4 grupos suman lo que va del
+   circuito vacío al completo: true
+1. La dopamina como grupo (ganancia, antes de aprender):
+   lesión del grupo: 0.500 0.642 0.558 0.613 0.588 0.460 0.558 0.403 0.498 0.485 0.408 0.460 0.633 0.525 0.575 0.542 0.437 0.452 0.417 0.478
+   Shapley del grupo (4 jugadores): 0.138 0.193 0.155 0.151 0.157 0.098 0.152 0.085 0.128 0.124 0.088 0.131 0.169 0.135 0.148 0.144 0.083 0.124 0.093 0.121
+   suma de los Shapley de sus 4 regiones (12 jugadores): 0.041 0.040 0.101 0.100 0.071 0.078 0.086 0.066 0.087 0.065 0.079 0.081 0.070 0.058 0.062 0.096 -0.018 0.059 0.026 0.039
+   ¿Como grupo, Shapley sí la ve (más de 0.1 y más de 4 veces la suma de sus regiones)
+   en todas las semillas? false
+2. La redundancia dentro de los grupos (ganancia, antes de aprender):
+   dopamina, interacción media de sus 6 parejas: -0.033 -0.023 -0.021 -0.026 -0.013 -0.009 -0.009 -0.003 -0.007 -0.008 -0.002 -0.010 -0.015 -0.012 -0.026 -0.015 0.017 -0.009 -0.008 -0.003
+   dopamina, interacción de las 4 juntas (orden 4): 0.087 -0.125 0.039 0.018 0.220 0.062 0.229 0.156 0.192 0.092 0.200 -0.075 0.162 0.225 0.040 0.150 0.120 0.056 0.040 0.071
+   actores, interacción de la pareja: -0.232 -0.498 -0.397 -0.520 -0.511 -0.462 -0.495 -0.481 -0.460 -0.566 -0.460 -0.467 -0.497 -0.530 -0.460 -0.424 -0.557 -0.518 -0.497 -0.518
+   ¿La de orden 4 de la dopamina es negativa en todas (con una basta)? false
+   ¿La de los dos actores es negativa en todas (se reemplazan)? true
+   ¿Las parejas de dopamina no la ven (menos de un cuarto de la de orden 4, en todas)? false
+3. Interacción de la dopamina con los relojes (ganancia, antes): 0.334 0.385 0.400 0.448 0.385 0.410 0.376 0.347 0.367 0.353 0.388 0.292 0.439 0.400 0.416 0.380 0.437 0.334 0.393 0.356
+   y con los actores: 0.159 0.259 0.181 0.149 0.182 0.066 0.178 0.054 0.134 0.133 0.051 0.165 0.194 0.139 0.156 0.161 0.024 0.146 0.061 0.132
+   ¿Con los relojes es positiva en todas (aprender solo sirve si se sabe la hora)? true
+   (La primera es igual a relojes x actores por construcción: sin actores la ganancia es 0,
+   y sin dopamina nadie aprende, así que los relojes no sirven.)
+4. Sin las 4 valor (antes de aprender), lo que se pierde de ganancia: -0.003 -0.007 -0.067 0.048 0.067 -0.030 0.013 0.007 -0.008 0.013 -0.093 0.017 0.012 -0.043 0.010 0.003 -0.073 -0.063 -0.112 0.017
+   y de precisión: 0.476 0.404 0.412 0.545 0.531 0.481 0.469 0.618 0.577 0.529 0.434 0.484 0.482 0.460 0.519 0.457 0.486 0.426 0.556 0.436
+   ¿En todas, la conducta no las necesita (menos de 0.1) y la señal sí (más de 0.3)? false
+5. Sin las 4 dopamina después de aprender, lo que se pierde de ganancia: 0.005 0.010 -0.017 0.007 0.082 -0.008 -0.023 -0.022 -0.010 0.053 0.042 -0.007 0.057 0.042 0.025 0.022 -0.057 0.013 0.090 0.015
+   ¿En todas, lo aprendido se mantiene sin dopamina (menos de 0.1)? true

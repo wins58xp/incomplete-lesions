@@ -1,0 +1,14 @@
+Crecimiento por ensayo (200000 ensayos); entre paréntesis, ensayos para multiplicarse por 2,7
+TD, tasa 0.1, con dueño, presencia 0.5: sano +0.000005; valor_4 0/4 +0.000000; 1/4 +0.000395 (2533); 2/4 +0.000962 (1040); 3/4 +0.000971 (1030)
+TD, tasa 0.1, con dueño, presencia 0.0: sano -0.104609; valor_4 0/4 -0.105259; 1/4 -0.006425; 2/4 -0.026017; 3/4 -0.058884
+TD, tasa 0.1, compartido, presencia 0.5: sano +0.000010; valor_4 0/4 +0.000009; 1/4 +0.000333 (3006); 2/4 +0.000863 (1159); 3/4 +0.000891 (1123)
+TD, tasa 0.1, compartido, presencia 0.0: sano +0.000010; valor_4 0/4 +0.000009; 1/4 +0.000009; 2/4 +0.000009; 3/4 +0.000009
+TD, tasa 0.02, con dueño, presencia 0.5: sano +0.000005; valor_4 0/4 +0.000000; 1/4 +0.000000; 2/4 +0.000000; 3/4 +0.000000
+TD, tasa 0.02, con dueño, presencia 0.0: sano -0.019612; valor_4 0/4 -0.020118; 1/4 -0.001192; 2/4 -0.004912; 3/4 -0.011163
+TD, tasa 0.02, compartido, presencia 0.5: sano +0.000010; valor_4 0/4 +0.000009; 1/4 +0.000009; 2/4 +0.000009; 3/4 +0.000009
+TD, tasa 0.02, compartido, presencia 0.0: sano +0.000010; valor_4 0/4 +0.000009; 1/4 +0.000009; 2/4 +0.000009; 3/4 +0.000009
+MC, tasa 0.02, con dueño, presencia 0.5: sano +0.000005; valor_4 0/4 +0.000000; 1/4 +0.000000; 2/4 +0.000000; 3/4 +0.000000
+MC, tasa 0.02, con dueño, presencia 0.0: sano -0.020195; valor_4 0/4 -0.020195; 1/4 -0.005050; 2/4 -0.010097; 3/4 -0.015138
+MC, tasa 0.02, compartido, presencia 0.5: sano +0.000010; valor_4 0/4 +0.000009; 1/4 +0.000009; 2/4 +0.000009; 3/4 +0.000009
+MC, tasa 0.02, compartido, presencia 0.0: sano +0.000010; valor_4 0/4 +0.000009; 1/4 +0.000009; 2/4 +0.000009; 3/4 +0.000009
+TD, tasa 0.1, con dueño, presencia 0.5, a 2/4: valor_1 +0.000956 (1046); valor_2 +0.001105 (905); valor_3 +0.001107 (903); valor_4 +0.000979 (1022)

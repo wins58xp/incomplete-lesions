@@ -1,0 +1,247 @@
+== A3.1 a A3.4 Todo o nada
+  igual  A3.1  quitar las cuatro dopamina, menor: dice 0.403, sale 0.40333
+  igual  A3.1  quitar las cuatro dopamina, mayor: dice 0.642, sale 0.64167
+  igual  A3.1  quitar las cuatro dopamina, media: dice 0.512, sale 0.51167
+          agregar las cuatro (con la media de los 20): ayuda 96, perjudica 96, nada 64
+          agregar las cuatro (sumando individuos): ayuda 1886, perjudica 1954, nada 1280
+  igual  A3.1  combinaciones en que ayuda: dice 96, sale 96.00
+  igual  A3.1  combinaciones en que perjudica: dice 96, sale 96.00
+  igual  A3.1  combinaciones sin cambio: dice 64, sale 64.00
+  igual  A3.1  Shapley del grupo dopamina, menor: dice 0.083, sale 0.08278
+  igual  A3.1  Shapley del grupo dopamina, mayor: dice 0.193, sale 0.19347
+  igual  A3.1  Shapley del grupo dopamina, media: dice 0.131, sale 0.13083
+  igual  A3.1  Owen de cada dopamina (medias), menor: dice 0.032, sale 0.03242
+  igual  A3.1  Owen de cada dopamina (medias), mayor: dice 0.033, sale 0.03298
+  igual  A3.1  dopamina firmes con Owen: dice 4, sale 4.00
+  igual  A3.1  regiones firmes con Shapley: dice 3, sale 3.00
+  igual  A3.1  regiones firmes con Owen: dice 7, sale 7.00
+  igual  A3.2  interacción de orden 4, menor: dice -0.185, sale -0.18525
+  igual  A3.2  interacción de orden 4, mayor: dice -0.037, sale -0.03737
+  igual  A3.2  interacción de orden 4, media: dice -0.132, sale -0.13175
+  igual  A3.2  media de las seis parejas, menor: dice -0.008, sale -0.00791
+  igual  A3.2  media de las seis parejas, mayor: dice 0.024, sale 0.02398
+  igual  A3.2  los dos actores, menor: dice -0.568, sale -0.56763
+  igual  A3.2  los dos actores, mayor: dice -0.133, sale -0.13301
+  igual  A3.2  dopamina y relojes, como grupos, menor: dice 0.292, sale 0.29167
+  igual  A3.2  dopamina y relojes, como grupos, mayor: dice 0.448, sale 0.44750
+  igual  A3.3  valor_3: dice 0.161, sale 0.16114
+          valor_3: desviación 0.0109, error estándar 0.0024 (dice ± 0,011)
+  igual  A3.3  precisión sin reloj_luz, menor: dice 0.003, sale 0.00298
+  igual  A3.3  precisión sin reloj_luz, mayor: dice 0.133, sale 0.13276
+  igual  A3.3  precisión sana, menor: dice 0.461, sale 0.46053
+  igual  A3.3  precisión sana, mayor: dice 0.688, sale 0.68814
+  igual  A3.4  desviación de actor_1, Shapley: dice 0.059, sale 0.05906
+  igual  A3.4  desviación de actor_1, lesión de a una: dice 0.181, sale 0.18101
+          firmes con 5 individuos y no con 20 (4 = precisión, 7 = ganancia): antes 4 r7, antes 4 r8, antes 4 r9, antes 7 r2, antes 7 r5, después 4 r5, después 4 r7, después 7 r11
+  igual  A3.4  firmes con cinco que se caen, antes de aprender: dice 5, sale 5.00
+== A3.5 Promedio y suma
+  igual  A3.5  el circuito sano es idéntico, individuos: dice 20, sale 20.00
+  igual  A3.5  promedio, una sola, por individuo %, menor: dice 94, sale 94.23
+  igual  A3.5  promedio, una sola, por individuo %, mayor: dice 107, sale 106.86
+  igual  A3.5  promedio, una sola, por separado %, menor: dice 93, sale 92.61
+  igual  A3.5  promedio, una sola, por separado %, mayor: dice 117, sale 116.81
+  igual  A3.5  suma, una sola, por individuo %, menor: dice 41, sale 40.76
+  igual  A3.5  suma, una sola, por individuo %, mayor: dice 72, sale 72.03
+  igual  A3.5  suma, una sola, por separado %, menor: dice 32, sale 31.98
+  igual  A3.5  suma, una sola, por separado %, mayor: dice 76, sale 75.82
+  igual  A3.5  suma, media %: dice 58, sale 58.50
+  igual  A3.5  suma, bajo 93 %, individuos: dice 20, sale 20.00
+  igual  A3.5  orden 4 con suma, media: dice 0.098, sale 0.09788
+  igual  A3.5  orden 4 con suma, positiva en: dice 18, sale 18.00
+  igual  A3.5  p sin corregir x 10^4: dice 4.0, sale 4.025
+== A3.6 Señales distintas
+  igual  A3.6  ganancia sana, igual: dice 0.843, sale 0.84325
+  igual  A3.6  ganancia sana, canal: dice 0.843, sale 0.84325
+  igual  A3.6  ganancia sana, asimetrica: dice 0.843, sale 0.84325
+  igual  A3.6  por canal cuesta más que iguales, individuos: dice 17, sale 17.00
+  igual  A3.6  por canal, ganancia con tres: dice 0.82, sale 0.82038
+  igual  A3.6     % de lo que cuesta perder las cuatro: dice 4, sale 4.47
+  igual  A3.6  orden 4, canal: dice -0.111, sale -0.11076
+  igual  A3.6  orden 4, igual: dice -0.126, sale -0.12562
+          canal menos igual, positiva en 10 (dice 10 de 20)
+  igual  A3.6  después, perder una peor que cuatro, individuos: dice 10, sale 10.00
+  igual  A3.6  precisión sana: dice 0.575, sale 0.57478
+  igual  A3.6  precisión con tres, canal: dice 0.243, sale 0.24328
+  igual  A3.6  precisión con tres, igual: dice 0.56, sale 0.56008
+  igual  A3.6  error del valor después, canal, 4 vivas: dice 0.188, sale 0.18784
+  igual  A3.6  error del valor después, canal, 3 vivas: dice 0.78, sale 0.78009
+  igual  A3.6  error del valor después, canal, 0 vivas: dice 0.186, sale 0.18576
+  igual  A3.6     con tres, peor que sin ninguna, individuos: dice 20, sale 20.00
+  igual  A3.6  asimétrica, perder una: dice 0.007, sale 0.00671
+  igual  A3.6  asimétrica, orden 4 positiva en: dice 17, sale 17.00
+  igual  A3.6  asimétrica, sola la más optimista: dice 0.053, sale 0.05333
+  igual  A3.6  asimétrica, sola la más pesimista: dice 0.756, sale 0.75642
+  igual  A3.6  asimétrica, ninguna: dice 0.332, sale 0.33158
+          solas, de la dopamina_1 a la 4: [0.053 0.799 0.86  0.756]
+== A4.1 a A4.3 Lesiones parciales del circuito
+  igual  A4.1  valor_4 a ratos menos muerta: dice -0.163, sale -0.16307
+  igual  A4.1  valor_1 a ratos peor que muerta en: dice 17, sale 17.00
+  igual  A4.1  valor_2 a ratos peor que muerta en: dice 15, sale 15.00
+  igual  A4.1  valor_3 a ratos peor que muerta en: dice 0, sale 0.00
+  igual  A4.2  atenuada menos muerta: dice 0.103, sale 0.10296
+  igual  A4.2  atenuada menos intermitente: dice 0.266, sale 0.26603
+  igual  A4.2  valor_3 atenuada a 2/4: dice 0.556, sale 0.55587
+  igual  A4.2  valor_3 a 0/4: dice 0.023, sale 0.02256
+  igual  A4.3  actor_1 falta desde el principio: dice 0.831, sale 0.83142
+  igual  A4.3  actor_1 muere en el 150: dice 0.466, sale 0.46625
+  igual  A4.3     diferencia: dice -0.365, sale -0.36517
+  igual  A4.3     peor en: dice 19, sale 19.00
+  igual  A4.3     mejor en: dice 0, sale 0.00
+          dopamina muere en el 150: recupera 93.6 % de lo perdido; ganancia 96.1 % de la sana; media de razones 93.7 % (dice 94)
+== A4.4 Red de módulos
+          variantes: [1, 2] ; la 1 es sin normalización según cotejo_articulo.py
+  igual  A4.4  Q1/Q2 variante 1, antes: dice -0.504, sale -0.50393
+  igual  A4.4     negativa en: dice 20, sale 20.00
+  igual  A4.4  Q1/Q2 variante 1, después: dice -0.032, sale -0.03234
+  igual  A4.4  fuerte atenuado variante 1: dice 0, sale 0.00000
+  igual  A4.4     individuos en 0,000: dice 20, sale 20.00
+  igual  A4.4  Q1/Q2 variante 2, antes: dice -0.503, sale -0.50285
+  igual  A4.4     negativa en: dice 20, sale 20.00
+  igual  A4.4  Q1/Q2 variante 2, después: dice -0.093, sale -0.09268
+  igual  A4.4  fuerte atenuado variante 2: dice 0, sale 0.00002
+  igual  A4.4     individuos en 0,000: dice 20, sale 20.00
+  igual  A4.4  los otros 9 conservan, menor: dice 0.71, sale 0.7059
+  igual  A4.4  los otros 9 conservan, mayor: dice 1.41, sale 1.4094
+  igual  A4.4  ruido a ratos peor que muerto, con normalización: dice 15, sale 15.00
+  igual  A4.4     mediana, diezmilésimas: dice -3, sale -3.41
+  igual  A4.4     media: dice 0.004, sale 0.00355
+          interacción de la pareja, medida m0: variante 1: -0.108, negativa en 20; variante 2: -0.108, negativa en 20 (dice -0,320 en 20)
+  igual  A4.4  interacción de la pareja: dice -0.32, sale -0.32037
+  igual  A4.4     negativa en: dice 20, sale 20.00
+          interacción de la pareja, medida m1: variante 1: -0.320, negativa en 20; variante 2: -0.320, negativa en 20 (dice -0,320 en 20)
+          interacción de la pareja, medida m2: variante 1: -0.000, negativa en 20; variante 2: -0.000, negativa en 17 (dice -0,320 en 20)
+          interacción de la pareja, medida m3: variante 1: -0.004, negativa en 10; variante 2: -0.004, negativa en 10 (dice -0,320 en 20)
+== A4.5 Tercer sistema
+  igual  A4.5  medias TD 0: dice -0.53, sale -0.5344
+  igual  A4.5     negativa en: dice 20, sale 20.00
+  igual  A4.5  medias MC 0: dice -0.1, sale -0.1008
+  igual  A4.5     negativa en: dice 19, sale 19.00
+  igual  A4.5  medias TD 1: dice 0.01, sale 0.0133
+  igual  A4.5  medias MC 1: dice 0.03, sale 0.0310
+  igual  A4.5  bien MC 0: dice -0.015, sale -0.01541
+  igual  A4.5     negativa en: dice 12, sale 12.00
+  igual  A4.5  bien MC 0 1: dice -0.24, sale -0.2421
+  igual  A4.5     negativa en: dice 19, sale 19.00
+  igual  A4.5  bien MC 0 3: dice 0.02, sale 0.0232
+          daño leve: positiva en 7, negativa en 13 (dice 13 de 20); p de 12 de 20: 0.50 (dice 0,50)
+  igual  A4.5  entre niveles, negativa en: dice 20, sale 20.00
+  igual  A4.5  conserva medias TD antes, intermitente: dice 1.01, sale 1.0072
+  igual  A4.5  conserva medias TD antes, atenuada: dice 0.47, sale 0.4728
+  igual  A4.5  conserva medias MC antes, intermitente: dice 0.04, sale 0.0360
+  igual  A4.5  conserva medias MC antes, atenuada: dice -0.06, sale -0.0648
+  igual  A4.5  conserva bien MC antes, intermitente: dice 0.02, sale 0.0167
+  igual  A4.5  conserva bien MC antes, atenuada: dice 0, sale 0.0013
+  igual  A4.5  conserva medias TD después, intermitente: dice 0.28, sale 0.2758
+  igual  A4.5  conserva medias TD después, atenuada: dice 0.29, sale 0.2890
+  igual  A4.5  conserva medias MC después, intermitente: dice 0.3, sale 0.3002
+  igual  A4.5  conserva medias MC después, atenuada: dice 0.33, sale 0.3312
+  igual  A4.5  conserva bien MC después, intermitente: dice 0.23, sale 0.2307
+  igual  A4.5  conserva bien MC después, atenuada: dice 0.21, sale 0.2131
+  igual  A4.5  valor_3 antes, atenuada: dice 0.09, sale 0.0873
+  igual  A4.5  valor_3 antes, intermitente: dice 0.66, sale 0.6629
+  igual  A4.5  valor_3 después, atenuada: dice 0.34, sale 0.3391
+  igual  A4.5  valor_3 después, intermitente: dice 0.88, sale 0.8790
+  igual  A4.5  los 3 que menos aportan, mapa intermitente: dice -0.031, sale -0.03075
+  igual  A4.5     bajo en: dice 20, sale 20.00
+== A4.6 Salud continua
+  igual  A4.6  valor_4 a 2/4: dice 0.121, sale 0.12093
+  igual  A4.6  continuo menor que a 2/4 en: dice 12, sale 12.00
+  igual  A4.6  V1: continuo más cerca que a 2/4, individuos: dice 20, sale 20.00
+          formas: <StringArray>
+['intermitente', 'atenuada']
+Length: 2, dtype: str anchos: [8 4 2 1]
+          fuerte, intermitente: % por octavo [12.9 12.4 12.  12.8 13.  12.3 11.9 12.7]
+          fuerte, atenuada: % por octavo [100.  -0.  -0.   0.  -0.   0.  -0.  -0.]
+  igual  A4.6  red entrenada, la mitad de las unidades de todos: dice -0.62, sale -0.6218
+  igual  A4.6     peor que ninguna en: dice 13, sale 13.00
+== A4.7 Lesiones muy pequeñas
+  igual  A4.7  Shapley, se equivoca a ratos, ya no aprende: dice 26, sale 26.00
+          sigue aprendiendo, forma 2: la precisión varía 0.00031 (mediana), 0.00043 (media) (dice 0,0003)
+          sigue aprendiendo, forma 3: la precisión varía 0.00016 (mediana), 0.00017 (media) (dice 0,0003)
+  igual  A4.7  pérdida con 4/8: dice 0.2499, sale 0.249904
+  igual  A4.7  pérdida con 1/8: dice 0.0156, sale 0.015583
+  igual  A4.7  quitar la mitad de las unidades, veces: dice 1.45, sale 1.4466
+== A5.4 y A5.5 Diferencias temporales en los otros sistemas
+  igual  A5.4  red sana con TD, la menor: dice 0.855, sale 0.85516
+  igual  A5.4  TD: ruido a ratos menos muerto: dice -0.0001, sale -0.000109
+  igual  A5.4     negativa en: dice 15, sale 15.00
+  igual  A5.4  TD: Shapley intermitente menos todo o nada: dice 0.007, sale 0.00673
+  igual  A5.4     mismo signo en: dice 16, sale 16.00
+  igual  A5.4  MC: Shapley intermitente menos todo o nada: dice -0.02, sale -0.02020
+  igual  A5.4     mismo signo en: dice 16, sale 16.00
+  igual  A5.4  p corregido, TD, ruido: dice 0.083, sale 0.08278
+  igual  A5.4  p corregido, TD, mapa: dice 0.047, sale 0.04727
+  igual  A5.4  p corregido, MC, mapa: dice 0.047, sale 0.04727
+  igual  A5.5  TD: los 3 menores, a ratos menos muerto: dice 0.0005, sale 0.000548
+  igual  A5.5  TD: mapa intermitente menos todo o nada: dice 0.004, sale 0.00357
+  igual  A5.5     mismo signo en: dice 15, sale 15.00
+  igual  A5.5  MC: los 3 menores, a ratos menos muerto: dice -0.002, sale -0.00221
+  igual  A5.5  MC: mapa intermitente menos todo o nada: dice -0.018, sale -0.01830
+  igual  A5.5     mismo signo en: dice 20, sale 20.00
+== A5.6 y A5.7 Actores
+  igual  A5.6  200 ensayos, actor_1, 1/4: dice -0.051, sale -0.05135
+  igual  A5.6     peor en: dice 92, sale 92.00
+  igual  A5.6  200 ensayos, actor_1, 2/4: dice -0.072, sale -0.07212
+  igual  A5.6     peor en: dice 93, sale 93.00
+  igual  A5.6  200 ensayos, actor_1, 3/4: dice -0.068, sale -0.06843
+  igual  A5.6     peor en: dice 87, sale 87.00
+  igual  A5.6  200 ensayos, actor_2, 1/4: dice -0.053, sale -0.05272
+  igual  A5.6     peor en: dice 91, sale 91.00
+  igual  A5.6  200 ensayos, actor_2, 2/4: dice -0.076, sale -0.07587
+  igual  A5.6     peor en: dice 91, sale 91.00
+  igual  A5.6  200 ensayos, actor_2, 3/4: dice -0.063, sale -0.06335
+  igual  A5.6     peor en: dice 94, sale 94.00
+  igual  A5.6  800 ensayos, actor_1, 1/4: dice -0.009, sale -0.00905
+  igual  A5.6     peor en: dice 72, sale 72.00
+  igual  A5.6  800 ensayos, actor_1, 2/4: dice -0.024, sale -0.02438
+  igual  A5.6     peor en: dice 78, sale 78.00
+  igual  A5.6  800 ensayos, actor_1, 3/4: dice -0.056, sale -0.05560
+  igual  A5.6     peor en: dice 84, sale 84.00
+  igual  A5.6  800 ensayos, actor_2, 1/4: dice -0.005, sale -0.00518
+  igual  A5.6     peor en: dice 73, sale 73.00
+  igual  A5.6  800 ensayos, actor_2, 2/4: dice -0.03, sale -0.03000
+  igual  A5.6     peor en: dice 76, sale 76.00
+  igual  A5.6  800 ensayos, actor_2, 3/4: dice -0.05, sale -0.04962
+  igual  A5.6     peor en: dice 81, sale 81.00
+  igual  A5.6  daño medio, 200: dice -0.064, sale -0.06397
+  igual  A5.6  daño medio, 800: dice -0.029, sale -0.02897
+  igual  A5.6  medianas, 200, menor: dice -0.05, sale -0.05000
+  igual  A5.6  medianas, 200, mayor: dice -0.017, sale -0.01667
+  igual  A5.6  mediana más grande, 800: dice -0.005, sale -0.00500
+  igual  A5.6  pierden más de 0,3, menor: dice 2, sale 2.00
+  igual  A5.6  pierden más de 0,3, mayor: dice 11, sale 11.00
+          mayor p corregido: 2.4e-14 (dice bajo 1e-12)
+          ganancia sana: [0.8395] (dice 0,840)
+  igual  A5.6  actor_1 muerto: dice 0.854, sale 0.85388
+  igual  A5.6  actor_2 muerto: dice 0.842, sale 0.84210
+  igual  A5.6  sin actor_1, 800, compañero 0/4: dice 0.925, sale 0.92528
+  igual  A5.6  sin actor_1, 800, compañero 1/4: dice 0.924, sale 0.92427
+  igual  A5.6  sin actor_1, 800, compañero 2/4: dice 0.904, sale 0.90373
+  igual  A5.6  sin actor_1, 800, compañero 3/4: dice 0.736, sale 0.73552
+  igual  A5.6  sin actor_1, 800, compañero 4/4: dice 0.401, sale 0.40108
+          casos en que la media queda bajo la del criado solo: 12 de 12 (el anexo dice 11 con prueba del signo)
+  igual  A5.7  200, 3/4, regla: dice 0.491, sale 0.49120
+  igual  A5.7  200, 3/4, medido: dice 0.61, sale 0.60960
+  igual  A5.7  800, 3/4, regla: dice 0.866, sale 0.86572
+  igual  A5.7  800, 3/4, medido: dice 0.78, sale 0.78048
+== A5.8 La muerte que sale limpia
+  igual  A5.8  real TD valor_1: dice -0.053, sale -0.05321
+  igual  A5.8  real TD valor_2: dice -0.029, sale -0.02934
+  igual  A5.8  real TD valor_3: dice 0.211, sale 0.21094
+  igual  A5.8  real TD valor_4: dice -0.163, sale -0.16307
+  igual  A5.8  compartida, muerta: dice 0.546, sale 0.54636
+  igual  A5.3  error del valor, TD, valor_4 a ratos menos muerta: dice -0.095, sale -0.09545
+  igual  A5.8  real MC valor_1 (del informe, repetido en la parte 34): dice 0.11, sale 0.10960
+  igual  A5.8  real MC valor_2 (del informe, repetido en la parte 34): dice 0.098, sale 0.09790
+  igual  A5.8  real MC valor_3 (del informe, repetido en la parte 34): dice 0.154, sale 0.15380
+  igual  A5.8  real MC valor_4 (del informe, repetido en la parte 34): dice 0.161, sale 0.16090
+  igual  A5.8  ideal TD valor_1: dice -0.157, sale -0.15717
+  igual  A5.8  ideal TD valor_2: dice -0.165, sale -0.16484
+  igual  A5.8  ideal TD valor_3: dice 0.19, sale 0.19040
+  igual  A5.8  ideal TD valor_4: dice -0.149, sale -0.14900
+  igual  A5.8  ideal MC valor_1: dice 0.166, sale 0.16567
+  igual  A5.8  ideal MC valor_2: dice 0.152, sale 0.15212
+  igual  A5.8  ideal MC valor_3: dice 0.169, sale 0.16853
+  igual  A5.8  ideal MC valor_4: dice 0.197, sale 0.19738
+
+211 cifras comparadas, 0 distintas

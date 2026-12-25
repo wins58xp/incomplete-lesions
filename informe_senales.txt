@@ -1,0 +1,110 @@
+== Dopamina con señales distintas: 30720 experimentos, 6 modelos, 20 individuos
+   huella de todo: 12726337402312494915
+   valores que no son números finitos: 0
+   control: la señal igual con la lectura promedio contra la corrida de 4.096 lesiones: mayor diferencia 0.000000, faltan 0
+   control: la señal igual con la lectura suma contra la corrida de 4.096 lesiones: mayor diferencia 0.000000, faltan 0
+   control: antes de aprender y sin dopamina, las seis dan la misma huella: True
+   control: con las cuatro vivas, las dos lecturas dan la misma huella: True
+   circuito sano, ganancia media antes de aprender: igual 0.843, canal 0.843, asimetrica 0.843; difieren en menos de 0,02: True
+-- ganancia por ensayo con 0 a 4 dopamina vivas y lo demás sano, lesión antes de aprender (media de 20)
+   promedio igual          0.332     0.841     0.844     0.844     0.843
+   promedio canal          0.332     0.826     0.828     0.820     0.843
+   promedio asimetrica     0.332     0.617     0.815     0.837     0.843
+   suma     igual          0.332     0.493     0.721     0.800     0.843
+   suma     canal          0.332     0.466     0.703     0.790     0.843
+   suma     asimetrica     0.332     0.366     0.680     0.792     0.843
+-- ganancia por ensayo con 0 a 4 dopamina vivas y lo demás sano, lesión después de aprender (media de 20)
+   promedio igual          0.869     0.886     0.885     0.886     0.885
+   promedio canal          0.869     0.863     0.867     0.872     0.885
+   promedio asimetrica     0.869     0.870     0.881     0.885     0.885
+   suma     igual          0.869     0.880     0.884     0.886     0.885
+   suma     canal          0.869     0.873     0.874     0.878     0.885
+   suma     asimetrica     0.869     0.879     0.883     0.886     0.885
+-- precisión temporal con 0 a 4 dopamina vivas y lo demás sano, lesión antes de aprender (media de 20)
+   promedio igual          0.000     0.469     0.532     0.560     0.575
+   promedio canal          0.000     0.123     0.188     0.243     0.575
+   promedio asimetrica     0.000     0.395     0.488     0.533     0.575
+   suma     igual          0.000     0.375     0.480     0.549     0.575
+   suma     canal          0.000     0.118     0.189     0.244     0.575
+   suma     asimetrica     0.000     0.250     0.452     0.522     0.575
+-- precisión temporal con 0 a 4 dopamina vivas y lo demás sano, lesión después de aprender (media de 20)
+   promedio igual          0.000     0.479     0.541     0.565     0.582
+   promedio canal          0.000     0.120     0.189     0.240     0.582
+   promedio asimetrica     0.000     0.446     0.527     0.560     0.582
+   suma     igual          0.000     0.494     0.562     0.578     0.582
+   suma     canal          0.000     0.128     0.197     0.246     0.582
+   suma     asimetrica     0.000     0.468     0.551     0.573     0.582
+-- error del valor con 0 a 4 dopamina vivas y lo demás sano, lesión antes de aprender (media de 20)
+   promedio igual          0.338     0.208     0.204     0.202     0.201
+   promedio canal          0.338    15.368    15.411    14.452     0.201
+   promedio asimetrica     0.338     0.349     0.220     0.200     0.201
+   suma     igual          0.338     0.235     0.233     0.189     0.201
+   suma     canal          0.338     0.638     2.487     6.529     0.201
+   suma     asimetrica     0.338     1.507     0.418     0.203     0.201
+-- error del valor con 0 a 4 dopamina vivas y lo demás sano, lesión después de aprender (media de 20)
+   promedio igual          0.186     0.190     0.189     0.188     0.188
+   promedio canal          0.186     1.097     1.027     0.780     0.188
+   promedio asimetrica     0.186     0.376     0.221     0.196     0.188
+   suma     igual          0.186     0.185     0.185     0.185     0.188
+   suma     canal          0.186     0.263     0.403     0.499     0.188
+   suma     asimetrica     0.186     0.215     0.203     0.192     0.188
+-- quitar una sola dopamina: ganancia sana menos lesionada (media de 20), por región
+   antes    promedio igual        0.003   0.000  -0.001  -0.004
+   antes    promedio canal        0.019   0.035   0.000   0.038
+   antes    promedio asimetrica  -0.017  -0.005   0.010   0.038
+   antes    suma     igual        0.040   0.043   0.046   0.043
+   antes    suma     canal        0.066   0.054   0.033   0.061
+   antes    suma     asimetrica   0.031   0.037   0.056   0.082
+   después  promedio igual        0.000  -0.001  -0.000  -0.002
+   después  promedio canal        0.025   0.004   0.008   0.015
+   después  promedio asimetrica  -0.007  -0.001   0.002   0.007
+   después  suma     igual       -0.001  -0.003  -0.001  -0.001
+   después  suma     canal        0.015  -0.000  -0.001   0.014
+   después  suma     asimetrica  -0.004  -0.006   0.002   0.005
+-- Shapley en el juego de 7, ganancia (media de 20): dopamina_1, dopamina_2, dopamina_3, dopamina_4, relojes, valor, actores; y suma de las 4 dopamina contra quitarlas juntas
+   antes    promedio igual        0.000   0.001   0.000   0.000   0.356  -0.005   0.491 |   0.002 contra 0.512
+   antes    promedio canal        0.002   0.006  -0.002   0.007   0.352  -0.009   0.487 |   0.013 contra 0.512
+   antes    promedio asimetrica   0.001   0.019   0.017   0.006   0.339  -0.011   0.473 |   0.042 contra 0.512
+   antes    suma     igual        0.018   0.020   0.020   0.020   0.292  -0.003   0.476 |   0.078 contra 0.512
+   antes    suma     canal        0.023   0.021   0.018   0.024   0.290  -0.006   0.473 |   0.086 contra 0.512
+   antes    suma     asimetrica   0.031   0.034   0.028   0.016   0.277  -0.004   0.462 |   0.109 contra 0.512
+   después  promedio igual       -0.000  -0.000  -0.001  -0.001   0.374  -0.000   0.514 |  -0.003 contra 0.016
+   después  promedio canal        0.004  -0.000   0.000   0.002   0.371  -0.003   0.511 |   0.006 contra 0.016
+   después  promedio asimetrica   0.005   0.002  -0.002  -0.006   0.373  -0.001   0.513 |   0.001 contra 0.016
+   después  suma     igual        0.000  -0.001  -0.001  -0.001   0.368   0.001   0.518 |  -0.003 contra 0.016
+   después  suma     canal        0.003  -0.001  -0.001   0.002   0.367  -0.001   0.517 |   0.002 contra 0.016
+   después  suma     asimetrica   0.004   0.001  -0.002  -0.005   0.369   0.000   0.518 |  -0.002 contra 0.016
+   control de eficiencia bajo 1e-9: True
+-- interacción de orden 4 de las dopamina, ganancia
+   antes    promedio igual      media -0.126 (-0.191 a -0.066), positivos 0 de 20
+   antes    promedio canal      media -0.111 (-0.225 a +0.080), positivos 1 de 20
+   antes    promedio asimetrica media +0.125 (-0.092 a +0.342), positivos 17 de 20
+   antes    suma     igual      media +0.092 (-0.114 a +0.250), positivos 16 de 20
+   antes    suma     canal      media +0.102 (-0.110 a +0.390), positivos 15 de 20
+   antes    suma     asimetrica media +0.198 (+0.037 a +0.402), positivos 20 de 20
+   después  promedio igual      media -0.003 (-0.034 a +0.037), positivos 8 de 20
+   después  promedio canal      media +0.006 (-0.033 a +0.083), positivos 9 de 20
+   después  promedio asimetrica media +0.010 (-0.029 a +0.057), positivos 13 de 20
+   después  suma     igual      media -0.003 (-0.034 a +0.051), positivos 7 de 20
+   después  suma     canal      media -0.004 (-0.068 a +0.034), positivos 9 de 20
+   después  suma     asimetrica media +0.001 (-0.033 a +0.033), positivos 10 de 20
+
+== RESPUESTAS: lectura promedio (Holm sobre 3)
+   D1. antes: perder una, por canal menos igual (se espera +): media +0.023 (-0.070 a +0.100), positivos 17 de 20; p 0.0026, corregido 0.0077; se cumple: True
+   D2. después, por canal: perder una menos perder las cuatro (se espera +): media -0.003 (-0.072 a +0.156), positivos 10 de 20; p 1, corregido 1; se cumple: False
+   D3. antes: interacción de orden 4, por canal menos igual (se espera +): media +0.015 (-0.071 a +0.163), positivos 10 de 20; p 1, corregido 1; se cumple: False
+   D4. asimétrica, antes: perder una media +0.007 (-0.023 a +0.044), positivos 12 de 20; orden 4 negativa en 3 de 20; se cumple: False
+
+== LO MISMO, EXPLORATORIO: lectura suma (sin corregir)
+   D1. antes: perder una, por canal menos igual (se espera +): media +0.011 (-0.054 a +0.063), positivos 12 de 20; p 0.5
+   D2. después, por canal: perder una menos perder las cuatro (se espera +): media -0.009 (-0.079 a +0.103), positivos 7 de 20; p 0.26
+   D3. antes: interacción de orden 4, por canal menos igual (se espera +): media +0.011 (-0.108 a +0.279), positivos 11 de 20; p 0.82
+   D4. asimétrica, antes: perder una media +0.052 (+0.010 a +0.087), positivos 20 de 20; orden 4 negativa en 0 de 20
+
+== Después de ver el resultado (no confirmatorio, sin corregir): lectura promedio
+   antes: lo que baja la precisión temporal al perder una, por canal menos igual: media +0.317 (+0.220 a +0.414), positivos 20 de 20; p 1.9e-06
+   después: lo que baja la precisión temporal al perder una, por canal menos igual: media +0.326 (+0.231 a +0.419), positivos 20 de 20; p 1.9e-06
+   después, por canal: error del valor al perder una menos al perder las cuatro: media +0.594 (+0.459 a +0.788), positivos 20 de 20; p 1.9e-06
+   antes, por canal: perder una cuesta el 4.3 % de lo que cuesta perder las cuatro
+   antes: ganancia con una sola dopamina viva, según cuál (1 a 4): igual 0.845 0.838 0.842 0.841; canal 0.826 0.817 0.818 0.843; asimetrica 0.053 0.799 0.860 0.756
+   antes, asimétrica: con solo la más optimista menos con solo la más pesimista: media -0.703 (-1.088 a +0.028), positivos 1 de 20; p 4e-05

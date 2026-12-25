@@ -1,0 +1,19 @@
+Tercer sistema, más niveles de lesión: 163840 experimentos nuevos (20 individuos, MC, intermitente y atenuada a 1/4 y 3/4, 2 momentos) con 12 trabajadores; individuos con los mapas del punto 4 leídos de su archivo: 20; con los niveles retomados de una corrida anterior: 0
+Huella de los niveles nuevos: 16379441116031965002
+Huella de los mapas del punto 4 (todo, inter y aten a 2/4): 5953024603653802290
+Control (eficiencia): mayor diferencia entre la suma de los Shapley y lo que va de vacía a completa: 1.6653345369377348e-16 -> bajo 1e-9: true
+Control (estabilidad): mayor peso 4.806; experimentos con algún peso de 50 o más: 0
+
+A = (aten - inter) / todo, módulos con Shapley positivo en la ganancia, antes de aprender:
+   a 1/4 (daño fuerte): media -0.2421 [-0.3906, 0.0397], negativos 19 de 20, p del signo 0.000040
+   a 2/4 (punto 4):     media -0.0154 [-0.1827, 0.4083], negativos 12 de 20, p del signo 0.503445
+   a 3/4 (daño leve):   media 0.0232 [-0.1301, 0.3507], negativos 13 de 20, p del signo 0.263176
+Lo mismo, después de aprender:
+   a 1/4: media 0.1468 [-0.1017, 0.5660], negativos 5 de 20, p del signo 0.041389
+   a 3/4: media 0.0444 [-0.0325, 0.2148], negativos 7 de 20, p del signo 0.263176
+
+== RESPUESTA (INVESTIGACION.md, parte 9, sección 13; p corregidos con Holm sobre los 2 niveles)
+N1, a 1/4: la atenuada subestima a quien compensa (media -0.2421, p corregido 0.000080): true
+N1, a 3/4: la atenuada subestima a quien compensa (media 0.0232, p corregido 0.263176): false
+N2 (exploratoria): A(1/4) - A(3/4): media -0.2652 [-0.6060, -0.0183], negativos 20 de 20, p del signo 0.000002; p sin corregir 0.000002
+Control: A a 2/4, media -0.0154 (tiene que ser la misma que imprimió el punto 4)

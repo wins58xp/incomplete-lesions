@@ -1,0 +1,22 @@
+== actores_200.csv: 100 individuos; ganancia del sano 0.840
+   actor 1 muerto: ganancia 0.854, premios 0.950
+   actor 2 muerto: ganancia 0.842, premios 0.938
+   actor 1 sano 1/4: diferencia -0.051 (error 0.016), mediana -0.017; peor 92, mejor 5; Holm p = 4.3e-21; premios -0.034; se hunden (< -0,3) 6, se salvan (> 0,3) 1
+   actor 1 sano 2/4: diferencia -0.072 (error 0.013), mediana -0.022; peor 93, mejor 7; Holm p = 1.1e-19; premios -0.051; se hunden (< -0,3) 10, se salvan (> 0,3) 2
+   actor 1 sano 3/4: diferencia -0.068 (error 0.012), mediana -0.036; peor 87, mejor 11; Holm p = 8.1e-16; premios -0.048; se hunden (< -0,3) 6, se salvan (> 0,3) 1
+   actor 2 sano 1/4: diferencia -0.053 (error 0.013), mediana -0.018; peor 91, mejor 9; Holm p = 1e-17; premios -0.034; se hunden (< -0,3) 5, se salvan (> 0,3) 0
+   actor 2 sano 2/4: diferencia -0.076 (error 0.014), mediana -0.034; peor 91, mejor 9; Holm p = 1e-17; premios -0.059; se hunden (< -0,3) 11, se salvan (> 0,3) 2
+   actor 2 sano 3/4: diferencia -0.063 (error 0.013), mediana -0.050; peor 94, mejor 5; Holm p = 1.4e-21; premios -0.039; se hunden (< -0,3) 2, se salvan (> 0,3) 2
+== actores_800.csv: 100 individuos; ganancia del sano 0.930
+   actor 1 muerto: ganancia 0.936, premios 0.994
+   actor 2 muerto: ganancia 0.934, premios 0.993
+   actor 1 sano 1/4: diferencia -0.009 (error 0.007), mediana -0.002; peor 72, mejor 7; Holm p = 2.1e-14; premios -0.007; se hunden (< -0,3) 1, se salvan (> 0,3) 0
+   actor 1 sano 2/4: diferencia -0.024 (error 0.010), mediana -0.003; peor 78, mejor 5; Holm p = 3.8e-17; premios -0.021; se hunden (< -0,3) 4, se salvan (> 0,3) 0
+   actor 1 sano 3/4: diferencia -0.056 (error 0.010), mediana -0.005; peor 84, mejor 7; Holm p = 3.8e-17; premios -0.054; se hunden (< -0,3) 5, se salvan (> 0,3) 0
+   actor 2 sano 1/4: diferencia -0.005 (error 0.002), mediana -0.002; peor 73, mejor 6; Holm p = 4e-15; premios -0.002; se hunden (< -0,3) 0, se salvan (> 0,3) 0
+   actor 2 sano 2/4: diferencia -0.030 (error 0.011), mediana -0.003; peor 76, mejor 9; Holm p = 2.4e-14; premios -0.028; se hunden (< -0,3) 6, se salvan (> 0,3) 0
+   actor 2 sano 3/4: diferencia -0.050 (error 0.010), mediana -0.005; peor 81, mejor 10; Holm p = 1.8e-14; premios -0.048; se hunden (< -0,3) 3, se salvan (> 0,3) 0
+== Predicciones
+N1: 6 de 6
+N2: 6 de 6
+N3: media -0.0640 con 200 ensayos, -0.0290 con 800 (menos de la mitad: True)

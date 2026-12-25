@@ -1,0 +1,43 @@
+L1: mayor diferencia con la teoría en 80 casos: 0.021, en (lambda, región, salud) (0.0, 3, 3); sobre 0,03: 0
+== circuito ideal: precisión a 2/4 menos muerta, 20 individuos
+   valor_1, lambda 0.00: D -0.138 [-0.151, -0.127], negativa en 20, positiva en 0; teoría -0.128; muerta 0.500, a ratos 0.362
+   valor_1, lambda 0.25: D -0.041 [-0.052, -0.028], negativa en 20, positiva en 0; teoría -0.035; muerta 0.376, a ratos 0.335
+   valor_1, lambda 0.50: D +0.045 [+0.033, +0.063], negativa en 0, positiva en 20; teoría +0.049; muerta 0.267, a ratos 0.312
+   valor_1, lambda 0.75: D +0.112 [+0.096, +0.137], negativa en 0, positiva en 20; teoría +0.113; muerta 0.183, a ratos 0.294
+   valor_1, lambda 1.00: D +0.164 [+0.144, +0.208], negativa en 0, positiva en 20; teoría +0.164; muerta 0.125, a ratos 0.289
+   valor_2, lambda 0.00: D -0.144 [-0.154, -0.134], negativa en 20, positiva en 0; teoría -0.137; muerta 0.500, a ratos 0.356
+   valor_2, lambda 0.25: D -0.051 [-0.065, -0.037], negativa en 20, positiva en 0; teoría -0.048; muerta 0.376, a ratos 0.325
+   valor_2, lambda 0.50: D +0.034 [+0.016, +0.051], negativa en 0, positiva en 20; teoría +0.033; muerta 0.262, a ratos 0.296
+   valor_2, lambda 0.75: D +0.102 [+0.076, +0.122], negativa en 0, positiva en 20; teoría +0.099; muerta 0.173, a ratos 0.274
+   valor_2, lambda 1.00: D +0.159 [+0.118, +0.187], negativa en 0, positiva en 20; teoría +0.152; muerta 0.111, a ratos 0.270
+   valor_3, lambda 0.00: D +0.207 [+0.197, +0.226], negativa en 0, positiva en 20; teoría +0.214; muerta 0.000, a ratos 0.207
+   valor_3, lambda 0.25: D +0.193 [+0.181, +0.208], negativa en 0, positiva en 20; teoría +0.197; muerta 0.000, a ratos 0.193
+   valor_3, lambda 0.50: D +0.178 [+0.165, +0.196], negativa en 0, positiva en 20; teoría +0.181; muerta 0.000, a ratos 0.178
+   valor_3, lambda 0.75: D +0.167 [+0.153, +0.187], negativa en 0, positiva en 20; teoría +0.169; muerta 0.000, a ratos 0.167
+   valor_3, lambda 1.00: D +0.168 [+0.146, +0.193], negativa en 0, positiva en 20; teoría +0.171; muerta 0.000, a ratos 0.168
+   valor_4, lambda 0.00: D -0.127 [-0.144, -0.112], negativa en 20, positiva en 0; teoría -0.119; muerta 0.500, a ratos 0.373
+   valor_4, lambda 0.25: D -0.027 [-0.041, -0.010], negativa en 20, positiva en 0; teoría -0.022; muerta 0.379, a ratos 0.352
+   valor_4, lambda 0.50: D +0.061 [+0.047, +0.077], negativa en 0, positiva en 20; teoría +0.063; muerta 0.276, a ratos 0.337
+   valor_4, lambda 0.75: D +0.133 [+0.116, +0.152], negativa en 0, positiva en 20; teoría +0.133; muerta 0.198, a ratos 0.331
+   valor_4, lambda 1.00: D +0.201 [+0.174, +0.233], negativa en 0, positiva en 20; teoría +0.200; muerta 0.143, a ratos 0.344
+== circuito real: precisión a 2/4 menos muerta, 20 individuos
+   valor_1, lambda 0.00: D +0.007 [-0.022, +0.043], negativa en 8, positiva en 12; teoría -0.128; muerta 0.332, a ratos 0.340, sana 0.388, mayor error 0.30
+   valor_1, lambda 0.25: D +0.033 [-0.026, +0.099], negativa en 5, positiva en 15; teoría -0.035; muerta 0.305, a ratos 0.338, sana 0.444, mayor error 0.30
+   valor_1, lambda 0.50: D +0.070 [-0.022, +0.195], negativa en 4, positiva en 16; teoría +0.049; muerta 0.269, a ratos 0.338, sana 0.541, mayor error 0.28
+   valor_1, lambda 0.75: D +0.106 [-0.013, +0.268], negativa en 3, positiva en 17; teoría +0.113; muerta 0.240, a ratos 0.346, sana 0.655, mayor error 0.24
+   valor_1, lambda 1.00: D +0.110 [+0.006, +0.223], negativa en 0, positiva en 20; teoría +0.164; muerta 0.232, a ratos 0.341, sana 0.679, mayor error 0.23
+   valor_2, lambda 0.00: D -0.003 [-0.040, +0.049], negativa en 10, positiva en 10; teoría -0.137; muerta 0.324, a ratos 0.321, sana 0.388, mayor error 0.30
+   valor_2, lambda 0.25: D +0.023 [-0.035, +0.121], negativa en 7, positiva en 13; teoría -0.048; muerta 0.293, a ratos 0.317, sana 0.444, mayor error 0.30
+   valor_2, lambda 0.50: D +0.055 [-0.021, +0.214], negativa en 3, positiva en 17; teoría +0.033; muerta 0.258, a ratos 0.313, sana 0.541, mayor error 0.30
+   valor_2, lambda 0.75: D +0.088 [-0.006, +0.289], negativa en 2, positiva en 18; teoría +0.099; muerta 0.235, a ratos 0.323, sana 0.655, mayor error 0.26
+   valor_2, lambda 1.00: D +0.098 [-0.003, +0.266], negativa en 1, positiva en 19; teoría +0.152; muerta 0.225, a ratos 0.323, sana 0.679, mayor error 0.24
+   valor_3, lambda 0.00: D +0.185 [-0.019, +0.317], negativa en 1, positiva en 19; teoría +0.214; muerta 0.046, a ratos 0.231, sana 0.388, mayor error 0.30
+   valor_3, lambda 0.25: D +0.177 [+0.005, +0.318], negativa en 0, positiva en 20; teoría +0.197; muerta 0.078, a ratos 0.255, sana 0.444, mayor error 0.30
+   valor_3, lambda 0.50: D +0.173 [-0.005, +0.358], negativa en 1, positiva en 19; teoría +0.181; muerta 0.117, a ratos 0.289, sana 0.541, mayor error 0.27
+   valor_3, lambda 0.75: D +0.179 [+0.027, +0.458], negativa en 0, positiva en 20; teoría +0.169; muerta 0.155, a ratos 0.334, sana 0.655, mayor error 0.23
+   valor_3, lambda 1.00: D +0.154 [+0.052, +0.435], negativa en 0, positiva en 20; teoría +0.171; muerta 0.186, a ratos 0.340, sana 0.679, mayor error 0.22
+   valor_4, lambda 0.00: D -0.056 [-0.117, -0.001], negativa en 20, positiva en 0; teoría -0.119; muerta 0.422, a ratos 0.366, sana 0.388, mayor error 0.37
+   valor_4, lambda 0.25: D -0.017 [-0.073, +0.071], negativa en 15, positiva en 5; teoría -0.022; muerta 0.351, a ratos 0.334, sana 0.444, mayor error 0.38
+   valor_4, lambda 0.50: D +0.055 [-0.046, +0.215], negativa en 5, positiva en 15; teoría +0.063; muerta 0.250, a ratos 0.305, sana 0.541, mayor error 0.37
+   valor_4, lambda 0.75: D +0.126 [-0.022, +0.399], negativa en 4, positiva en 16; teoría +0.133; muerta 0.159, a ratos 0.285, sana 0.655, mayor error 0.29
+   valor_4, lambda 1.00: D +0.161 [-0.003, +0.417], negativa en 1, positiva en 19; teoría +0.200; muerta 0.102, a ratos 0.263, sana 0.679, mayor error 0.26

@@ -1,0 +1,14 @@
+huella del secreto igual a la sellada: True
+== señal limpia
+   muerta : error mediano 0.001, medio 0.001, mayor 0.002; a 0,10 o menos en 60 de 60
+   ratos  : error mediano 0.160, medio 0.178, mayor 0.716; a 0,10 o menos en 21 de 60
+   D      : error mediano 0.025, medio 0.028, mayor 0.108; a 0,10 o menos en 59 de 60
+   la muerta acierta más que D en 55, D más en 0, empate en 5
+   D negativa en 18; su lambda va de 0.012 a 0.337; los de D positiva, de 0.305 a 0.988
+== señal con ruido
+   muerta : error mediano 0.003, medio 0.005, mayor 0.020; a 0,10 o menos en 60 de 60
+   ratos  : error mediano 0.065, medio 0.083, mayor 0.366; a 0,10 o menos en 42 de 60
+   D      : error mediano 0.022, medio 0.031, mayor 0.123; a 0,10 o menos en 59 de 60
+   la muerta acierta más que D en 53, D más en 3, empate en 4
+   D negativa en 21; su lambda va de 0.012 a 0.367; los de D positiva, de 0.305 a 0.988
+   referencia, decir siempre 0,5: error mediano 0.231

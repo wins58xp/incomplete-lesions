@@ -1,0 +1,15 @@
+sistema,K,error_relativo,firmes_exacto,firmes_siguen,firmes_contrario,visitadas,combinaciones
+circuito,10,0.642573,71,27,0,104.2,4096
+circuito,30,0.366889,71,41,0,274.6,4096
+circuito,100,0.199339,71,59,0,756.7,4096
+circuito,300,0.116043,71,68,0,1692.2,4096
+circuito,1000,0.065244,71,69,0,3199.9,4096
+circuito,3000,0.035716,71,70,0,4020.7,4096
+circuito,10000,0.020226,71,70,0,4095.9,4096
+tercer sistema bien entrenado,10,1.136043,39,10,0,81.4,1024
+tercer sistema bien entrenado,30,0.608498,39,24,0,202.8,1024
+tercer sistema bien entrenado,100,0.319834,39,37,0,480.1,1024
+tercer sistema bien entrenado,300,0.180065,39,38,0,826.5,1024
+tercer sistema bien entrenado,1000,0.100537,39,39,0,1015.1,1024
+tercer sistema bien entrenado,3000,0.062895,39,39,0,1024.0,1024
+tercer sistema bien entrenado,10000,0.034344,39,39,0,1024.0,1024

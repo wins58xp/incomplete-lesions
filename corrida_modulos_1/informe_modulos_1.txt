@@ -1,0 +1,100 @@
+Experimentos: 912 de 912 (1 individuos, 2 variantes) con 2 trabajadores
+Huella del individuo 0 (variante 1): 5243028291577015640
+Huella de todo: 15300429465904732269
+
+Control 7: los 6 Shapley suman lo que va de la red vacía a la completa, en cada mapa: mayor diferencia 1.4210854715202004e-14 -> bajo 1e-9: true
+
+== Variante 1 (sin normalización), lesión antes de aprender
+-- precisión total: Shapley, media de los individuos (todo o nada / intermitente / atenuado)
+   par_1         0.051*   -0.012*   -0.003*
+   par_2         0.053*   -0.014*    0.052*
+   fuerte        0.695*    0.364*    0.000*
+   debil         0.011*    0.002*    0.000*
+   general       0.176*    0.114*    0.071*
+   ruido        -0.001*   -0.001*    0.000*
+-- precisión en c: Shapley, media de los individuos (todo o nada / intermitente / atenuado)
+   par_1         0.000*    0.006*    0.000*
+   par_2         0.000*    0.006*    0.000*
+   fuerte        1.000*    0.462*    0.000*
+   debil         0.000*   -0.002*    0.000*
+   general       0.000*    0.006*    0.000*
+   ruido         0.000*    0.001*    0.000*
+
+== Variante 1 (sin normalización), lesión después de aprender
+-- precisión total: Shapley, media de los individuos (todo o nada / intermitente / atenuado)
+   par_1        -0.032*   -0.013*   -0.133*
+   par_2         0.320*    0.661*    0.783*
+   fuerte        0.685*    0.407*    0.000*
+   debil         0.022*    0.008*    0.002*
+   general      -0.013*    0.360*   -0.072*
+   ruido         0.005*    0.004*   -0.002*
+-- precisión en c: Shapley, media de los individuos (todo o nada / intermitente / atenuado)
+   par_1         0.000*    0.000*    0.000*
+   par_2         0.000*    0.734*    0.000*
+   fuerte        1.000*    0.503*    0.000*
+   debil         0.000*    0.000*    0.000*
+   general       0.000*    0.752*    0.000*
+   ruido         0.000*    0.005*    0.000*
+
+== Variante 2 (con normalización), lesión antes de aprender
+-- precisión total: Shapley, media de los individuos (todo o nada / intermitente / atenuado)
+   par_1         0.050*   -0.015*   -0.009*
+   par_2         0.048*   -0.016*    0.041*
+   fuerte        0.689*    0.363*    0.000*
+   debil         0.014*    0.003*    0.002*
+   general       0.180*    0.113*    0.084*
+   ruido         0.000*    0.000*   -0.001*
+-- precisión en c: Shapley, media de los individuos (todo o nada / intermitente / atenuado)
+   par_1         0.000*    0.008*    0.000*
+   par_2         0.000*    0.007*    0.000*
+   fuerte        0.999*    0.459*    0.000*
+   debil         0.000*   -0.002*    0.000*
+   general       0.000*    0.007*   -0.001*
+   ruido         0.000*    0.001*    0.000*
+
+== Variante 2 (con normalización), lesión después de aprender
+-- precisión total: Shapley, media de los individuos (todo o nada / intermitente / atenuado)
+   par_1        -0.023*   -0.005*   -0.100*
+   par_2         0.350*    0.651*    0.759*
+   fuerte        0.698*    0.413*    0.003*
+   debil         0.038*    0.014*    0.007*
+   general      -0.160*    0.330*   -0.118*
+   ruido         0.121*    0.061*    0.038*
+-- precisión en c: Shapley, media de los individuos (todo o nada / intermitente / atenuado)
+   par_1         0.000*    0.000*    0.000*
+   par_2         0.001*    0.819*    0.001*
+   fuerte        0.992*    0.512*   -0.003*
+   debil         0.000*    0.000*    0.000*
+   general       0.001*    0.839*    0.001*
+   ruido         0.005*    0.072*    0.003*
+
+   (* : firme en los individuos)
+
+== RESPUESTA (DISENO_SEGUNDO.md, sección 6)
+Q1/Q2, variante 1: razón de fuerte (precisión en c), atenuada - intermitente
+   antes de aprender:   media -0.462 [-0.462, -0.462], negativos 1 de 1, firme: true
+   después de aprender: media -0.503 [-0.503, -0.503], negativos 1 de 1, firme: true
+Q1/Q2, variante 2: razón de fuerte (precisión en c), atenuada - intermitente
+   antes de aprender:   media -0.460 [-0.460, -0.460], negativos 1 de 1, firme: true
+   después de aprender: media -0.520 [-0.520, -0.520], negativos 1 de 1, firme: true
+Q1. La atenuada subestima al que compensa (antes de aprender, firme en las dos variantes): true
+Q2. Después de aprender, la diferencia se achica a menos de la mitad y deja de ser firme (las dos variantes): false
+
+Q3. Variante 1: ningún módulo a 2/4 intermitente queda firme peor que muerto (6 módulos, 2 momentos, 4 medidas): false (firmes peor: par_1/0/m0 par_1/0/m1 par_1/0/m2 par_1/0/m3 par_1/1/m2 par_1/1/m3 par_2/0/m3 par_2/1/m2 par_2/1/m3 fuerte/1/m3 debil/0/m0 debil/0/m1 debil/0/m2 debil/1/m1 debil/1/m2 general/0/m0 general/0/m2 general/0/m3 general/1/m2 general/1/m3 ruido/0/m2 ruido/1/m1 ruido/1/m2 ruido/1/m3)
+Q3, solo en la precisión total (la medida de la que habla el argumento; sección 10, paso 4): false
+   ruido a 2/4 intermitente menos muerto, precisión total, variante 1, momento 0: media 0.000 [0.000, 0.000], negativos 0 de 1, firme: true
+   ruido a 2/4 intermitente menos muerto, precisión total, variante 1, momento 1: media 0.005 [0.005, 0.005], negativos 0 de 1, firme: true
+   ruido a 2/4 intermitente menos muerto, precisión total, variante 2, momento 0: media -0.001 [-0.001, -0.001], negativos 1 de 1, firme: true
+   ruido a 2/4 intermitente menos muerto, precisión total, variante 2, momento 1: media 0.033 [0.033, 0.033], negativos 0 de 1, firme: true
+Q4. Variante 2, después de aprender: ruido intermitente firme peor que muerto: false (se espera false: sección 10, paso 2)
+Q4b. Variante 2, antes de aprender: ruido intermitente firme peor que muerto, y en la variante 1 no: true
+
+Q5, variante 2, momento 0: phi de ruido (precisión total), intermitente - todo o nada: media -0.000 [-0.000, -0.000], negativos 1 de 1, firme: true
+   atenuado - todo o nada: media -0.002 [-0.002, -0.002], negativos 1 de 1, firme: true
+Q5, variante 2, momento 1: phi de ruido (precisión total), intermitente - todo o nada: media -0.061 [-0.061, -0.061], negativos 1 de 1, firme: true
+   atenuado - todo o nada: media -0.083 [-0.083, -0.083], negativos 1 de 1, firme: true
+Q5. Variante 2, antes de aprender: el mapa intermitente sobrestima a ruido (firme) y el atenuado no: false
+
+Q6, variante 1: interacción de par_1 y par_2 (precisión en a y b, antes de aprender): media -0.308 [-0.308, -0.308], negativos 1 de 1, firme: true
+Q6. Negativa en todos los individuos (variante 1): true
+Q6, variante 2: interacción de par_1 y par_2 (precisión en a y b, antes de aprender): media -0.271 [-0.271, -0.271], negativos 1 de 1, firme: true

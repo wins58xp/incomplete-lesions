@@ -1,0 +1,32 @@
+== T1. Sin aprendizaje, todas las unidades rinden menos: qué se pierde, sobre lo que se pierde con todo muerto
+   daño de 4/8: mediana 0.2499 (de 0.2437 a 0.2543); predicho 0.2500: True
+   daño de 1/8: mediana 0.0156 (de 0.0129 a 0.0175); predicho 0.0156: True
+   perdiendo la mitad de las unidades: mediana 1.447; un cuarto o más en 99 de 100
+== T2. Red de módulos, fuerte a la mitad: qué conserva en la parte c (mediana)
+      250 pasos (100 individuos; sana 0.978): aprendiendo -0.003, sin aprender +0.246; aprendiendo conserva más: mayor en 3, menor en 97, p 2.6e-25
+      500 pasos (100 individuos; sana 0.981): aprendiendo -0.004, sin aprender +0.247; aprendiendo conserva más: mayor en 3, menor en 97, p 2.6e-25
+     1000 pasos (100 individuos; sana 0.982): aprendiendo -0.004, sin aprender +0.235; aprendiendo conserva más: mayor en 2, menor en 98, p 8.0e-27
+     2000 pasos (100 individuos; sana 0.987): aprendiendo -0.005, sin aprender +0.249; aprendiendo conserva más: mayor en 2, menor en 98, p 8.0e-27
+     5000 pasos (100 individuos; sana 0.994): aprendiendo -0.003, sin aprender +0.225; aprendiendo conserva más: mayor en 0, menor en 100, p 1.6e-30
+    20000 pasos (100 individuos; sana 1.000): aprendiendo -0.000, sin aprender +0.161; aprendiendo conserva más: mayor en 1, menor en 99, p 1.6e-28
+== T3 y T4. Red de 10 módulos, todos a la mitad: qué se conserva (cociente de las medias; por individuo, la diferencia de lo perdido)
+   MC   1000 episodios: sana 0.101; aprendiendo +0.012, sin aprender +0.400; medianas +0.061 y +0.363; aprendiendo conserva más: mayor en 0, menor en 20, p 1.9e-06
+   MC   2000 episodios: sana 0.167; aprendiendo -0.001, sin aprender +0.377; medianas +0.015 y +0.354; aprendiendo conserva más: mayor en 0, menor en 20, p 1.9e-06
+   MC   4000 episodios: sana 0.222; aprendiendo -0.045, sin aprender +0.355; medianas -0.036 y +0.338; aprendiendo conserva más: mayor en 0, menor en 20, p 1.9e-06
+   MC   8000 episodios: sana 0.262; aprendiendo -0.058, sin aprender +0.335; medianas -0.036 y +0.323; aprendiendo conserva más: mayor en 0, menor en 20, p 1.9e-06
+   MC  16000 episodios: sana 0.286; aprendiendo -0.074, sin aprender +0.331; medianas -0.048 y +0.354; aprendiendo conserva más: mayor en 0, menor en 20, p 1.9e-06
+   MC  32000 episodios: sana 0.301; aprendiendo -0.088, sin aprender +0.347; medianas -0.049 y +0.347; aprendiendo conserva más: mayor en 0, menor en 20, p 1.9e-06
+   MC: 32.000 contra 1.000 episodios, aprendiendo: mayor en 5, menor en 15, p 4.1e-02
+   TD   1000 episodios: sana 0.082; aprendiendo +1.312, sin aprender +0.324; medianas +1.065 y +0.310; aprendiendo conserva más: mayor en 17, menor en 3, p 2.6e-03
+   TD   2000 episodios: sana 0.121; aprendiendo +0.826, sin aprender +0.354; medianas +0.881 y +0.339; aprendiendo conserva más: mayor en 14, menor en 6, p 1.2e-01
+   TD   4000 episodios: sana 0.194; aprendiendo +0.695, sin aprender +0.283; medianas +0.625 y +0.291; aprendiendo conserva más: mayor en 15, menor en 5, p 4.1e-02
+   TD   8000 episodios: sana 0.268; aprendiendo +0.483, sin aprender +0.278; medianas +0.408 y +0.279; aprendiendo conserva más: mayor en 14, menor en 6, p 1.2e-01
+   TD  16000 episodios: sana 0.309; aprendiendo +0.329, sin aprender +0.273; medianas +0.248 y +0.249; aprendiendo conserva más: mayor en 11, menor en 9, p 8.2e-01
+   TD  32000 episodios: sana 0.338; aprendiendo +0.256, sin aprender +0.244; medianas +0.181 y +0.210; aprendiendo conserva más: mayor en 10, menor en 10, p 1.0e+00
+   TD: 32.000 contra 1.000 episodios, aprendiendo: mayor en 3, menor en 17, p 2.6e-03
+== T5. Red de módulos con muy pocos pasos, fuerte a la mitad (cociente de las medias)
+     10 pasos: sana 0.271; aprendiendo conserva 0.453, sin aprender 0.468; aprendiendo conserva más: mayor en 31, menor en 69, p 1.8e-04
+     25 pasos: sana 0.511; aprendiendo conserva 0.412, sin aprender 0.457; aprendiendo conserva más: mayor en 6, menor en 94, p 2.0e-21
+     50 pasos: sana 0.747; aprendiendo conserva 0.332, sin aprender 0.428; aprendiendo conserva más: mayor en 1, menor en 99, p 1.6e-28
+    100 pasos: sana 0.933; aprendiendo conserva 0.187, sin aprender 0.374; aprendiendo conserva más: mayor en 0, menor en 100, p 1.6e-30
+== T6. Red de 10 módulos, TD, 128.000 episodios: sana 0.368; aprendiendo +0.209, sin aprender +0.242; medianas +0.069 y +0.199; aprendiendo conserva más: mayor en 7, menor en 13, p 2.6e-01

@@ -1,0 +1,40 @@
+Fase 2: experimentos 10720 de 10720 (20 individuos, MC y TD, episodios de 5 pasos) con 2 trabajadores
+Huella de todo: 15386673448290862625
+Control 3 (estabilidad): mayor peso 3.496; experimentos con algún peso de 50 o más: 0
+
+-- MC, lesión antes de aprender
+   red sana, precisión total: media 0.983, la menor 0.940
+   ruido a 2/4 intermitente menos muerto, precisión total: media -0.001 [-0.003, 0.002], negativos 13 de 20, firme: false, p del signo 0.263176
+   Shapley de ruido, intermitente menos todo o nada, precisión total: media -0.020 [-0.053, 0.016], negativos 16 de 20, firme: false, p del signo 0.011818
+   (sin predicción) par_1    intermitente menos muerto: media -0.000 [-0.015, 0.044], negativos 15 de 20, firme: false
+   (sin predicción) par_1    atenuado menos muerto:     media 0.018 [-0.010, 0.131], negativos 12 de 20, firme: false
+   (sin predicción) par_2    intermitente menos muerto: media -0.002 [-0.051, 0.024], negativos 12 de 20, firme: false
+   (sin predicción) par_2    atenuado menos muerto:     media 0.007 [-0.072, 0.077], negativos 10 de 20, firme: false
+   (sin predicción) fuerte   intermitente menos muerto: media 0.462 [0.375, 0.530], negativos 0 de 20, firme: true
+   (sin predicción) fuerte   atenuado menos muerto:     media 0.766 [0.640, 1.004], negativos 0 de 20, firme: true
+   (sin predicción) debil    intermitente menos muerto: media -0.000 [-0.011, 0.001], negativos 13 de 20, firme: false
+   (sin predicción) debil    atenuado menos muerto:     media 0.002 [-0.008, 0.063], negativos 12 de 20, firme: false
+   (sin predicción) general  intermitente menos muerto: media 0.000 [-0.004, 0.009], negativos 14 de 20, firme: false
+   (sin predicción) general  atenuado menos muerto:     media 0.001 [-0.115, 0.125], negativos 10 de 20, firme: false
+-- TD, lesión antes de aprender
+   red sana, precisión total: media 0.957, la menor 0.855
+   ruido a 2/4 intermitente menos muerto, precisión total: media -0.000 [-0.044, 0.066], negativos 15 de 20, firme: false, p del signo 0.041389
+   Shapley de ruido, intermitente menos todo o nada, precisión total: media 0.007 [-0.007, 0.019], negativos 4 de 20, firme: false, p del signo 0.011818
+   (sin predicción) par_1    intermitente menos muerto: media -0.001 [-0.011, 0.012], negativos 14 de 20, firme: false
+   (sin predicción) par_1    atenuado menos muerto:     media 0.020 [-0.017, 0.120], negativos 10 de 20, firme: false
+   (sin predicción) par_2    intermitente menos muerto: media -0.003 [-0.023, 0.004], negativos 13 de 20, firme: false
+   (sin predicción) par_2    atenuado menos muerto:     media 0.003 [-0.041, 0.094], negativos 12 de 20, firme: false
+   (sin predicción) fuerte   intermitente menos muerto: media 0.196 [0.138, 0.237], negativos 0 de 20, firme: true
+   (sin predicción) fuerte   atenuado menos muerto:     media 0.776 [0.603, 0.990], negativos 0 de 20, firme: true
+   (sin predicción) debil    intermitente menos muerto: media -0.001 [-0.012, 0.005], negativos 13 de 20, firme: false
+   (sin predicción) debil    atenuado menos muerto:     media -0.003 [-0.110, 0.067], negativos 14 de 20, firme: false
+   (sin predicción) general  intermitente menos muerto: media -0.001 [-0.009, 0.001], negativos 15 de 20, firme: false
+   (sin predicción) general  atenuado menos muerto:     media 0.019 [-0.094, 0.127], negativos 12 de 20, firme: false
+
+== RESPUESTA (DISENO_TD_MODULOS.md, sección 4; p corregidos con Holm sobre las 4 pruebas principales)
+P0. La red sana aprende con MC y con TD (precisión total mayor que 0,9 en todos): false
+P1. TD: ruido intermitente peor que muerto (media -0.0001, p corregido 0.082779): false
+P1b. MC: no (media -0.0006, p corregido 0.263176): true
+P2. TD: el mapa intermitente sobrestima a ruido (media 0.0067, p corregido 0.047272): true
+P2b. MC: no (media -0.0202, p corregido 0.047272): true
+P3. Después de aprender, ningún módulo intermitente firme peor que muerto (precisión total, las 2 reglas): true

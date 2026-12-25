@@ -1,0 +1,159 @@
+Parámetros: 25 pasos por ensayo, luz en el paso 5, premio de 1.0 en el paso 20,
+tasa de aprendizaje 0.5, sin descuento. Pesos iniciales en 0.
+
+== 1. Aprendizaje. Sorpresa (señal de dopamina) en cada paso
+  paso   ens. 1  ens. 10  ens. 30  ens. 60 ens. 150
+     0     0.00     0.00     0.00     0.00     0.00
+     1     0.00     0.00     0.00     0.00     0.00
+     2     0.00     0.00     0.00     0.00     0.00
+     3     0.00     0.00     0.00     0.00     0.00
+     4     0.00     0.00     0.00     0.00     0.00
+     5     0.00     0.00     0.50     1.00     1.00  <- luz
+     6     0.00     0.00     0.14     0.00     0.00
+     7     0.00     0.00     0.13     0.00     0.00
+     8     0.00     0.00     0.10     0.00     0.00
+     9     0.00     0.00     0.06     0.00     0.00
+    10     0.00     0.00     0.04     0.00     0.00
+    11     0.00     0.00     0.02     0.00     0.00
+    12     0.00     0.02     0.01     0.00     0.00
+    13     0.00     0.07     0.00     0.00     0.00
+    14     0.00     0.16     0.00     0.00     0.00
+    15     0.00     0.25     0.00     0.00     0.00
+    16     0.00     0.25     0.00     0.00     0.00
+    17     0.00     0.16     0.00     0.00     0.00
+    18     0.00     0.07     0.00     0.00     0.00
+    19     0.00     0.02     0.00     0.00     0.00
+    20     1.00     0.00     0.00     0.00     0.00  <- premio
+    21     0.00     0.00     0.00     0.00     0.00
+    22     0.00     0.00     0.00     0.00     0.00
+    23     0.00     0.00     0.00     0.00     0.00
+    24     0.00     0.00     0.00     0.00     0.00
+
+== 1b. Valor esperado en cada paso
+  paso   ens. 1  ens. 10  ens. 30  ens. 60 ens. 150
+     0     0.00     0.00     0.00     0.00     0.00
+     1     0.00     0.00     0.00     0.00     0.00
+     2     0.00     0.00     0.00     0.00     0.00
+     3     0.00     0.00     0.00     0.00     0.00
+     4     0.00     0.00     0.00     0.00     0.00
+     5     0.00     0.00     0.50     1.00     1.00  <- luz
+     6     0.00     0.00     0.64     1.00     1.00
+     7     0.00     0.00     0.77     1.00     1.00
+     8     0.00     0.00     0.87     1.00     1.00
+     9     0.00     0.00     0.93     1.00     1.00
+    10     0.00     0.00     0.97     1.00     1.00
+    11     0.00     0.00     0.99     1.00     1.00
+    12     0.00     0.02     1.00     1.00     1.00
+    13     0.00     0.09     1.00     1.00     1.00
+    14     0.00     0.25     1.00     1.00     1.00
+    15     0.00     0.50     1.00     1.00     1.00
+    16     0.00     0.75     1.00     1.00     1.00
+    17     0.00     0.91     1.00     1.00     1.00
+    18     0.00     0.98     1.00     1.00     1.00
+    19     0.00     1.00     1.00     1.00     1.00
+    20     0.00     0.00     0.00     0.00     0.00  <- premio
+    21     0.00     0.00     0.00     0.00     0.00
+    22     0.00     0.00     0.00     0.00     0.00
+    23     0.00     0.00     0.00     0.00     0.00
+    24     0.00     0.00     0.00     0.00     0.00
+
+Último ensayo con sorpresa mayor que 0.5 al llegar el premio: 1
+Primer ensayo con sorpresa mayor que 0.5 al prenderse la luz: 31
+
+== 2. Premio distinto del esperado (ya entrenada). Sorpresa en cada paso
+  paso      sin    doble    mitad
+     0     0.00     0.00     0.00
+     1     0.00     0.00     0.00
+     2     0.00     0.00     0.00
+     3     0.00     0.00     0.00
+     4     0.00     0.00     0.00
+     5     1.00     1.00     0.94  <- luz
+     6     0.00     0.00     0.02
+     7     0.00    -0.01     0.02
+     8     0.00    -0.01     0.03
+     9     0.00    -0.02     0.03
+    10     0.00    -0.03     0.04
+    11     0.00    -0.02     0.02
+    12     0.00     0.00     0.00
+    13     0.00     0.02    -0.02
+    14     0.00     0.03    -0.03
+    15     0.00     0.02    -0.02
+    16     0.00     0.01    -0.01
+    17     0.00     0.01    -0.01
+    18     0.00     0.00     0.00
+    19     0.00     0.00     0.00
+    20    -1.00     1.00    -0.50  <- premio
+    21     0.00     0.00     0.00
+    22     0.00     0.00     0.00
+    23     0.00     0.00     0.00
+    24     0.00     0.00     0.00
+(entre una prueba y la siguiente, 15 ensayos normales para volver a lo aprendido)
+
+== 3. Un sonido en el paso 2 anuncia la luz (canal inyectado en caliente). Sorpresa
+  paso   ens. 1  ens. 10  ens. 30 ens. 100
+     0     0.00     0.00     0.00     0.00
+     1     0.00     0.00     0.00     0.00
+     2     0.00     0.91     1.00     1.00  <- sonido
+     3     0.00     0.05     0.00     0.00
+     4     0.00     0.01     0.00     0.00
+     5     1.06     0.02     0.00     0.00  <- luz
+     6    -0.01     0.01     0.00     0.00
+     7    -0.02     0.01     0.00     0.00
+     8    -0.02     0.00     0.00     0.00
+     9    -0.02     0.00     0.00     0.00
+    10    -0.02     0.00     0.00     0.00
+    11    -0.01     0.00     0.00     0.00
+    12     0.00     0.00     0.00     0.00
+    13     0.01     0.00     0.00     0.00
+    14     0.02     0.00     0.00     0.00
+    15     0.01     0.00     0.00     0.00
+    16     0.01     0.00     0.00     0.00
+    17     0.00     0.00     0.00     0.00
+    18     0.00     0.00     0.00     0.00
+    19     0.00     0.00     0.00     0.00
+    20     0.00     0.00     0.00     0.00  <- premio
+    21     0.00     0.00     0.00     0.00
+    22     0.00     0.00     0.00     0.00
+    23     0.00     0.00     0.00     0.00
+    24     0.00     0.00     0.00     0.00
+
+== 4. Lesión: dopamina termina y el premio pasa a ser doble. Valor esperado
+  paso   ens. 1  ens. 21
+     0     0.00     0.00
+     1     0.00     0.00
+     2     1.00     1.00  <- sonido
+     3     1.00     1.00
+     4     1.00     1.00
+     5     1.00     1.00  <- luz
+     6     1.00     1.00
+     7     1.00     1.00
+     8     1.00     1.00
+     9     1.00     1.00
+    10     1.00     1.00
+    11     1.00     1.00
+    12     1.00     1.00
+    13     1.00     1.00
+    14     1.00     1.00
+    15     1.00     1.00
+    16     1.00     1.00
+    17     1.00     1.00
+    18     1.00     1.00
+    19     1.00     1.00
+    20     0.00     0.00  <- premio
+    21     0.00     0.00
+    22     0.00     0.00
+    23     0.00     0.00
+    24     0.00     0.00
+dopamina vivió 298 ensayos
+
+== RESPUESTA DEL ESTUDIO
+Pregunta: ¿tres regiones que solo se hablan por canales, con una regla de aprendizaje
+local, reproducen el patrón de la señal de dopamina al anticipar una recompensa?
+1. Antes de aprender, la sorpresa está en el premio y no en la luz: true
+2. Después de aprender, está en la luz y el premio ya no sorprende: true
+3. Si el premio no llega, hay una caída justo en su paso: true
+4. La sorpresa es la diferencia con lo esperado (doble: +1.0, mitad: -0.5): true
+5. Con un sonido que anuncia la luz, la sorpresa se corre al sonido: true
+6. Sin dopamina, lo aprendido queda igual aunque el premio cambie: true
+Respuesta: sí. Las seis se cumplen.
+(sentidos armó 319 ensayos; valor terminó con 50 pesos)

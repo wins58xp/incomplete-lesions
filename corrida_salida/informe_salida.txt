@@ -1,0 +1,19 @@
+== Prueba 5: TD con la salida de valor directa o con una ganancia aprendida por región
+   lesión antes de aprender; D = región de valor a 2/4 intermitente menos muerta
+Huella de la prueba: 13667163687048053275
+
+-- salida directa: circuito sano, ensayos hasta aprender 7.5, precisión temporal 0.575
+   valor_1, precisión temporal: D media -0.0532 [-0.1201, 0.0807], negativos 17 de 20, firme negativa: false, firme positiva: false
+   valor_2, precisión temporal: D media -0.0293 [-0.1948, 0.1109], negativos 15 de 20, firme negativa: false, firme positiva: false
+   valor_3, precisión temporal: D media 0.2109 [0.0697, 0.3344], negativos 0 de 20, firme negativa: false, firme positiva: true
+   valor_4, precisión temporal: D media -0.1631 [-0.2436, -0.0544], negativos 20 de 20, firme negativa: true, firme positiva: false
+-- salida aprendida: circuito sano, ensayos hasta aprender 7.3, precisión temporal 0.561
+   valor_1, precisión temporal: D media -0.0371 [-0.1047, 0.0469], negativos 14 de 20, firme negativa: false, firme positiva: false
+   valor_2, precisión temporal: D media -0.0300 [-0.1196, 0.1244], negativos 15 de 20, firme negativa: false, firme positiva: false
+   valor_3, precisión temporal: D media 0.1882 [0.0608, 0.3033], negativos 0 de 20, firme negativa: false, firme positiva: true
+   valor_4, precisión temporal: D media -0.1516 [-0.2496, -0.0252], negativos 20 de 20, firme negativa: true, firme positiva: false
+
+== RESPUESTA (INVESTIGACION.md, parte 5, prueba 5)
+S1. Salida directa: valor_4 intermitente firme peor que muerta: true
+S2. Salida aprendida: valor_4 intermitente no es firme peor y su D es menos de un cuarto de la directa (razón 0.930): false
+S3. Salida aprendida: el sano aprende en los 20 y su precisión es al menos la mitad de la de siempre: true

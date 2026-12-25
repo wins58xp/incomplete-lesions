@@ -1,0 +1,2 @@
+TD con la tasa de MC (0,02): sano, ensayos hasta aprender 17.6, precisión 0.383
+   valor_4 a 2/4 intermitente menos muerta, precisión temporal: media -0.0686 [-0.1226, -0.0230], negativos 20 de 20, firme negativa: true, firme positiva: false

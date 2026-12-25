@@ -1,0 +1,168 @@
+Leídas 1 semillas de atenuadas.csv y las mismas de corrida_20/resultados_semillas.csv
+Forma de la lesión: atenuada (una fracción de las unidades, siempre)
+Niveles de salud: 4 | "lesionada" en Shapley (P1): 2/4
+
+== P1. ¿El mapa de Shapley sobrevive a lesiones incompletas?
+   Shapley con "lesionada" a 2/4 contra el de siempre (lesionada a 0), con las mismas semillas
+
+Lesión antes de aprender
+-- ganancia por ensayo
+   región            Shapley a 0 (siempre)          Shapley a 2/4                lesión sola a 0   a 2/4
+                      media   firme                  media   firme              media     media
+   reloj_luz          0.340   sí                      0.325   sí                 0.652     0.352
+   reloj_sonido       0.000   no                      0.000   no                 0.000     0.000
+   valor_1            0.000   sí                      0.000   sí                -0.003     0.002
+   valor_2           -0.007   sí                     -0.001   sí                 0.000    -0.002
+   valor_3            0.003   sí                      0.005   sí                -0.032    -0.003
+   valor_4            0.023   sí                     -0.004   sí                 0.067    -0.002
+   dopamina_1        -0.001   sí                     -0.004   sí                 0.000    -0.040
+   dopamina_2        -0.003   sí                     -0.002   sí                -0.043    -0.043
+   dopamina_3        -0.025   sí                     -0.005   sí                -0.042    -0.040
+   dopamina_4        -0.001   sí                     -0.002   sí                -0.002    -0.040
+   actor_1            0.433   sí                      0.319   sí                 0.770     0.348
+   actor_2            0.096   sí                      0.006   sí                -0.022     0.005
+   Spearman entre los dos mapas (por semilla): media  0.762, mínima  0.762
+   Suma de las 4 dopamina: a 0  -0.030; a 2/4  -0.014
+   Lesión del grupo de dopamina: a 0   0.500; a 2/4   0.000
+   ¿Se cumple lo esperado? El orden se mantiene (Spearman medio > 0,8): no
+   La lesión del grupo de dopamina a 2/4 casi no cambia la ganancia (0.000): no hay nada que Shapley tenga que repartirle.
+-- precisión temporal
+   región            Shapley a 0 (siempre)          Shapley a 2/4                lesión sola a 0   a 2/4
+                      media   firme                  media   firme              media     media
+   reloj_luz          0.151   sí                      0.174   sí                 0.574     0.182
+   reloj_sonido       0.000   no                      0.000   no                 0.000     0.000
+   valor_1            0.053   sí                      0.035   sí                 0.321     0.106
+   valor_2            0.053   sí                      0.039   sí                 0.323     0.126
+   valor_3            0.153   sí                      0.026   sí                 0.607     0.068
+   valor_4            0.017   sí                      0.030   sí                 0.200     0.119
+   dopamina_1         0.014   sí                      0.003   sí                 0.035     0.005
+   dopamina_2         0.004   sí                     -0.006   sí                -0.014    -0.012
+   dopamina_3         0.044   sí                      0.009   sí                 0.017     0.007
+   dopamina_4         0.012   sí                     -0.006   sí                 0.046     0.014
+   actor_1            0.107   sí                      0.034   sí                 0.424     0.085
+   actor_2            0.012   sí                      0.000   sí                 0.016     0.007
+   Spearman entre los dos mapas (por semilla): media  0.818, mínima  0.818
+   Suma de las 4 dopamina: a 0   0.073; a 2/4   0.000
+   Lesión del grupo de dopamina: a 0   0.619; a 2/4   0.000
+
+Lesión después de aprender
+-- ganancia por ensayo
+   región            Shapley a 0 (siempre)          Shapley a 2/4                lesión sola a 0   a 2/4
+                      media   firme                  media   firme              media     media
+   reloj_luz          0.393   sí                      0.205   sí                 0.783     0.138
+   reloj_sonido       0.000   no                      0.000   no                 0.000     0.000
+   valor_1            0.008   sí                      0.000   sí                 0.032     0.015
+   valor_2           -0.003   sí                      0.000   sí                 0.000     0.000
+   valor_3            0.003   sí                      0.004   sí                 0.018     0.007
+   valor_4            0.008   sí                      0.007   sí                 0.022     0.005
+   dopamina_1         0.001   sí                      0.002   sí                 0.002     0.002
+   dopamina_2         0.000   sí                     -0.002   sí                -0.005     0.000
+   dopamina_3         0.001   sí                      0.000   sí                 0.002     0.002
+   dopamina_4         0.000   sí                      0.000   sí                 0.000     0.000
+   actor_1            0.491   sí                      0.187   sí                 0.885     0.165
+   actor_2            0.010   sí                     -0.004   sí                -0.007     0.002
+   Spearman entre los dos mapas (por semilla): media  0.357, mínima  0.357
+   Suma de las 4 dopamina: a 0   0.002; a 2/4   0.001
+   Lesión del grupo de dopamina: a 0   0.005; a 2/4   0.000
+-- precisión temporal
+   región            Shapley a 0 (siempre)          Shapley a 2/4                lesión sola a 0   a 2/4
+                      media   firme                  media   firme              media     media
+   reloj_luz          0.145   sí                      0.134   sí                 0.581     0.159
+   reloj_sonido       0.000   no                      0.000   sí                 0.000     0.000
+   valor_1            0.052   sí                      0.021   sí                 0.300     0.095
+   valor_2            0.049   sí                      0.017   sí                 0.299     0.080
+   valor_3            0.137   sí                      0.054   sí                 0.561     0.097
+   valor_4            0.027   sí                     -0.004   sí                 0.212     0.067
+   dopamina_1         0.020   sí                     -0.005   sí                 0.016     0.006
+   dopamina_2         0.016   sí                      0.001   sí                 0.017     0.005
+   dopamina_3         0.014   sí                      0.000   sí                 0.027     0.005
+   dopamina_4         0.013   sí                      0.001   sí                -0.022    -0.014
+   actor_1            0.124   sí                      0.022   sí                 0.488     0.033
+   actor_2            0.000   sí                      0.000   sí                 0.002     0.000
+   Spearman entre los dos mapas (por semilla): media  0.692, mínima  0.692
+   Suma de las 4 dopamina: a 0   0.062; a 2/4  -0.003
+   Lesión del grupo de dopamina: a 0   0.597; a 2/4   0.000
+
+   Control: en cada semilla, momento y medida, los Shapley a 2/4 suman lo que va de "todas a 2/4" a "todas sanas": sí
+
+== P2. ¿Qué daña más: perder regiones enteras o que las cuatro queden a medias?
+   El mismo daño total: n regiones a 0 (las otras sanas, promedio de todas las formas de
+   elegirlas) contra las cuatro a (4 - n)/4. Antes de aprender. Diferencia = repartido - entero,
+   semilla por semilla.
+
+-- dopamina, ganancia por ensayo
+   n   enteras   repartido   diferencia: media     mín     máx   firme
+   1     0.880       0.858          -0.022  -0.022  -0.022   sí
+   2     0.863       0.858          -0.005  -0.005  -0.005   sí
+   3     0.870       0.858          -0.011  -0.011  -0.011   sí
+
+-- dopamina, ensayos hasta aprender
+   n   enteras   repartido   diferencia: media     mín     máx   firme
+   1     6.000       6.000           0.000   0.000   0.000   no
+   2     6.000       6.000           0.000   0.000   0.000   no
+   3     6.000       6.000           0.000   0.000   0.000   no
+
+-- valor, ganancia por ensayo
+   n   enteras   repartido   diferencia: media     mín     máx   firme
+   1     0.850       0.862           0.011   0.011   0.011   sí
+   2     0.841       0.863           0.023   0.023   0.023   sí
+   3     0.862       0.863           0.001   0.001   0.001   sí
+   (valor: las enteras con valor_3 y sin valor_3)
+   1  con valor_3:  -0.028  -0.028  -0.028   sí
+   1  sin valor_3:   0.024   0.024   0.024   sí
+   2  con valor_3:  -0.014  -0.014  -0.014   sí
+   2  sin valor_3:   0.060   0.060   0.060   sí
+   3  con valor_3:  -0.003  -0.003  -0.003   sí
+   3  sin valor_3:   0.013   0.013   0.013   sí
+
+-- valor, ensayos hasta aprender
+   n   enteras   repartido   diferencia: media     mín     máx   firme
+   1     6.000       6.000           0.000   0.000   0.000   no
+   2     6.000       6.000           0.000   0.000   0.000   no
+   3    12.750      36.000          23.250  23.250  23.250   sí
+   (valor: las enteras con valor_3 y sin valor_3)
+   1  con valor_3:   0.000   0.000   0.000   no
+   1  sin valor_3:   0.000   0.000   0.000   no
+   2  con valor_3:   0.000   0.000   0.000   no
+   2  sin valor_3:   0.000   0.000   0.000   no
+   3  con valor_3:  24.000  24.000  24.000   sí
+   3  sin valor_3:  21.000  21.000  21.000   sí
+
+== P3. ¿Cómo cae cada región, de a poco o de golpe?
+   Cada región sola, de 4/4 a 0, con las demás sanas, antes de aprender. Media de las semillas.
+   sin efecto: en ningún nivel se aleja más de 0,05 de la sana. No monótona: sube y baja (más
+   de 0,02), o lo peor no está en 0/4. Si no: de golpe, si un escalón se lleva más del 70 % de
+   la caída; gradual, si ninguno pasa del 40 %; intermedia, el resto.
+
+-- ganancia por ensayo
+   región               4/4     3/4     2/4     1/4     0/4   forma
+   reloj_luz         0.858   0.840   0.507   0.227   0.207   intermedia
+   reloj_sonido      0.858   0.858   0.858   0.858   0.858   sin efecto
+   valor_1           0.858   0.857   0.857   0.860   0.862   sin efecto
+   valor_2           0.858   0.897   0.860   0.877   0.858   sin efecto
+   valor_3           0.858   0.858   0.862   0.885   0.890   sin efecto
+   valor_4           0.858   0.858   0.860   0.865   0.792   de golpe (entre 0/4 y 1/4)
+   dopamina_1        0.858   0.898   0.898   0.898   0.858   sin efecto
+   dopamina_2        0.858   0.893   0.902   0.898   0.902   sin efecto
+   dopamina_3        0.858   0.898   0.898   0.903   0.900   sin efecto
+   dopamina_4        0.858   0.892   0.898   0.897   0.860   sin efecto
+   actor_1           0.858   0.817   0.510   0.220   0.088   gradual
+   actor_2           0.858   0.855   0.853   0.855   0.880   sin efecto
+
+-- precisión temporal
+   región               4/4     3/4     2/4     1/4     0/4   forma
+   reloj_luz         0.619   0.506   0.437   0.257   0.045   gradual
+   reloj_sonido      0.619   0.619   0.619   0.619   0.619   sin efecto
+   valor_1           0.619   0.587   0.513   0.431   0.298   intermedia
+   valor_2           0.619   0.567   0.493   0.431   0.296   intermedia
+   valor_3           0.619   0.551   0.551   0.431   0.012   intermedia
+   valor_4           0.619   0.567   0.500   0.416   0.419   intermedia
+      a 1/4 deja peor que muerta en 1 de 1 semillas (diferencia media -0.003, firme: sí)
+   dopamina_1        0.619   0.620   0.614   0.607   0.585   sin efecto
+   dopamina_2        0.619   0.618   0.631   0.640   0.633   sin efecto
+   dopamina_3        0.619   0.617   0.613   0.590   0.602   sin efecto
+   dopamina_4        0.619   0.596   0.605   0.601   0.573   sin efecto
+   actor_1           0.619   0.584   0.534   0.325   0.196   intermedia
+   actor_2           0.619   0.612   0.612   0.612   0.603   sin efecto
+
+== P4 no se repite con la lesión atenuada: morir en el ensayo k no depende de la forma.

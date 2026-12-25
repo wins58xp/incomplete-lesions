@@ -1,0 +1,40 @@
+100 individuos; precisión sana 0.991
+referencia (muerto, sin aprender): parte de fuerte con contribución funcional 0.420, con Shapley 0.659
+== ya no aprende
+   se equivoca a ratos  nivel 1    error normalizado (mediana) 0.0415; variación (mediana) 3.9714, bajo 0,005 en 0; Shapley de fuerte +1.3109; fca: fuerte +0.35, delata 87; shapley: fuerte +0.33, delata 51
+   se equivoca a ratos  nivel 1/2  error normalizado (mediana) 0.0024; variación (mediana) 2.4578, bajo 0,005 en 0; Shapley de fuerte +0.6562; fca: fuerte +0.27, delata 71; shapley: fuerte +0.27, delata 34
+   se equivoca a ratos  nivel 1/4  error normalizado (mediana) 0.0000; variación (mediana) 1.3556, bajo 0,005 en 0; Shapley de fuerte +0.3288; fca: fuerte +0.24, delata 64; shapley: fuerte +0.25, delata 29
+   se equivoca a ratos  nivel 1/8  error normalizado (mediana) 0.0000; variación (mediana) 0.7135, bajo 0,005 en 0; Shapley de fuerte +0.1638; fca: fuerte +0.22, delata 60; shapley: fuerte +0.23, delata 26
+   se calla a ratos     nivel 1    error normalizado (mediana) 0.5390; variación (mediana) 2.2388, bajo 0,005 en 0; Shapley de fuerte +0.6561; fca: fuerte +0.42, delata 100; shapley: fuerte +0.66, delata 100
+   se calla a ratos     nivel 1/2  error normalizado (mediana) 0.0407; variación (mediana) 1.2166, bajo 0,005 en 0; Shapley de fuerte +0.3282; fca: fuerte +0.31, delata 79; shapley: fuerte +0.27, delata 24
+   se calla a ratos     nivel 1/4  error normalizado (mediana) 0.0008; variación (mediana) 0.7805, bajo 0,005 en 0; Shapley de fuerte +0.1641; fca: fuerte +0.21, delata 57; shapley: fuerte +0.21, delata 16
+   se calla a ratos     nivel 1/8  error normalizado (mediana) 0.0000; variación (mediana) 0.4336, bajo 0,005 en 0; Shapley de fuerte +0.0818; fca: fuerte +0.19, delata 53; shapley: fuerte +0.19, delata 13
+   queda debilitada     nivel 1    error normalizado (mediana) 0.5390; variación (mediana) 2.2388, bajo 0,005 en 0; Shapley de fuerte +0.6561; fca: fuerte +0.42, delata 100; shapley: fuerte +0.66, delata 100
+   queda debilitada     nivel 1/2  error normalizado (mediana) 0.0052; variación (mediana) 2.2710, bajo 0,005 en 0; Shapley de fuerte +0.3673; fca: fuerte +0.11, delata 39; shapley: fuerte +0.14, delata 22
+   queda debilitada     nivel 1/4  error normalizado (mediana) 0.0001; variación (mediana) 1.1974, bajo 0,005 en 0; Shapley de fuerte +0.1147; fca: fuerte +0.00, delata 18; shapley: fuerte +0.00, delata 10
+   queda debilitada     nivel 1/8  error normalizado (mediana) 0.0001; variación (mediana) 0.2966, bajo 0,005 en 5; Shapley de fuerte +0.0286; fca: fuerte +0.00, delata 21; shapley: fuerte +0.00, delata 8
+== sigue aprendiendo
+   se equivoca a ratos  nivel 1    error normalizado (mediana) 0.0002; variación (mediana) 1.0048, bajo 0,005 en 0; Shapley de fuerte +0.6798; fca: fuerte +0.64, delata 100; shapley: fuerte +0.67, delata 100
+   se equivoca a ratos  nivel 1/2  error normalizado (mediana) 0.0002; variación (mediana) 0.7211, bajo 0,005 en 0; Shapley de fuerte +0.5132; fca: fuerte +0.71, delata 100; shapley: fuerte +0.71, delata 100
+   se equivoca a ratos  nivel 1/4  error normalizado (mediana) 0.0001; variación (mediana) 0.4067, bajo 0,005 en 0; Shapley de fuerte +0.2996; fca: fuerte +0.68, delata 100; shapley: fuerte +0.74, delata 100
+   se equivoca a ratos  nivel 1/8  error normalizado (mediana) 0.0001; variación (mediana) 0.2147, bajo 0,005 en 0; Shapley de fuerte +0.1587; fca: fuerte +0.65, delata 100; shapley: fuerte +0.74, delata 100
+   se calla a ratos     nivel 1    error normalizado (mediana) 0.0002; variación (mediana) 0.9967, bajo 0,005 en 0; Shapley de fuerte +0.6751; fca: fuerte +0.65, delata 100; shapley: fuerte +0.67, delata 100
+   se calla a ratos     nivel 1/2  error normalizado (mediana) 0.0001; variación (mediana) 0.4432, bajo 0,005 en 0; Shapley de fuerte +0.3387; fca: fuerte +0.71, delata 100; shapley: fuerte +0.76, delata 100
+   se calla a ratos     nivel 1/4  error normalizado (mediana) 0.0001; variación (mediana) 0.2180, bajo 0,005 en 0; Shapley de fuerte +0.1686; fca: fuerte +0.69, delata 100; shapley: fuerte +0.77, delata 100
+   se calla a ratos     nivel 1/8  error normalizado (mediana) 0.0001; variación (mediana) 0.1101, bajo 0,005 en 0; Shapley de fuerte +0.0840; fca: fuerte +0.65, delata 100; shapley: fuerte +0.77, delata 100
+   queda debilitada     nivel 1    error normalizado (mediana) 0.0002; variación (mediana) 0.9967, bajo 0,005 en 0; Shapley de fuerte +0.6751; fca: fuerte +0.65, delata 100; shapley: fuerte +0.67, delata 100
+   queda debilitada     nivel 1/2  error normalizado (mediana) 0.0058; variación (mediana) 0.0039, bajo 0,005 en 63; Shapley de fuerte +0.0000; fca: fuerte -0.00, delata 0; shapley: fuerte -0.00, delata 0
+   queda debilitada     nivel 1/4  error normalizado (mediana) 0.0001; variación (mediana) 0.0022, bajo 0,005 en 93; Shapley de fuerte +0.0000; fca: fuerte -0.00, delata 0; shapley: fuerte -0.00, delata 0
+   queda debilitada     nivel 1/8  error normalizado (mediana) 0.0001; variación (mediana) 0.0003, bajo 0,005 en 100; Shapley de fuerte -0.0000; fca: fuerte -0.00, delata 0; shapley: fuerte -0.00, delata 0
+== Predicciones con fca (la principal)
+K1: 100 a favor, 0 en contra; Holm p = 7.9e-30; se cumple
+K2: 60 a favor, 40 en contra; Holm p = 5.7e-02; NO se cumple
+K3: 100 a favor, 0 en contra; Holm p = 7.9e-30; se cumple
+K4: 100 a favor, 0 en contra; Holm p = 7.9e-30; se cumple
+K5: 21 a favor, 0 en contra; Holm p = 1.9e-06; se cumple
+== Predicciones con shapley (K1 es la misma)
+K1: 100 a favor, 0 en contra; Holm p = 7.9e-30; se cumple
+K2: 26 a favor, 74 en contra; Holm p = 3.3e-06; NO se cumple
+K3: 100 a favor, 0 en contra; Holm p = 7.9e-30; se cumple
+K4: 100 a favor, 0 en contra; Holm p = 7.9e-30; se cumple
+K5: 8 a favor, 0 en contra; Holm p = 7.8e-03; se cumple

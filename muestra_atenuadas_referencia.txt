@@ -1,0 +1,50 @@
+atenuada, salud 4 4 4 4 4 4 2 4 4 4 4 4 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            1.000
+   lamidas fuera de hora       0.833
+   caída sin premio           -0.985
+   precisión temporal          0.614
+   sorpresa con la luz         0.961
+   sorpresa con el sonido      0.928
+   ganancia por ensayo         0.898
+   huella: 16619362792009305757
+atenuada, salud 1 4 4 4 4 4 4 4 4 4 4 4 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.300
+   lamidas fuera de hora       1.167
+   caída sin premio           -0.294
+   precisión temporal          0.257
+   sorpresa con la luz         0.286
+   sorpresa con el sonido      0.785
+   ganancia por ensayo         0.227
+   huella: 9582795383738596765
+atenuada, salud 4 4 4 4 4 4 1 1 1 1 4 4 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.967
+   lamidas fuera de hora       1.000
+   caída sin premio           -0.982
+   precisión temporal          0.619
+   sorpresa con la luz         0.954
+   sorpresa con el sonido      0.924
+   ganancia por ensayo         0.858
+   huella: 3084232811552646322
+atenuada, salud 4 4 4 4 4 2 4 4 4 4 4 4 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.967
+   lamidas fuera de hora       0.967
+   caída sin premio           -1.034
+   precisión temporal          0.500
+   sorpresa con la luz         0.990
+   sorpresa con el sonido      0.889
+   ganancia por ensayo         0.860
+   huella: 11968297309683488327
+atenuada, salud 4 4 4 4 4 4 4 4 4 4 1 4 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 1
+   premios justo después       0.350
+   premios al final            0.767
+   lamidas fuera de hora       2.667
+   caída sin premio           -0.651
+   precisión temporal          0.428
+   sorpresa con la luz         0.580
+   sorpresa con el sonido      0.487
+   ganancia por ensayo         0.587
+   huella: 1964785485458151546

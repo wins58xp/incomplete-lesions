@@ -1,0 +1,35 @@
+== circuito: 12 jugadores, 4096 combinaciones; control de eficiencia del exacto: 1.08e-12
+   celdas firmes en el exacto (20 de 20): 71
+        K   error relativo   firmes que siguen firmes   firmes con signo contrario   combinaciones visitadas
+       10           0.6426      27 de 71 ( 38.0 %)                            0       104.2 de 4096 (  2.5 %)
+       30           0.3669      41 de 71 ( 57.7 %)                            0       274.6 de 4096 (  6.7 %)
+      100           0.1993      59 de 71 ( 83.1 %)                            0       756.7 de 4096 ( 18.5 %)
+      300           0.1160      68 de 71 ( 95.8 %)                            0      1692.2 de 4096 ( 41.3 %)
+     1000           0.0652      69 de 71 ( 97.2 %)                            0      3199.9 de 4096 ( 78.1 %)
+     3000           0.0357      70 de 71 ( 98.6 %)                            0      4020.7 de 4096 ( 98.2 %)
+    10000           0.0202      70 de 71 ( 98.6 %)                            0      4095.9 de 4096 (100.0 %)
+   pendiente de log(error) contra log(K): -0.501
+   control: con los 24 órdenes de un juego de 4 regiones, el estimador da el exacto (mayor diferencia 0.0e+00)
+   firme que se pierde con K = 1.000: momento 0, región 4, medida 6: exacto media 0.0270, menor |valor| 0.0043; estimado: 19 de 20 con el signo
+   firme que se pierde con K = 1.000: momento 1, región 1, medida 6: exacto media 0.0522, menor |valor| 0.0004; estimado: 19 de 20 con el signo
+
+== tercer sistema bien entrenado: 10 jugadores, 1024 combinaciones; control de eficiencia del exacto: 2.22e-15
+   celdas firmes en el exacto (20 de 20): 39
+        K   error relativo   firmes que siguen firmes   firmes con signo contrario   combinaciones visitadas
+       10           1.1360      10 de 39 ( 25.6 %)                            0        81.4 de 1024 (  7.9 %)
+       30           0.6085      24 de 39 ( 61.5 %)                            0       202.8 de 1024 ( 19.8 %)
+      100           0.3198      37 de 39 ( 94.9 %)                            0       480.1 de 1024 ( 46.9 %)
+      300           0.1801      38 de 39 ( 97.4 %)                            0       826.5 de 1024 ( 80.7 %)
+     1000           0.1005      39 de 39 (100.0 %)                            0      1015.1 de 1024 ( 99.1 %)
+     3000           0.0629      39 de 39 (100.0 %)                            0      1024.0 de 1024 (100.0 %)
+    10000           0.0343      39 de 39 (100.0 %)                            0      1024.0 de 1024 (100.0 %)
+   pendiente de log(error) contra log(K): -0.502
+
+== RESPUESTA (INVESTIGACION.md, parte 11)
+M1. El error baja como 1/raíz(K) (pendiente entre -0,6 y -0,4) en los dos: True  (circuito: -0.501, tercer sistema bien entrenado: -0.502)
+M2. Con K = 1.000, al menos 95 % de las firmes siguen firmes y ninguna cambia de signo: True  (circuito: 69 de 71, contrario 0; tercer sistema bien entrenado: 39 de 39, contrario 0)
+M3. Con K = 1.000 se visita al menos el 90 % de las combinaciones: False
+M4 (para planear). Cada orden cuesta n + 1 experimentos (a lo sumo). Con 20 módulos:
+     K =   300: hasta    6300 experimentos, contra 2^20 = 1.048.576 (0.6 %)
+     K =  1000: hasta   21000 experimentos, contra 2^20 = 1.048.576 (2.0 %)
+     K =  3000: hasta   63000 experimentos, contra 2^20 = 1.048.576 (6.0 %)

@@ -1,0 +1,16 @@
+69 casos; error típico 0.0629 media 0.0338 mayor 0.2081
+0 50 daño máximo 0.0 en q 0
+0 100 daño máximo -0.0147 en q 0.4
+0 200 daño máximo -0.0151 en q 0.7
+0 400 daño máximo -0.0067 en q 0.8
+0 800 daño máximo -0.0028 en q 0.9
+0 1600 daño máximo -0.0009 en q 0.95
+0 3200 daño máximo -0.0001 en q 0.95
+0 6400 daño máximo -0.0 en q 0.1
+0 12800 daño máximo -0.0 en q 0.1
+1 50 daño máximo 0.0 en q 0
+1 100 daño máximo 0.0 en q 0
+1 200 daño máximo 0.0 en q 0
+1 400 daño máximo 0.0 en q 0
+1 800 daño máximo 0.0 en q 0
+1 1600 daño máximo 0.0 en q 0

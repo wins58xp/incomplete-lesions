@@ -1,0 +1,69 @@
+La tarea del 357 con el circuito de este estudio: luz del paso 5 al 19, premio de 1.0
+en el paso 20 siempre, tasa 0.5, sin ruido; relojes, 4 valor y 4 dopamina, sin actores.
+
+== Sorpresa (el promedio de las dopamina) en cada paso
+  paso   ens. 1 ens. 150  sin pr.    doble    mitad  sonido 100
+     0    0.000    0.000    0.000    0.000    0.000    0.000
+     1    0.000    0.000    0.000    0.000    0.000    0.000
+     2    0.000    0.000    0.000    0.000    0.000    1.000  <- sonido
+     3    0.000    0.000    0.000    0.000    0.000    0.000
+     4    0.000    0.000    0.000    0.000    0.000    0.000
+     5    0.000    1.000    1.000    1.000    0.938    0.000  <- luz
+     6    0.000    0.000    0.000   -0.001    0.015    0.000
+     7    0.000    0.000    0.000   -0.005    0.021    0.000
+     8    0.000    0.000    0.000   -0.014    0.027    0.000
+     9    0.000    0.000    0.000   -0.025    0.034    0.000
+    10    0.000    0.000    0.000   -0.031    0.036    0.000
+    11    0.000    0.000    0.000   -0.022    0.025    0.000
+    12    0.000    0.000    0.000    0.000    0.001    0.000
+    13    0.000    0.000    0.000    0.022   -0.021    0.000
+    14    0.000    0.000    0.000    0.031   -0.030    0.000
+    15    0.000    0.000    0.000    0.025   -0.025    0.000
+    16    0.000    0.000    0.000    0.014   -0.014    0.000
+    17    0.000    0.000    0.000    0.005   -0.005    0.000
+    18    0.000    0.000    0.000    0.001   -0.001    0.000
+    19    0.000    0.000    0.000    0.000    0.000    0.000
+    20    1.000    0.000   -1.000    1.000   -0.500    0.000  <- premio
+    21    0.000    0.000    0.000    0.000    0.000    0.000
+    22    0.000    0.000    0.000    0.000    0.000    0.000
+    23    0.000    0.000    0.000    0.000    0.000    0.000
+    24    0.000    0.000    0.000    0.000    0.000    0.000
+
+== Valor esperado sin dopamina, con premio doble
+  paso   ens. 1  ens. 21
+     0    0.000    0.000
+     1    0.000    0.000
+     2    1.000    1.000  <- sonido
+     3    1.000    1.000
+     4    1.000    1.000
+     5    1.000    1.000  <- luz
+     6    1.000    1.000
+     7    1.000    1.000
+     8    1.000    1.000
+     9    1.000    1.000
+    10    1.000    1.000
+    11    1.000    1.000
+    12    1.000    1.000
+    13    1.000    1.000
+    14    1.000    1.000
+    15    1.000    1.000
+    16    1.000    1.000
+    17    1.000    1.000
+    18    1.000    1.000
+    19    1.000    1.000
+    20    0.000    0.000  <- premio
+    21    0.000    0.000
+    22    0.000    0.000
+    23    0.000    0.000
+    24    0.000    0.000
+
+== RESPUESTA (las seis afirmaciones del 357)
+1. Antes de aprender, la sorpresa está en el premio y no en la luz: true
+2. Después de aprender, está en la luz y el premio ya no sorprende: true
+3. Si el premio no llega, hay una caída justo en su paso: true
+4. La sorpresa es la diferencia con lo esperado (doble: +1.0, mitad: -0.5): true
+5. Con un sonido que anuncia la luz, la sorpresa se corre al sonido: true
+   (en el primer ensayo con sonido, la sorpresa en el sonido era 0.000)
+6. Sin dopamina, lo aprendido queda igual aunque el premio cambie: true
+Respuesta: sí. Las seis se cumplen con el circuito nuevo.
+huella: 11549951783851911693

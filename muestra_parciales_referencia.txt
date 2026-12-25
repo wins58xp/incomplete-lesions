@@ -1,0 +1,80 @@
+salud 4 4 4 4 4 4 4 4 4 4 4 4 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.967
+   lamidas fuera de hora       1.000
+   caída sin premio           -0.982
+   precisión temporal          0.619
+   sorpresa con la luz         0.954
+   sorpresa con el sonido      0.924
+   ganancia por ensayo         0.858
+   huella: 3084232811552646322
+salud 4 4 4 4 4 4 2 4 4 4 4 4 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.967
+   lamidas fuera de hora       1.000
+   caída sin premio           -0.960
+   precisión temporal          0.603
+   sorpresa con la luz         0.935
+   sorpresa con el sonido      0.918
+   ganancia por ensayo         0.858
+   huella: 11914798499058572235
+salud 1 4 4 4 4 4 4 4 4 4 4 4 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.500
+   lamidas fuera de hora       1.433
+   caída sin premio           -0.018
+   precisión temporal          0.036
+   sorpresa con la luz         0.529
+   sorpresa con el sonido      0.732
+   ganancia por ensayo         0.400
+   huella: 15142484396275428386
+salud 4 4 4 4 4 4 1 1 1 1 4 4 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 0
+   ensayos hasta aprender      3.000
+   premios al final            0.967
+   lamidas fuera de hora       1.600
+   caída sin premio           -0.981
+   precisión temporal          0.659
+   sorpresa con la luz         0.815
+   sorpresa con el sonido      0.867
+   ganancia por ensayo         0.825
+   huella: 5574649026473773700
+salud 4 4 4 4 4 4 4 4 4 4 4 4 | muere -1 -1 -1 -1 -1 -1 50 50 50 50 -1 -1, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.667
+   lamidas fuera de hora       2.967
+   caída sin premio            0.000
+   precisión temporal          0.000
+   sorpresa con la luz         0.000
+   sorpresa con el sonido      0.000
+   ganancia por ensayo         0.470
+   huella: 18021687198087065720
+salud 4 4 4 4 4 4 4 4 4 4 4 4 | muere 25 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 0
+   ensayos hasta aprender      6.000
+   premios al final            0.267
+   lamidas fuera de hora       0.933
+   caída sin premio           -0.018
+   precisión temporal          0.045
+   sorpresa con la luz         0.267
+   sorpresa con el sonido      0.721
+   ganancia por ensayo         0.207
+   huella: 10553242293173531752
+salud 4 4 4 4 2 4 4 4 4 4 4 4 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 1
+   premios justo después       1.000
+   premios al final            1.000
+   lamidas fuera de hora       0.967
+   caída sin premio           -0.246
+   precisión temporal          0.092
+   sorpresa con la luz         0.786
+   sorpresa con el sonido      0.851
+   ganancia por ensayo         0.893
+   huella: 15469344490703171211
+salud 4 4 4 4 4 4 4 4 4 4 3 1 | muere -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1, momento 1
+   premios justo después       0.550
+   premios al final            0.833
+   lamidas fuera de hora       0.567
+   caída sin premio           -0.815
+   precisión temporal          0.531
+   sorpresa con la luz         0.802
+   sorpresa con el sonido      0.556
+   ganancia por ensayo         0.762
+   huella: 1125515271530778649

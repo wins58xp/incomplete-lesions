@@ -1,0 +1,9 @@
+== Después de ver el resultado (no confirmatorio)
+-- ¿Lo producen las lesiones chicas (que entran a la cohorte solo si dieron síntomas)?
+   pacientes                         n    gamma (IC 95 %)           p bilateral contra gamma = 1
+   todos                           226    0.42 (0.25 a 0.59)            0.0050
+   sin el cuarto de menor volumen  169    0.25 (0.25 a 0.50)            0.0420
+   la mitad de mayor volumen       113    0.25 (0.25 a 0.59)            0.2209
+-- ¿Basta un tope y un piso de la escala, con daño proporcional? R2 en la muestra
+   aditivo:   gamma = 1: 0.501; el mejor (0.42): 0.544
+   logístico: gamma = 1: 0.507; el mejor (0.25): 0.558

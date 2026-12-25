@@ -1,0 +1,112 @@
+Experimentos: 8192 de 8192 con 4 trabajadores
+Huella de los 8.192: 14885863535658849476
+
+== El circuito completo
+Aprendiendo desde cero:
+   ensayos hasta aprender      6.000
+   premios al final            0.967
+   lamidas fuera de hora       1.000
+   caída sin premio           -0.982
+   precisión temporal          0.619
+   sorpresa con la luz         0.954
+   sorpresa con el sonido      0.924
+   ganancia por ensayo         0.858
+Partiendo de lo aprendido:
+   premios justo después       1.000
+   premios al final            1.000
+   lamidas fuera de hora       0.600
+   caída sin premio           -0.991
+   precisión temporal          0.597
+   sorpresa con la luz         0.851
+   sorpresa con el sonido      0.953
+   ganancia por ensayo         0.912
+
+== Papel de cada región: Shapley (con las 4.096 combinaciones) y lesión sola
+   (la diferencia con el circuito completo al quitar solo esa región)
+
+Lesión antes de aprender
+-- ganancia por ensayo (circuito completo: 0.858)
+   región              Shapley   lesión sola
+   reloj_luz            0.340        0.652
+   reloj_sonido         0.000        0.000
+   valor_1              0.000       -0.003
+   valor_2             -0.007        0.000
+   valor_3              0.003       -0.032
+   valor_4              0.023        0.067
+   dopamina_1          -0.001        0.000
+   dopamina_2          -0.003       -0.043
+   dopamina_3          -0.025       -0.042
+   dopamina_4          -0.001       -0.002
+   actor_1              0.433        0.770
+   actor_2              0.096       -0.022
+
+-- precisión temporal (circuito completo: 0.619)
+   región              Shapley   lesión sola
+   reloj_luz            0.151        0.574
+   reloj_sonido         0.000        0.000
+   valor_1              0.053        0.321
+   valor_2              0.053        0.323
+   valor_3              0.153        0.607
+   valor_4              0.017        0.200
+   dopamina_1           0.014        0.035
+   dopamina_2           0.004       -0.014
+   dopamina_3           0.044        0.017
+   dopamina_4           0.012        0.046
+   actor_1              0.107        0.424
+   actor_2              0.012        0.016
+
+Lesión después de aprender
+-- ganancia por ensayo (circuito completo: 0.912)
+   región              Shapley   lesión sola
+   reloj_luz            0.393        0.783
+   reloj_sonido         0.000        0.000
+   valor_1              0.008        0.032
+   valor_2             -0.003        0.000
+   valor_3              0.003        0.018
+   valor_4              0.008        0.022
+   dopamina_1           0.001        0.002
+   dopamina_2           0.000       -0.005
+   dopamina_3           0.001        0.002
+   dopamina_4           0.000        0.000
+   actor_1              0.491        0.885
+   actor_2              0.010       -0.007
+
+-- precisión temporal (circuito completo: 0.597)
+   región              Shapley   lesión sola
+   reloj_luz            0.145        0.581
+   reloj_sonido         0.000        0.000
+   valor_1              0.052        0.300
+   valor_2              0.049        0.299
+   valor_3              0.137        0.561
+   valor_4              0.027        0.212
+   dopamina_1           0.020        0.016
+   dopamina_2           0.016        0.017
+   dopamina_3           0.014        0.027
+   dopamina_4           0.013       -0.022
+   actor_1              0.124        0.488
+   actor_2              0.000        0.002
+
+== Población de dopamina: cuántas quedan vivas, con todo lo demás vivo
+   vivas   ganancia   premios   lamidas fuera   precisión   (antes de aprender)
+       0      0.358     0.933           9.700       0.000
+       1      0.860     0.967           0.967       0.514
+       2      0.855     0.967           1.033       0.563
+       3      0.860     0.967           1.000       0.573
+       4      0.858     0.967           1.000       0.619
+
+== RESPUESTA DEL ESTUDIO
+0. Control: en cada medida, los Shapley suman lo que va del circuito vacío al completo: true
+1. La población de dopamina (ganancia, antes de aprender):
+   la lesión sola más grande de una dopamina: 0.043
+   lesionar las 4 juntas: 0.500
+   suma de los Shapley de las 4: -0.030
+   de las 256 combinaciones de las otras regiones, sumarle las 4 dopamina ayuda en 64 y perjudica en 128
+   ¿Lesionar de a una no la ve (ninguna pasa de 0.05) y lesionarlas juntas sí (más de 0.3)? true
+   ¿Shapley tampoco la ve (menos de un cuarto de la lesión en grupo), porque aprender ayuda en
+   unos circuitos y perjudica en otros, y eso se cancela en el promedio? true
+2. Sin reloj_luz (antes de aprender): precisión 0.045 contra 0.619 del completo; sorpresa con la luz 0.267
+   ¿Pierde la hora (precisión menos de la mitad) pero no la anticipación (sorpresa con la luz > 0.2)? true
+3. Dopamina: ganancia por ensayo con 0 a 4 vivas: 0.358 0.860 0.855 0.860 0.858
+   Se cae de golpe: con una sola viva rinde casi como con cuatro, y sin ninguna no aprende.
+4. Los dos actores son copias (solo cambia su semilla), pero Shapley les da 0.433 y 0.096
+   ¿Difieren en más de la mitad? (si es así, parte del "papel" de una región es su suerte): true

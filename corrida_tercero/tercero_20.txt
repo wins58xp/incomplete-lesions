@@ -1,0 +1,29 @@
+Tercer sistema: experimentos 245760 de 245760 (20 individuos, MC y TD, 3 mapas, 2 momentos) con 12 trabajadores
+Huella de todo: 14281241665172015275
+Control 3 (eficiencia): mayor diferencia entre la suma de los Shapley y lo que va de vacía a completa: 3.9968028886505635e-15 -> bajo 1e-9: true
+Control 4 (estabilidad): mayor peso 4.165; experimentos con algún peso de 50 o más: 0
+
+-- MC
+   red sana, ganancia: media 0.2620 [0.2104, 0.3098], negativos 0 de 20, p del signo 0.000002
+   A: (aten - inter) / todo, módulos con Shapley positivo, antes: media -0.1008 [-0.2142, 0.1223], negativos 19 de 20, p del signo 0.000040
+   B: lo mismo, después:                                          media 0.0310 [-0.1463, 0.2782], negativos 8 de 20, p del signo 0.503445
+   C: intermitente - muerto, los 3 que menos aportan, ganancia: media -0.0022 [-0.0161, 0.0135], negativos 13 de 20, p del signo 0.263176
+   D: Shapley intermitente - todo o nada, los mismos 3:         media -0.0183 [-0.0243, -0.0153], negativos 20 de 20, p del signo 0.000002
+   B. después de aprender, |A| menos de la mitad que antes: true
+-- TD
+   red sana, ganancia: media 0.2676 [0.1556, 0.3171], negativos 0 de 20, p del signo 0.000002
+   A: (aten - inter) / todo, módulos con Shapley positivo, antes: media -0.5344 [-1.0004, -0.0007], negativos 20 de 20, p del signo 0.000002
+   B: lo mismo, después:                                          media 0.0133 [-0.2306, 0.3590], negativos 12 de 20, p del signo 0.503445
+   C: intermitente - muerto, los 3 que menos aportan, ganancia: media 0.0005 [-0.0098, 0.0192], negativos 9 de 20, p del signo 0.823803
+   D: Shapley intermitente - todo o nada, los mismos 3:         media 0.0036 [-0.0022, 0.0105], negativos 5 de 20, p del signo 0.041389
+   B. después de aprender, |A| menos de la mitad que antes: true
+
+== RESPUESTA (DISENO_TERCERO.md, sección 6; p corregidos con Holm sobre las 6 pruebas principales)
+P0. La red sana gana al menos 0,35 en promedio, con las dos reglas: false
+A, MC: la atenuada subestima a quien compensa (media -0.1008, p corregido 0.000160): true
+A, TD: la atenuada subestima a quien compensa (media -0.5344, p corregido 0.000011): true
+C, TD: peor que muerto (media 0.0005, p corregido 0.823803): false
+C, MC: no (media -0.0022, p corregido 0.526352): true
+D, TD: el mapa intermitente sobrestima a los que menos aportan (media 0.0036, p corregido 0.124168): false
+D, MC: no (media -0.0183, p corregido 0.000011): true
+E. Después de aprender, ningún módulo intermitente firme peor que muerto (ganancia): true

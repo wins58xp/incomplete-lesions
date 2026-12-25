@@ -1,0 +1,23 @@
+100 individuos; ganancia del actor sano, a solas y sin aprender
+   se quita el actor 1; criado solo, g(T): 50: 0.491, 100: 0.693, 150: 0.770, 200: 0.820, 400: 0.907, 600: 0.921, 800: 0.925
+   se quita el actor 2; criado solo, g(T): 50: 0.575, 100: 0.750, 150: 0.825, 200: 0.866, 400: 0.913, 600: 0.923, 800: 0.928
+   T=200, compañero 1 sano 1/4: solo 0.734 (criado solo 0.820); regla 0.770; mediana de la diferencia -0.003; peor 59, mejor 27; se hunden (< -0,3) 11
+   T=200, compañero 1 sano 2/4: solo 0.702 (criado solo 0.820); regla 0.693; mediana de la diferencia -0.010; peor 72, mejor 20; se hunden (< -0,3) 15
+   T=200, compañero 1 sano 3/4: solo 0.610 (criado solo 0.820); regla 0.491; mediana de la diferencia -0.024; peor 73, mejor 18; se hunden (< -0,3) 25
+   T=200, compañero 1 sano 4/4: solo 0.382 (criado solo 0.820); regla nan; mediana de la diferencia -0.433; peor 87, mejor 10; se hunden (< -0,3) 51
+   T=200, compañero 2 sano 1/4: solo 0.821 (criado solo 0.866); regla 0.825; mediana de la diferencia -0.005; peor 69, mejor 17; se hunden (< -0,3) 4
+   T=200, compañero 2 sano 2/4: solo 0.763 (criado solo 0.866); regla 0.750; mediana de la diferencia -0.018; peor 76, mejor 11; se hunden (< -0,3) 10
+   T=200, compañero 2 sano 3/4: solo 0.681 (criado solo 0.866); regla 0.575; mediana de la diferencia -0.023; peor 85, mejor 11; se hunden (< -0,3) 22
+   T=200, compañero 2 sano 4/4: solo 0.580 (criado solo 0.866); regla nan; mediana de la diferencia -0.027; peor 82, mejor 7; se hunden (< -0,3) 33
+   T=800, compañero 1 sano 1/4: solo 0.924 (criado solo 0.925); regla 0.921; mediana de la diferencia +0.000; peor 29, mejor 11; se hunden (< -0,3) 0
+   T=800, compañero 1 sano 2/4: solo 0.904 (criado solo 0.925); regla 0.907; mediana de la diferencia +0.000; peor 37, mejor 17; se hunden (< -0,3) 2
+   T=800, compañero 1 sano 3/4: solo 0.736 (criado solo 0.925); regla 0.820; mediana de la diferencia +0.000; peor 46, mejor 15; se hunden (< -0,3) 20
+   T=800, compañero 1 sano 4/4: solo 0.401 (criado solo 0.925); regla nan; mediana de la diferencia -0.882; peor 72, mejor 5; se hunden (< -0,3) 57
+   T=800, compañero 2 sano 1/4: solo 0.925 (criado solo 0.928); regla 0.923; mediana de la diferencia +0.000; peor 23, mejor 13; se hunden (< -0,3) 0
+   T=800, compañero 2 sano 2/4: solo 0.902 (criado solo 0.928); regla 0.913; mediana de la diferencia +0.000; peor 34, mejor 14; se hunden (< -0,3) 3
+   T=800, compañero 2 sano 3/4: solo 0.780 (criado solo 0.928); regla 0.866; mediana de la diferencia +0.000; peor 48, mejor 10; se hunden (< -0,3) 15
+   T=800, compañero 2 sano 4/4: solo 0.607 (criado solo 0.928); regla nan; mediana de la diferencia -0.002; peor 53, mejor 9; se hunden (< -0,3) 35
+== Predicciones
+O1: 11 de 12 ; p con Holm: 0.004 4e-07 5e-08 1e-07 5e-12 3e-14 0.02 0.02 0.0005 0.1 0.02 3e-06
+O2: True [[0.925, 0.924, 0.904, 0.736, 0.401], [0.928, 0.925, 0.902, 0.78, 0.607]]
+O3: error cuadrático medio 0.059 (0,10 o menos: True); media +0.002

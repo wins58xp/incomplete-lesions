@@ -1,0 +1,93 @@
+Leídas 20 semillas de resultados_semillas_suma.csv
+
+== Shapley por región y Owen (media y desviación entre semillas)
+   firme: el mismo signo en todas las semillas y la media a más de dos errores estándar de 0
+
+Lesión antes de aprender
+-- ganancia por ensayo
+   región            Shapley por región      Owen (grupos como bloques)   firme
+                       media   desv.            media   desv.            Shapley  Owen
+   reloj_luz           0.396   0.044            0.254   0.026            sí       sí
+   reloj_sonido        0.000   0.000            0.000   0.000            no       no
+   valor_1             0.001   0.004           -0.001   0.002            no       no
+   valor_2             0.002   0.007            0.000   0.006            no       no
+   valor_3             0.001   0.013           -0.005   0.008            no       no
+   valor_4             0.004   0.008            0.001   0.006            no       no
+   dopamina_1          0.015   0.008            0.032   0.008            no       sí
+   dopamina_2          0.017   0.009            0.033   0.010            no       sí
+   dopamina_3          0.016   0.007            0.033   0.008            sí       sí
+   dopamina_4          0.016   0.007            0.034   0.010            sí       sí
+   actor_1             0.188   0.051            0.232   0.048            sí       sí
+   actor_2             0.188   0.040            0.230   0.041            sí       sí
+
+-- precisión temporal
+   región            Shapley por región      Owen (grupos como bloques)   firme
+                       media   desv.            media   desv.            Shapley  Owen
+   reloj_luz           0.154   0.017            0.136   0.022            sí       sí
+   reloj_sonido        0.000   0.000            0.000   0.000            no       no
+   valor_1             0.048   0.007            0.017   0.004            sí       sí
+   valor_2             0.049   0.007            0.018   0.004            sí       sí
+   valor_3             0.159   0.009            0.092   0.005            sí       sí
+   valor_4             0.015   0.006           -0.004   0.006            sí       no
+   dopamina_1          0.022   0.013            0.043   0.016            sí       sí
+   dopamina_2          0.019   0.013            0.041   0.014            sí       sí
+   dopamina_3          0.024   0.017            0.048   0.018            sí       sí
+   dopamina_4          0.025   0.015            0.049   0.015            sí       sí
+   actor_1             0.031   0.015            0.070   0.019            sí       sí
+   actor_2             0.027   0.006            0.064   0.016            sí       sí
+
+Lesión después de aprender
+-- ganancia por ensayo
+   región            Shapley por región      Owen (grupos como bloques)   firme
+                       media   desv.            media   desv.            Shapley  Owen
+   reloj_luz           0.387   0.064            0.369   0.050            sí       sí
+   reloj_sonido        0.000   0.000            0.000   0.000            no       no
+   valor_1             0.004   0.009            0.001   0.004            no       no
+   valor_2            -0.001   0.004           -0.001   0.004            no       no
+   valor_3             0.000   0.005           -0.002   0.006            no       no
+   valor_4             0.004   0.012            0.002   0.008            no       no
+   dopamina_1          0.002   0.006            0.001   0.004            no       no
+   dopamina_2          0.001   0.007            0.000   0.005            no       no
+   dopamina_3          0.002   0.005            0.000   0.003            no       no
+   dopamina_4          0.001   0.006            0.000   0.004            no       no
+   actor_1             0.284   0.232            0.294   0.226            no       no
+   actor_2             0.201   0.235            0.221   0.230            no       no
+
+-- precisión temporal
+   región            Shapley por región      Owen (grupos como bloques)   firme
+                       media   desv.            media   desv.            Shapley  Owen
+   reloj_luz           0.134   0.017            0.133   0.020            sí       sí
+   reloj_sonido        0.000   0.000            0.000   0.000            no       no
+   valor_1             0.051   0.009            0.018   0.004            sí       sí
+   valor_2             0.046   0.008            0.018   0.003            sí       sí
+   valor_3             0.124   0.015            0.088   0.012            sí       sí
+   valor_4             0.029   0.010           -0.004   0.008            sí       no
+   dopamina_1          0.019   0.011            0.049   0.013            no       sí
+   dopamina_2          0.019   0.013            0.049   0.016            no       sí
+   dopamina_3          0.024   0.015            0.054   0.018            no       sí
+   dopamina_4          0.024   0.017            0.052   0.020            no       sí
+   actor_1             0.066   0.058            0.073   0.061            sí       no
+   actor_2             0.044   0.056            0.052   0.058            no       no
+
+== RESPUESTA (Owen)
+0. Control: en cada semilla, momento y medida, los 12 Owen suman lo que va del circuito
+   vacío al completo: true
+   y los de las regiones de cada grupo suman el Shapley de ese grupo: true
+1. La dopamina, región por región (ganancia, antes de aprender), media de las semillas:
+   dopamina_1   Shapley   0.015   Owen   0.032
+   dopamina_2   Shapley   0.017   Owen   0.033
+   dopamina_3   Shapley   0.016   Owen   0.033
+   dopamina_4   Shapley   0.016   Owen   0.034
+   ¿Las 4 dopamina tienen un papel firme con Owen? true
+   ¿Y con Shapley por región? false
+2. El reparto dentro de la dopamina (Owen, ganancia, antes de aprender):
+   parte media de cada una, por semilla: 0.034 0.048 0.039 0.038 0.039 0.025 0.038 0.021 0.032 0.031 0.022 0.033 0.042 0.034 0.037 0.036 0.021 0.031 0.023 0.030
+   diferencia entre la mayor y la menor, por semilla: 0.003 0.008 0.007 0.006 0.034 0.020 0.014 0.009 0.011 0.009 0.013 0.004 0.010 0.007 0.015 0.007 0.013 0.005 0.011 0.008
+   ¿La diferencia media es menos de la mitad de la parte media? true
+3. Las regiones de valor en la precisión (Owen, antes de aprender), media de las semillas:
+   valor_1        0.017   firme: sí
+   valor_2        0.018   firme: sí
+   valor_3        0.092   firme: sí
+   valor_4       -0.004   firme: no
+   ¿La que más pesa es valor_3 (la que ve el paso 19 de la línea de tiempo)? true
+   ¿valor_4 (la que ve el paso 20, donde el valor ya es casi 0) no tiene un papel firme? true

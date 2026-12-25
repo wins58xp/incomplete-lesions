@@ -1,0 +1,11 @@
+== Prueba 6: precisión temporal de la sorpresa (premio omitido) en el tercer sistema bien entrenado
+   lesión antes de aprender; D = módulo a 2/4 intermitente menos muerto; por individuo, promedio de los 10 módulos
+-- MC: precisión del sano media 0.3922 [0.2734, 0.4952], negativos 0 de 20, p del signo 0.000002
+   D promedio por individuo: media 0.0033 [-0.0219, 0.0334], negativos 11 de 20, p del signo 0.823803; pares (individuo, módulo) con D < 0: 98 de 200
+-- TD: precisión del sano media 0.3673 [0.0507, 0.6149], negativos 0 de 20, p del signo 0.000002
+   D promedio por individuo: media 0.0018 [-0.0392, 0.0744], negativos 9 de 20, p del signo 0.823803; pares (individuo, módulo) con D < 0: 112 de 200
+Huella de la prueba: 1964575507857173711
+
+== RESPUESTA (INVESTIGACION.md, parte 5, prueba 6)
+Q1. TD: el promedio de D es negativo (media 0.0018, p 0.823803): false
+Q2. MC: el promedio de D no es negativo con p < 0,05 (media 0.0033, p 0.823803): true

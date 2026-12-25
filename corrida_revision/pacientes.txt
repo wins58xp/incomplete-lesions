@@ -1,0 +1,4 @@
+226 pacientes, 12 territorios
+exponente 0.45 (el artículo: 0,42 en su rejilla); IC 95 % con 400 remuestreos: 0.15 a 0.60 (el artículo: 0,25 a 0,59)
+remuestreos con exponente menor que 1: 100.0 %
+dañar un cuarto cuesta 55.8 % con el exponente del artículo (dice 56); 53.6 % con este

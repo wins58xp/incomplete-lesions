@@ -1,0 +1,114 @@
+Lectura de la dopamina: suma (DISENO_SUMA.md)
+Experimentos: 163840 de 163840 (20 semillas) con 12 trabajadores
+Huella de la semilla 0: 7640677035559929524
+Huella de todo: 14007126937385208604
+
+== El circuito completo en cada semilla
+   semilla   ganancia antes   precisión antes   ganancia después   sin reloj_luz: precisión
+         0            0.858             0.619              0.912                      0.045
+         1            0.867             0.461              0.843                      0.063
+         2            0.818             0.501              0.872                      0.003
+         3            0.902             0.688              0.923                      0.032
+         4            0.823             0.644              0.878                      0.005
+         5            0.815             0.549              0.883                      0.042
+         6            0.922             0.498              0.883                      0.067
+         7            0.823             0.622              0.857                      0.133
+         8            0.838             0.651              0.860                      0.043
+         9            0.895             0.611              0.902                      0.021
+        10            0.802             0.491              0.910                      0.083
+        11            0.842             0.516              0.915                      0.081
+        12            0.903             0.576              0.883                      0.029
+        13            0.825             0.576              0.855                      0.017
+        14            0.860             0.594              0.927                      0.019
+        15            0.822             0.612              0.902                      0.073
+        16            0.813             0.561              0.830                      0.055
+        17            0.827             0.585              0.902                      0.033
+        18            0.753             0.602              0.850                      0.047
+        19            0.857             0.540              0.915                      0.007
+
+== Papel de cada región en 20 individuos (semillas)
+   firme: el mismo signo en todas las semillas y la media a más de dos errores estándar de 0
+
+Lesión antes de aprender
+-- ganancia por ensayo
+   región            Shapley: media  desv.   mín.    máx.   firme   lesión sola: media  desv.
+   reloj_luz            0.396   0.044   0.296   0.464      sí            0.762   0.077
+   reloj_sonido         0.000   0.000   0.000   0.000      no            0.000   0.000
+   valor_1              0.001   0.004  -0.005   0.009      no            0.012   0.037
+   valor_2              0.002   0.007  -0.008   0.019      no            0.013   0.044
+   valor_3              0.001   0.013  -0.029   0.027      no           -0.007   0.050
+   valor_4              0.004   0.008  -0.011   0.023      no            0.023   0.051
+   dopamina_1           0.015   0.008  -0.010   0.026      no            0.040   0.026
+   dopamina_2           0.017   0.009  -0.012   0.027      no            0.043   0.026
+   dopamina_3           0.016   0.007   0.002   0.028      sí            0.046   0.035
+   dopamina_4           0.016   0.007   0.002   0.028      sí            0.043   0.028
+   actor_1              0.188   0.051   0.116   0.364      sí            0.012   0.181
+   actor_2              0.188   0.040   0.098   0.264      sí           -0.016   0.043
+
+-- precisión temporal
+   región            Shapley: media  desv.   mín.    máx.   firme   lesión sola: media  desv.
+   reloj_luz            0.154   0.017   0.121   0.178      sí            0.530   0.072
+   reloj_sonido         0.000   0.000   0.000   0.000      no            0.000   0.000
+   valor_1              0.048   0.007   0.038   0.061      sí            0.288   0.058
+   valor_2              0.049   0.007   0.038   0.063      sí            0.289   0.059
+   valor_3              0.159   0.009   0.135   0.174      sí            0.552   0.070
+   valor_4              0.015   0.006   0.004   0.029      sí            0.179   0.053
+   dopamina_1           0.022   0.013   0.004   0.058      sí            0.034   0.052
+   dopamina_2           0.019   0.013   0.001   0.044      sí            0.017   0.056
+   dopamina_3           0.024   0.017   0.003   0.059      sí            0.030   0.053
+   dopamina_4           0.025   0.015   0.003   0.059      sí            0.024   0.048
+   actor_1              0.031   0.015   0.011   0.088      sí            0.034   0.106
+   actor_2              0.027   0.006   0.019   0.037      sí            0.010   0.036
+
+Lesión después de aprender
+-- ganancia por ensayo
+   región            Shapley: media  desv.   mín.    máx.   firme   lesión sola: media  desv.
+   reloj_luz            0.387   0.064   0.276   0.515      sí            0.747   0.094
+   reloj_sonido         0.000   0.000   0.000   0.000      no            0.000   0.000
+   valor_1              0.004   0.009  -0.006   0.035      no            0.019   0.064
+   valor_2             -0.001   0.004  -0.010   0.005      no            0.005   0.026
+   valor_3              0.000   0.005  -0.009   0.011      no            0.000   0.021
+   valor_4              0.004   0.012  -0.009   0.047      no            0.015   0.051
+   dopamina_1           0.002   0.006  -0.009   0.014      no           -0.001   0.007
+   dopamina_2           0.001   0.007  -0.018   0.015      no           -0.003   0.013
+   dopamina_3           0.002   0.005  -0.010   0.014      no           -0.001   0.007
+   dopamina_4           0.001   0.006  -0.012   0.015      no           -0.001   0.008
+   actor_1              0.284   0.232  -0.018   0.575      no            0.398   0.412
+   actor_2              0.201   0.235  -0.010   0.582      no            0.276   0.395
+
+-- precisión temporal
+   región            Shapley: media  desv.   mín.    máx.   firme   lesión sola: media  desv.
+   reloj_luz            0.134   0.017   0.099   0.166      sí            0.509   0.064
+   reloj_sonido         0.000   0.000   0.000   0.000      no            0.000   0.000
+   valor_1              0.051   0.009   0.030   0.072      sí            0.289   0.054
+   valor_2              0.046   0.008   0.029   0.062      sí            0.293   0.051
+   valor_3              0.124   0.015   0.106   0.157      sí            0.548   0.056
+   valor_4              0.029   0.010   0.005   0.047      sí            0.188   0.058
+   dopamina_1           0.019   0.011  -0.003   0.039      no            0.004   0.032
+   dopamina_2           0.019   0.013  -0.005   0.041      no            0.004   0.030
+   dopamina_3           0.024   0.015  -0.002   0.062      no            0.001   0.031
+   dopamina_4           0.024   0.017   0.000   0.052      no            0.006   0.033
+   actor_1              0.066   0.058   0.000   0.137      sí            0.242   0.247
+   actor_2              0.044   0.056   0.000   0.143      no            0.162   0.235
+
+== RESPUESTA DEL ESTUDIO (varias semillas)
+0. Control: la semilla 0 da la misma huella que la corrida de una semilla (`todo`): false
+1. Los dos actores (copias que solo cambian de semilla), ganancia antes de aprender:
+   actor_1 en cada semilla: 0.364 0.173 0.116 0.153 0.189 0.209 0.192 0.149 0.209 0.207 0.164 0.214 0.167 0.202 0.189 0.142 0.166 0.197 0.133 0.219
+   actor_2 en cada semilla: 0.133 0.229 0.205 0.181 0.149 0.098 0.238 0.229 0.162 0.264 0.171 0.201 0.180 0.180 0.147 0.166 0.199 0.224 0.181 0.214
+   media de actor_1: 0.188 ; media de actor_2: 0.188
+   diferencia entre los dos dentro de un mismo individuo (media de |a1 - a2|): 0.051
+   los dos juntos en cada semilla: 0.498 0.402 0.320 0.335 0.337 0.307 0.430 0.378 0.371 0.471 0.335 0.415 0.347 0.381 0.336 0.308 0.366 0.421 0.315 0.433
+   ¿Entre individuos, los promedios de los dos actores no se distinguen (diferencia menor que
+   dos errores estándar)? true
+   ¿Dentro de cada individuo, en cambio, se diferencian más de lo que difieren sus promedios? true
+2. La dopamina (ganancia, antes de aprender):
+   lesionar las 4 juntas, en cada semilla: 0.500 0.642 0.558 0.613 0.588 0.460 0.558 0.403 0.498 0.485 0.408 0.460 0.633 0.525 0.575 0.542 0.437 0.452 0.417 0.478
+   suma de los Shapley de las 4, en cada semilla: 0.041 0.040 0.101 0.100 0.071 0.078 0.086 0.066 0.087 0.065 0.079 0.081 0.070 0.058 0.062 0.096 -0.018 0.059 0.026 0.039
+   ¿En todas las semillas, la lesión en grupo pasa de 0.3 y Shapley ve menos de un cuarto? true
+3. Sin reloj_luz (antes de aprender), en cada semilla:
+   precisión del completo: 0.619 0.461 0.501 0.688 0.644 0.549 0.498 0.622 0.651 0.611 0.491 0.516 0.576 0.576 0.594 0.612 0.561 0.585 0.602 0.540
+   precisión sin reloj_luz: 0.045 0.063 0.003 0.032 0.005 0.042 0.067 0.133 0.043 0.021 0.083 0.081 0.029 0.017 0.019 0.073 0.055 0.033 0.047 0.007
+   sorpresa con la luz sin reloj_luz: 0.267 0.073 0.115 0.079 -0.024 -0.038 0.142 0.144 0.211 0.350 0.171 0.169 -0.005 0.093 0.061 0.052 -0.084 0.047 0.093 0.270
+   ¿En todas, pierde la hora (menos de la mitad) pero no la anticipación (más de 0.2)? false
+4. Regiones con un papel firme en la ganancia (antes de aprender): 5 de 12: reloj_luz dopamina_3 dopamina_4 actor_1 actor_2

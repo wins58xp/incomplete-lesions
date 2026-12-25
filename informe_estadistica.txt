@@ -1,0 +1,51 @@
+Fase 1: prueba del signo exacta (bilateral) y Holm-Bonferroni, alfa = 0,05 (DISENO_ESTADISTICA.md)
+
+Control 3 (la prueba, contra valores a mano): 20/20 -> 1.9073e-06 (1,907e-06); 19/20 -> 4.0054e-05 (4,005e-05); 18/20 -> 4.0245e-04 (4,025e-04)
+
+Control 2 (celdas por familia):
+   atenuadas                1200 celdas; 20 de 20:   124; sobreviven por familia:   155; con la familia única:   128
+   grupos                    192 celdas; 20 de 20:   146; sobreviven por familia:   150; con la familia única:   146
+   interacciones            1153 celdas; 20 de 20:   266; sobreviven por familia:   342; con la familia única:   266
+   lesion_sola               192 celdas; 20 de 20:    27; sobreviven por familia:    30; con la familia única:    27
+   modulos                   484 celdas; 20 de 20:   122; sobreviven por familia:   157; con la familia única:   122
+   owen                      192 celdas; 20 de 20:    95; sobreviven por familia:   115; con la familia única:    96
+   parciales                1104 celdas; 20 de 20:    41; sobreviven por familia:    62; con la familia única:    43
+   pruebas                    19 celdas; 20 de 20:     6; sobreviven por familia:    17; con la familia única:     6
+   shapley                   192 celdas; 20 de 20:    71; sobreviven por familia:    97; con la familia única:    72
+   suma_grupos               192 celdas; 20 de 20:   149; sobreviven por familia:   152; con la familia única:   149
+   suma_interacciones       1153 celdas; 20 de 20:   304; sobreviven por familia:   388; con la familia única:   305
+   suma_lesion_sola          192 celdas; 20 de 20:    51; sobreviven por familia:    58; con la familia única:    51
+   suma_owen                 192 celdas; 20 de 20:   108; sobreviven por familia:   117; con la familia única:   109
+   suma_shapley              192 celdas; 20 de 20:   110; sobreviven por familia:   124; con la familia única:   110
+   TOTAL                    6649
+
+Predicciones:
+E1. Todas las celdas 20 de 20 sobreviven por familia: True (1620 de 1620)
+E2. Todas las celdas 20 de 20 sobreviven con la familia única (total 6649 < 26.214): True (1620 de 1620)
+E3. Celdas 19 de 20: 283; sobreviven por familia 283, con la familia única 0
+E4. Celdas 18 de 20: 227; sobreviven con la familia única 0 (se predijo 0)
+
+Las afirmaciones del artículo (pos/neg de 20; p sin corregir; Holm por familia; Holm con la familia única):
+   A1   lesión del grupo dopamina, ganancia, antes                 20/ 0  p=1.91e-06  familia: 3.66e-04 sí  única: 1.27e-02 sí
+   A2   Shapley del grupo dopamina, ganancia, antes                20/ 0  p=1.91e-06  familia: 3.66e-04 sí  única: 1.27e-02 sí
+   A3   Owen dopamina_1, ganancia, antes                           20/ 0  p=1.91e-06  familia: 3.66e-04 sí  única: 1.27e-02 sí
+   A3   Owen dopamina_2, ganancia, antes                           20/ 0  p=1.91e-06  familia: 3.66e-04 sí  única: 1.27e-02 sí
+   A3   Owen dopamina_3, ganancia, antes                           20/ 0  p=1.91e-06  familia: 3.66e-04 sí  única: 1.27e-02 sí
+   A3   Owen dopamina_4, ganancia, antes                           20/ 0  p=1.91e-06  familia: 3.66e-04 sí  única: 1.27e-02 sí
+   A4   interacción de orden 4 de la dopamina                       0/20  p=1.91e-06  familia: 2.20e-03 sí  única: 1.27e-02 sí
+   A5   interacción dopamina con relojes                           20/ 0  p=1.91e-06  familia: 2.20e-03 sí  única: 1.27e-02 sí
+   A5   interacción de los dos actores                              0/20  p=1.91e-06  familia: 2.20e-03 sí  única: 1.27e-02 sí
+   A6   Shapley valor_3, precisión, antes                          20/ 0  p=1.91e-06  familia: 3.66e-04 sí  única: 1.27e-02 sí
+   A6   Shapley valor_4, precisión, antes                          20/ 0  p=1.91e-06  familia: 3.66e-04 sí  única: 1.27e-02 sí
+   A7   suma: interacción de orden 4 de la dopamina                18/ 2  p=4.02e-04  familia: 3.07e-01 NO  única: 1.00e+00 NO
+   A8   valor_4 intermitente 2/4 menos muerta, precisión            0/20  p=1.91e-06  familia: 2.11e-03 sí  única: 1.27e-02 sí
+   A9   actor_1 muere en 150 menos ausente, ganancia                0/19  p=3.81e-06  familia: 4.06e-03 sí  única: 1.92e-02 sí
+   A10  valor_4 atenuada 2/4 menos muerta, precisión               20/ 0  p=1.91e-06  familia: 2.29e-03 sí  única: 1.27e-02 sí
+   A10  valor_4 atenuada 2/4 menos intermitente 2/4                20/ 0  p=1.91e-06  familia: 2.29e-03 sí  única: 1.27e-02 sí
+   A11  Q1 variante 1, antes                                        0/20  p=1.91e-06  familia: 9.23e-04 sí  única: 1.27e-02 sí
+   A11  Q1 variante 2, antes                                        0/20  p=1.91e-06  familia: 9.23e-04 sí  única: 1.27e-02 sí
+   A12  prueba 1, peso fijo                                         1/19  p=4.01e-05  familia: 5.21e-04 sí  única: 2.01e-01 NO
+   A13  prueba 2, TD, valor_4, precisión                            0/20  p=1.91e-06  familia: 3.62e-05 sí  única: 1.27e-02 sí
+   A13  prueba 2, MC, valor_4, precisión                           19/ 1  p=4.01e-05  familia: 5.21e-04 sí  única: 2.01e-01 NO
+   A13  prueba 2, TD con tasa MC, valor_4, precisión                0/20  p=1.91e-06  familia: 3.62e-05 sí  única: 1.27e-02 sí
+   A14  Q4b: ruido intermitente 2/4 menos muerto, variante 2, antes  5/15  p=4.14e-02  familia: 1.00e+00 NO  única: 1.00e+00 NO

@@ -1,0 +1,19 @@
+Tercer sistema, mejor entrenado: experimentos 122880 (20 individuos, MC, 3 mapas, 2 momentos) con 12 trabajadores; individuos retomados de una corrida anterior: 2
+Huella de todo: 5953024603653802290
+Control 3 (eficiencia): mayor diferencia entre la suma de los Shapley y lo que va de vacía a completa: 2.220446049250313e-15 -> bajo 1e-9: true
+Control 4 (estabilidad): mayor peso 5.113; experimentos con algún peso de 50 o más: 0
+
+-- MC
+   red sana, ganancia: media 0.3845 [0.2778, 0.4250], negativos 0 de 20, p del signo 0.000002
+   A: (aten - inter) / todo, módulos con Shapley positivo, antes: media -0.0154 [-0.1827, 0.4083], negativos 12 de 20, p del signo 0.503445
+   B: lo mismo, después:                                          media -0.0175 [-0.1887, 0.1470], negativos 13 de 20, p del signo 0.263176
+   C: intermitente - muerto, los 3 que menos aportan, ganancia: media -0.0005 [-0.0175, 0.0244], negativos 12 de 20, p del signo 0.503445
+   D: Shapley intermitente - todo o nada, los mismos 3:         media -0.0307 [-0.0371, -0.0255], negativos 20 de 20, p del signo 0.000002
+
+== RESPUESTA (DISENO_TERCERO.md, sección 12; p corregidos con Holm sobre A, C y D)
+P0. La red sana gana al menos 0,35 en promedio: true
+A, MC: la atenuada subestima a quien compensa (media -0.0154, p corregido 1.000000): false
+B. Después de aprender, |A| menos de la mitad que antes: false
+C, MC: no es peor que muerto (media -0.0005, p corregido 1.000000): true
+D, MC: el mapa intermitente no los sobrestima (media -0.0307, p corregido 0.000006): true
+E. Después de aprender, ningún módulo intermitente firme peor que muerto (ganancia): true

@@ -1,0 +1,240 @@
+== 3.1 El circuito
+  igual  3.1   precisión sana: dice 0.575, sale 0.57478
+  igual  3.1   valor_4 muerta: dice 0.396, sale 0.39576
+  igual  3.1   valor_4 intermitente: dice 0.233, sale 0.23269
+  igual  3.1   valor_4 atenuada: dice 0.499, sale 0.49872
+  igual  3.1   intermitente peor que muerta, individuos: dice 20, sale 20.00
+  igual  3.1   atenuada mejor que muerta, individuos: dice 20, sale 20.00
+  igual  3.1   atenuada mejor que intermitente, individuos: dice 20, sale 20.00
+          valor_1 intermitente menos muerta: -0.053, sube/baja en (3, 17)
+          valor_2 intermitente menos muerta: -0.029, sube/baja en (5, 15)
+          valor_3 intermitente menos muerta: +0.211, sube/baja en (20, 0)
+  igual  3.1   Shapley valor_1, todo: dice 0.052, sale 0.05158
+  igual  3.1   Shapley valor_2, todo: dice 0.052, sale 0.05202
+  igual  3.1   Shapley valor_3, todo: dice 0.161, sale 0.16114
+  igual  3.1   Shapley valor_4, todo: dice 0.016, sale 0.01623
+  igual  3.1   Shapley valor_1, inter: dice 0.088, sale 0.08777
+  igual  3.1      sube en, valor_1, inter: dice 20, sale 20.00
+  igual  3.1   Shapley valor_2, inter: dice 0.077, sale 0.07659
+  igual  3.1      sube en, valor_2, inter: dice 18, sale 18.00
+  igual  3.1   Shapley valor_3, inter: dice 0.106, sale 0.10619
+  igual  3.1      sube en, valor_3, inter: dice 3, sale 3.00
+  igual  3.1   Shapley valor_4, inter: dice 0.084, sale 0.08396
+  igual  3.1      sube en, valor_4, inter: dice 20, sale 20.00
+  igual  3.1   Shapley valor_1, aten: dice 0.029, sale 0.02920
+  igual  3.1      sube en, valor_1, aten: dice 0, sale 0.00
+  igual  3.1   Shapley valor_2, aten: dice 0.026, sale 0.02563
+  igual  3.1      sube en, valor_2, aten: dice 0, sale 0.00
+  igual  3.1   Shapley valor_3, aten: dice 0.014, sale 0.01435
+  igual  3.1      sube en, valor_3, aten: dice 0, sale 0.00
+  igual  3.1   Shapley valor_4, aten: dice 0.031, sale 0.03144
+  igual  3.1      sube en, valor_4, aten: dice 20, sale 20.00
+  igual  3.1   las cuatro, todo: dice 0.281, sale 0.28097
+  igual  3.1   las cuatro, inter: dice 0.355, sale 0.35451
+  igual  3.1      sube en, las cuatro, inter: dice 20, sale 20.00
+  igual  3.1   las cuatro, aten: dice 0.101, sale 0.10063
+  igual  3.1      sube en, las cuatro, aten: dice 0, sale 0.00
+== 3.2 La red de módulos
+  igual  3.2   fuerte muerto: dice 1.0, sale 0.99978
+  igual  3.2   fuerte atenuado: dice 0.0, sale 0.00000
+  igual  3.2      individuos en que es 0,000: dice 20, sale 20.00
+  igual  3.2   fuerte intermitente: dice 0.504, sale 0.50382
+  igual  3.2   atenuada menos intermitente, antes: dice -0.504, sale -0.50393
+  igual  3.2   atenuada menos intermitente, después: dice -0.032, sale -0.03234
+  igual  3.2      negativa en: dice 11, sale 11.00
+          después, atenuada / todo o nada: de 0.00 a 1.41; menor que 1 en 15; individuos [0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.   0.71 0.77 0.95
+ 1.   1.   1.   1.02 1.21 1.41]
+          qué conserva fuerte, inter, antes: media 0.504; bajo 0,05 en 0, de 0,05 a 0,95 en 20, de 0,95 a 1,05 en 0, sobre 1,05 en 0
+          qué conserva fuerte, inter, después: media 0.486; bajo 0,05 en 0, de 0,05 a 0,95 en 20, de 0,95 a 1,05 en 0, sobre 1,05 en 0
+          qué conserva fuerte, aten, antes: media 0.000; bajo 0,05 en 20, de 0,05 a 0,95 en 0, de 0,95 a 1,05 en 0, sobre 1,05 en 0
+          qué conserva fuerte, aten, después: media 0.454; bajo 0,05 en 11, de 0,05 a 0,95 en 3, de 0,95 a 1,05 en 4, sobre 1,05 en 2
+  igual  3.2   conserva fuerte atenuado, ya no aprende: dice 0.45, sale 0.4539
+  igual  3.2   conserva fuerte intermitente, ya no aprende (anexo): dice 0.49, sale 0.4862
+  igual  3.2      fuerte atenuado borrado, individuos: dice 11, sale 11.00
+== 3.2 La red entrenada
+  igual  3.2   medias, TD, nivel 2/4, antes: negativa en: dice 20, sale 20.00
+          media -0.534
+  igual  3.2   medias, MC, nivel 2/4, antes: negativa en: dice 19, sale 19.00
+          media -0.101
+  igual  3.2   bien, MC, nivel 2/4, antes: negativa en: dice 12, sale 12.00
+          media -0.015
+  igual  3.2   bien, MC, nivel 1/4, antes: negativa en: dice 19, sale 19.00
+          media -0.242
+          medias, TD, nivel 2/4, después: media +0.013, sube/baja (8, 12)
+          medias, MC, nivel 2/4, después: media +0.031, sube/baja (12, 8)
+          bien, MC, nivel 3/4, antes: media +0.023, sube/baja (7, 13)
+          bien, MC, nivel 2/4, después: media -0.018, sube/baja (7, 13)
+          bien, MC, nivel 1/4, después: media +0.147, sube/baja (15, 5)
+          medias, TD, antes: conserva, intermitente 1.007, atenuada 0.473 (de 0.02 a 0.96; menor que 1 en 20)
+          medias, TD, después: conserva, intermitente 0.276, atenuada 0.289 (de 0.04 a 0.61; menor que 1 en 20)
+          medias, MC, antes: conserva, intermitente 0.036, atenuada -0.065 (de -0.38 a 0.09; menor que 1 en 20)
+          medias, MC, después: conserva, intermitente 0.300, atenuada 0.331 (de 0.13 a 0.55; menor que 1 en 20)
+          bien, MC, antes: conserva, intermitente 0.017, atenuada 0.001 (de -0.18 a 0.50; menor que 1 en 20)
+          bien, MC, después: conserva, intermitente 0.231, atenuada 0.213 (de 0.09 a 0.41; menor que 1 en 20)
+  igual  3.2   medias, TD, ya no aprende: conserva, intermitente: dice 0.28, sale 0.2758
+  igual  3.2   medias, TD, ya no aprende: conserva, atenuada: dice 0.29, sale 0.2890
+  igual  3.2      atenuada bajo su valor, individuos: dice 20, sale 20.00
+  igual  3.2   medias, MC, ya no aprende: conserva, intermitente: dice 0.3, sale 0.3002
+  igual  3.2   medias, MC, ya no aprende: conserva, atenuada: dice 0.33, sale 0.3312
+  igual  3.2      atenuada bajo su valor, individuos: dice 20, sale 20.00
+  igual  3.2   bien, MC, ya no aprende: conserva, intermitente: dice 0.23, sale 0.2307
+  igual  3.2   bien, MC, ya no aprende: conserva, atenuada: dice 0.21, sale 0.2131
+  igual  3.2      atenuada bajo su valor, individuos: dice 20, sale 20.00
+          bien entrenada a 2/4, qué conserva: intermitente 0.017, atenuada 0.001
+== 3.3 Lesiones de 1/8, con Shapley
+  igual  3.3   delata con Shapley, sigue aprendiendo, forma 0: dice 100, sale 100.00
+  igual  3.3   delata con Shapley, sigue aprendiendo, forma 1: dice 100, sale 100.00
+  igual  3.3   delata con Shapley, sigue aprendiendo, forma 2: dice 0, sale 0.00
+  igual  3.3   delata con Shapley, sigue aprendiendo, forma 3: dice 0, sale 0.00
+          delata con Shapley, ya no aprende, forma 0: 26
+          delata con Shapley, ya no aprende, forma 1: 13
+          delata con Shapley, ya no aprende, forma 2: 8
+          delata con Shapley, ya no aprende, forma 3: 100
+== 3.4 Salud continua
+  igual  3.4   valor_3 aten, continua: dice 0.359, sale 0.35945
+  igual  3.4   valor_3 aten, todo o nada: dice 0.366, sale 0.36580
+  igual  3.4   valor_3 aten, a 2/4: dice 0.006, sale 0.00615
+  igual  3.4   valor_4 inter, continua: dice 0.088, sale 0.08754
+  igual  3.4   valor_4 inter, todo o nada: dice -0.017, sale -0.01669
+          valor_4 inter, a 2/4: 0.121 (el artículo no da el número)
+          valor_3 intermitente, continua: 0.212 contra 0.366 con todo o nada
+== 3.5 Peor que muerta
+          desde el informe (3 decimales): peso fijo, peor en 17 y 0,000 en 3 de 20; pendiente 1.036
+  igual  3.5   ruido con peso libre, intermitente peor que muerto: dice 12, sale 12.00
+  igual  3.5   TD: valor_4 peor que muerta en: dice 20, sale 20.00
+          módulos con TD: ruido intermitente menos muerto, media -0.0001, sube/baja (5, 15)
+          módulos con MC: ruido intermitente menos muerto, media -0.0006, sube/baja (7, 13)
+          red entrenada (medias, TD): los 3 que menos aportan, intermitente menos muerto +0.0005, sube/baja (11, 9)
+          red entrenada (medias, MC): los 3 que menos aportan, intermitente menos muerto -0.0022, sube/baja (7, 13)
+          red entrenada (bien, MC): los 3 que menos aportan, intermitente menos muerto -0.0005, sube/baja (8, 12)
+== 3.6 Actores
+  igual  3.6   media menos mala, 200: dice -0.051, sale -0.05135
+  igual  3.6   media más mala, 200: dice -0.076, sale -0.07587
+  igual  3.6   mediana menos mala: dice -0.017, sale -0.01667
+  igual  3.6   mediana más mala: dice -0.05, sale -0.05000
+  igual  3.6   ganancia de base, menor: dice 0.84, sale 0.8395
+  igual  3.6   ganancia de base, mayor: dice 0.85, sale 0.8539
+          actor 1 sano 1/4: 200 ensayos -0.051 (peor en 92, p 9e-22); 800 ensayos -0.009, queda el 18 %
+          actor 1 sano 2/4: 200 ensayos -0.072 (peor en 93, p 3e-20); 800 ensayos -0.024, queda el 34 %
+          actor 1 sano 3/4: 200 ensayos -0.068 (peor en 87, p 8e-16); 800 ensayos -0.056, queda el 81 %
+          actor 2 sano 1/4: 200 ensayos -0.053 (peor en 91, p 3e-18); 800 ensayos -0.005, queda el 10 %
+          actor 2 sano 2/4: 200 ensayos -0.076 (peor en 91, p 3e-18); 800 ensayos -0.030, queda el 40 %
+          actor 2 sano 3/4: 200 ensayos -0.063 (peor en 94, p 2e-22); 800 ensayos -0.050, queda el 78 %
+  igual  3.6   error típico de la regla, circuito: dice 0.059, sale 0.05881
+          12 casos, media +0.002
+== 3.8 Dopamina
+  igual  3.8   quitarlas juntas baja la ganancia: dice 0.512, sale 0.51167
+  igual  3.8   suma de los Shapley, menor: dice -0.088, sale -0.08772
+  igual  3.8   suma de los Shapley, mayor: dice 0.01, sale 0.00982
+          promedio: una sola dopamina, % de la ganancia: por individuo 94.2 a 106.9; por individuo y región 92.6 a 116.8; media 99.8
+          suma: una sola dopamina, % de la ganancia: por individuo 40.8 a 72.0; por individuo y región 32.0 a 75.8; media 58.5
+== 3.3 y 3.5 La cuenta del cuadrado y la muerte que sale limpia
+  igual  3.3   pérdida con daño de 4/8, todas rinden menos, mediana: dice 0.25, sale 0.24990
+  igual  3.3   pérdida con daño de 1/8, todas rinden menos, mediana: dice 0.016, sale 0.01558
+  igual  3.5   (1 + 2q)(1 - q^3), muerta: dice 1, sale 1.00
+  igual  3.5   (1 + 2q)(1 - q^3), 2/4: dice 1.75, sale 1.7500
+  igual  3.5   compartido, valor_4 a ratos menos muerta: dice -0.137, sale -0.13673
+  igual  3.5      negativa en: dice 20, sale 20.00
+  igual  3.5   error del valor menor a ratos que muerta en: dice 19, sale 19.00
+  igual  A5.8  ideal compartido, TD, 200 ensayos: dice -0.129, sale -0.12860
+  igual  A5.8  ideal compartido, TD, 1000 ensayos: dice -0.354, sale -0.35444
+  igual  A5.8  ideal compartido, TD, 4000 ensayos: dice -0.129, sale -0.12928
+  igual  A5.8  ideal compartido, TD, 16000 ensayos: dice 0.0, sale 0.00000
+  igual  A5.8  ideal compartido, MC, 200 ensayos: dice -0.295, sale -0.29513
+  igual  A5.8  ideal compartido, MC, 1000 ensayos: dice -0.004, sale -0.00424
+  igual  3.5   red de 10 módulos, con dueño, TD, 8000: dice -0.017, sale -0.01704
+  igual  3.5      negativa en: dice 20, sale 20.00
+  igual  3.5   red de 10 módulos, con dueño, MC, 8000: dice 0.023, sale 0.02330
+  igual  3.5      negativa en: dice 0, sale 0.00
+  igual  3.5   red de 10 módulos, compartida, TD, 8000: dice -0.009, sale -0.00895
+  igual  3.5      negativa en: dice 20, sale 20.00
+  igual  3.5   red de 10 módulos, compartida, MC, 8000: dice -0.007, sale -0.00685
+  igual  3.5      negativa en: dice 20, sale 20.00
+  igual  3.5   red de 10 módulos, compartida, TD, 32000: dice -0.003, sale -0.00334
+  igual  3.5      negativa en: dice 20, sale 20.00
+  igual  4.3   16.000 ensayos: se disparan a ratos (error sobre 1.000), de 40: dice 40, sale 40.00
+  igual  4.3   16.000 ensayos: se disparan sana o muerta: dice 0, sale 0.00
+== 3.5 Las mezclas de reglas
+  igual  3.5   ideal, lambda 0.0, valor_4 a ratos menos muerta: dice -0.127, sale -0.12744
+  igual  3.5      negativa en: dice 20, sale 20.00
+  igual  3.5   ideal, lambda 0.25, valor_4 a ratos menos muerta: dice -0.027, sale -0.02663
+  igual  3.5      negativa en: dice 20, sale 20.00
+  igual  3.5   ideal, lambda 0.5, valor_4 a ratos menos muerta: dice 0.061, sale 0.06100
+  igual  3.5      negativa en: dice 0, sale 0.00
+  igual  3.5   ideal, lambda 0.75, valor_4 a ratos menos muerta: dice 0.133, sale 0.13260
+  igual  3.5      negativa en: dice 0, sale 0.00
+  igual  3.5   ideal, lambda 1.0, valor_4 a ratos menos muerta: dice 0.201, sale 0.20105
+  igual  3.5      negativa en: dice 0, sale 0.00
+  igual  3.5   real, lambda 0.0, valor_4 a ratos menos muerta: dice -0.056, sale -0.05614
+  igual  3.5      negativa en: dice 20, sale 20.00
+  igual  3.5   real, lambda 0.25, valor_4 a ratos menos muerta: dice -0.017, sale -0.01693
+  igual  3.5      negativa en: dice 15, sale 15.00
+  igual  3.5   real, lambda 0.5, valor_4 a ratos menos muerta: dice 0.055, sale 0.05513
+  igual  3.5      negativa en: dice 5, sale 5.00
+  igual  3.5   real, lambda 0.75, valor_4 a ratos menos muerta: dice 0.126, sale 0.12580
+  igual  3.5      negativa en: dice 4, sale 4.00
+  igual  3.5   real, lambda 1.0, valor_4 a ratos menos muerta: dice 0.161, sale 0.16093
+  igual  3.5      negativa en: dice 1, sale 1.00
+  igual  A5.8  real, lambda 0, valor_1: dice 0.007, sale 0.00708
+  igual  A5.8  real, lambda 0, valor_2: dice -0.003, sale -0.00277
+  igual  A5.8  a ciegas, error mediano, D: dice 0.025, sale 0.02456
+  igual  A5.8  a ciegas, error mediano, muerta: dice 0.001, sale 0.00094
+== 3.5 El laberinto
+  igual  A5.9  teoria, lambda 0, cubre 4: dice 0.096, sale 0.09560
+  igual  A5.9  teoria, lambda 0, cubre 8: dice 0.048, sale 0.04846
+  igual  A5.9  teoria, lambda 0, cubre 12: dice 0.002, sale 0.00209
+  igual  A5.9  teoria, lambda 0, cubre 16: dice -0.049, sale -0.04941
+  igual  A5.9  teoria, lambda 0, cubre 20: dice -0.113, sale -0.11302
+  igual  A5.9  redes, lambda 0, cubre 4: dice 0.096, sale 0.09595
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  redes, lambda 0, cubre 8: dice 0.048, sale 0.04799
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  redes, lambda 0, cubre 12: dice 0.002, sale 0.00208
+  igual  A5.9     negativa en: dice 7, sale 7.00
+  igual  A5.9  redes, lambda 0, cubre 16: dice -0.05, sale -0.04978
+  igual  A5.9     negativa en: dice 20, sale 20.00
+  igual  A5.9  redes, lambda 0, cubre 20: dice -0.114, sale -0.11442
+  igual  A5.9     negativa en: dice 20, sale 20.00
+  igual  A5.9  teoria, lambda 0.5, cubre 4: dice 0.123, sale 0.12314
+  igual  A5.9  teoria, lambda 0.5, cubre 8: dice 0.104, sale 0.10406
+  igual  A5.9  teoria, lambda 0.5, cubre 12: dice 0.076, sale 0.07646
+  igual  A5.9  teoria, lambda 0.5, cubre 16: dice 0.05, sale 0.04983
+  igual  A5.9  teoria, lambda 0.5, cubre 20: dice 0.026, sale 0.02609
+  igual  A5.9  redes, lambda 0.5, cubre 4: dice 0.124, sale 0.12361
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  redes, lambda 0.5, cubre 8: dice 0.103, sale 0.10316
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  redes, lambda 0.5, cubre 12: dice 0.076, sale 0.07637
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  redes, lambda 0.5, cubre 16: dice 0.05, sale 0.04950
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  redes, lambda 0.5, cubre 20: dice 0.025, sale 0.02503
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  teoria, lambda 1, cubre 4: dice 0.134, sale 0.13418
+  igual  A5.9  teoria, lambda 1, cubre 8: dice 0.183, sale 0.18283
+  igual  A5.9  teoria, lambda 1, cubre 12: dice 0.182, sale 0.18154
+  igual  A5.9  teoria, lambda 1, cubre 16: dice 0.157, sale 0.15728
+  igual  A5.9  teoria, lambda 1, cubre 20: dice 0.129, sale 0.12924
+  igual  A5.9  redes, lambda 1, cubre 4: dice 0.116, sale 0.11599
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  redes, lambda 1, cubre 8: dice 0.158, sale 0.15761
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  redes, lambda 1, cubre 12: dice 0.161, sale 0.16101
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  redes, lambda 1, cubre 16: dice 0.142, sale 0.14234
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  redes, lambda 1, cubre 20: dice 0.119, sale 0.11913
+  igual  A5.9     negativa en: dice 0, sale 0.00
+  igual  A5.9  Monte Carlo, sana, redes: dice 0.701, sale 0.70085
+  igual  A5.9  Monte Carlo, sana, teoria: dice 0.784, sale 0.78399
+== 2 y 4.2 Métodos y búsqueda
+          experimentos del circuito guardados: 796480 (dice cerca de 800.000)
+  igual  2.4   comparaciones: dice 6649, sale 6649.00
+          con el mismo signo en los 20: 1620; sobreviven a Holm con todas juntas: 1620
+  igual  4.2   cribados: dice 480, sale 480.00
+  igual  4.2   incluidos: dice 74, sale 74.00
+          red entrenada medias, TD: ganancia sana 0.2676 (dice 60 % de la mejor)
+          red entrenada medias, MC: ganancia sana 0.2620 (dice 60 % de la mejor)
+          red entrenada bien, MC: ganancia sana 0.3845 (dice 88 % de la mejor)
+
+175 cifras comparadas, 0 distintas
