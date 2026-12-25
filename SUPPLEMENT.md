@@ -438,7 +438,7 @@ What we did not find done, in a review of PubMed (480 papers screened, 74 includ
 
 ### S6.4 Next steps
 
-Test the attenuated lesion in large, already-trained networks and on data from inactivations in animals; repeat the patient analysis with another cohort and by voxels, to find out why a little damage costs so much; look, in circuits that learn with dopamine, for whether intermittent inactivations inflate regions; and complete the literature review with Scopus or Web of Science: the one in this draft covers all of PubMed, but for computer science it was a single pass, with a general search engine and an artificial intelligence index; it was done without a second reviewer, most papers were read only as abstracts, and its PubMed queries missed one of seven known papers (`INVESTIGACION.md`, parts 15 and 29).
+Make the map with the attenuated lesion in large networks that others have already trained for real tasks (we made no maps in the maze), and test it on data from inactivations in animals; repeat the patient analysis with another cohort and by voxels, to find out why a little damage costs so much; look, in circuits that learn with dopamine, for whether intermittent inactivations inflate regions; and complete the literature review with Scopus or Web of Science: the one in this work covers all of PubMed, but for computer science it was a single pass, with a general search engine and an artificial intelligence index; it was done without a second reviewer, most papers were read only as abstracts, and its PubMed queries missed one of seven known papers (`INVESTIGACION.md`, parts 15 and 29).
 
 ## References
 

@@ -203,7 +203,7 @@ Even with complete lesions, the four dopamine regions of the circuit are invisib
 
 ### 4.4 Next steps
 
-To test the two forms of damage in large trained networks and in animal inactivation data; to repeat the patient analysis with another cohort; and to complete the literature review with Scopus or Web of Science.
+To make the maps with the two forms of damage in large networks that others have already trained for real tasks, because in the maze we only measured the surprise and we set by hand what each module sees; to test them also in animal inactivation data; to repeat the patient analysis with another cohort; and to complete the literature review with Scopus or Web of Science.
 
 ## 5. Availability
 

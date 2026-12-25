@@ -434,7 +434,7 @@ Lo que no encontramos hecho, en una revisión de PubMed (480 trabajos cribados, 
 
 ### A6.4 Lo que sigue
 
-Probar la lesión atenuada en redes grandes ya entrenadas y en datos de inactivaciones en animales; repetir lo de los pacientes con otra cohorte y por vóxeles, para saber por qué un poco de daño cuesta tanto; buscar, en circuitos que aprenden con dopamina, si las inactivaciones intermitentes inflan regiones; y completar la revisión de la literatura con Scopus o Web of Science: la de este borrador recorre PubMed completo, pero en computación fue una sola pasada, con un buscador general y un índice de inteligencia artificial; se hizo sin un segundo revisor, la mayoría de los trabajos se leyó solo en resumen y sus ecuaciones en PubMed dejaron pasar uno de siete trabajos conocidos (`INVESTIGACION.md`, partes 15 y 29).
+Hacer el mapa con la lesión atenuada en redes grandes que otros ya hayan entrenado para tareas reales (en el laberinto no hicimos mapas), y probarla en datos de inactivaciones en animales; repetir lo de los pacientes con otra cohorte y por vóxeles, para saber por qué un poco de daño cuesta tanto; buscar, en circuitos que aprenden con dopamina, si las inactivaciones intermitentes inflan regiones; y completar la revisión de la literatura con Scopus o Web of Science: la de este trabajo recorre PubMed completo, pero en computación fue una sola pasada, con un buscador general y un índice de inteligencia artificial; se hizo sin un segundo revisor, la mayoría de los trabajos se leyó solo en resumen y sus ecuaciones en PubMed dejaron pasar uno de siete trabajos conocidos (`INVESTIGACION.md`, partes 15 y 29).
 
 ## Referencias
 

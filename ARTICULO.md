@@ -203,7 +203,7 @@ Aun con lesiones completas, las cuatro dopamina del circuito son invisibles para
 
 ### 4.4 Lo que sigue
 
-Probar las dos formas de daño en redes grandes ya entrenadas y en datos de inactivaciones en animales; repetir lo de los pacientes con otra cohorte; y completar la revisión de la literatura con Scopus o Web of Science.
+Hacer los mapas con las dos formas de daño en redes grandes que otros ya hayan entrenado para tareas reales, porque en el laberinto solo medimos la sorpresa y qué ve cada módulo lo pusimos a mano; probarlas también en datos de inactivaciones en animales; repetir lo de los pacientes con otra cohorte; y completar la revisión de la literatura con Scopus o Web of Science.
 
 ## 5. Disponibilidad
 
