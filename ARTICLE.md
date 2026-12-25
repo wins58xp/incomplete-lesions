@@ -1,6 +1,6 @@
 # Incomplete lesions that skew the map: a ground-truth testbed for causal lesion mapping
 
-wins58xp · Independent researcher, Chile · Version of 2026-12-25, not peer reviewed · Code, data and fingerprints: this repository (wins58xp/lesiones-a-escala)
+wins58xp · Independent researcher, Chile · Version of 2026-12-25, not peer reviewed · Code, data and fingerprints: this repository (wins58xp/incomplete-lesions)
 
 > The details of every method, result and control are in [SUPPLEMENT.md](SUPPLEMENT.md) (sections S2 to S6), which says which file each number comes from. Spanish version: ARTICULO.md.
 

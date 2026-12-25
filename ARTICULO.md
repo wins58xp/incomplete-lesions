@@ -1,6 +1,6 @@
 # Lesiones incompletas que tuercen el mapa: un banco de pruebas con verdad de base para el mapeo causal por lesiones
 
-wins58xp · Investigador independiente, Chile · Versión del 25-12-2026, sin revisión de pares · Código, datos y huellas: este repositorio (wins58xp/lesiones-a-escala)
+wins58xp · Investigador independiente, Chile · Versión del 25-12-2026, sin revisión de pares · Código, datos y huellas: este repositorio (wins58xp/incomplete-lesions)
 
 > El detalle de cada método, resultado y control está en [ANEXO.md](ANEXO.md) (secciones A2 a A6), que dice de qué archivo sale cada cifra. Versión en inglés: ARTICLE.md.
 
