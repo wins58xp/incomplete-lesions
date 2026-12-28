@@ -1,5 +1,5 @@
 # Owen: repartir el valor de un grupo entre sus regiones (INVESTIGACION.md, parte 2, sección 7, punto 1).
-# No corre experimentos: lee resultados_semillas.csv (lo que escribe `circuito semillas`).
+# No corre experimentos: lee resultados_semillas.csv (lo que escribe `circuit seeds`).
 #
 # Qué es. Shapley por región trata a las 12 regiones como jugadores sueltos y no ve a una
 # población redundante (las 4 dopamina). Shapley con los 4 grupos como jugadores la ve,
@@ -11,7 +11,7 @@
 #
 # Propiedades que el programa comprueba:
 #   - eficiencia: los 12 valores suman lo que va del circuito vacío al completo;
-#   - la suma de las regiones de un grupo es el Shapley de ese grupo (el de `grupos`).
+#   - la suma de las regiones de un grupo es el Shapley de ese grupo (el de `groups`).
 #
 # Como Shapley, es lineal en los resultados: los coeficientes de cada región para cada
 # coalición (12 x 4096) por las medidas (4096 x 8), en una sola llamada a
@@ -27,13 +27,13 @@
 # sintaxis, la referencia en Python (owen.py, owen_referencia.csv) da los mismos números.
 use "text"
 
-fn n_regiones() -> i32 { return 12 }
-fn n_mascaras() -> i32 { return 4096 }
-fn completa() -> i32 { return 4095 }
-fn n_medidas() -> i32 { return 8 }
-fn n_grupos() -> i32 { return 4 }
+fn n_regions() -> i32 { return 12 }
+fn n_masks() -> i32 { return 4096 }
+fn complete() -> i32 { return 4095 }
+fn n_measures() -> i32 { return 8 }
+fn n_groups() -> i32 { return 4 }
 
-fn nombre_region(i: i32) -> str {
+fn region_name(i: i32) -> str {
     if i == 0 { return "reloj_luz" }
     if i == 1 { return "reloj_sonido" }
     if i < 6 { return "valor_" + to_str(i - 1) }
@@ -41,16 +41,16 @@ fn nombre_region(i: i32) -> str {
     return "actor_" + to_str(i - 9)
 }
 
-fn nombre_grupo(g: i32) -> str {
+fn group_name(g: i32) -> str {
     if g == 0 { return "relojes" }
     if g == 1 { return "valor" }
     if g == 2 { return "dopamina" }
     return "actores"
 }
 
-fn nombre_medida(k: i32, momento: i32) -> str {
+fn measure_name(k: i32, moment: i32) -> str {
     if k == 0 {
-        if momento == 0 { return "ensayos hasta aprender" }
+        if moment == 0 { return "ensayos hasta aprender" }
         return "premios justo después"
     }
     if k == 1 { return "premios al final" }
@@ -63,18 +63,18 @@ fn nombre_medida(k: i32, momento: i32) -> str {
 }
 
 # Los bits de cada grupo.
-fn mascara_grupo(g: i32) -> i32 {
+fn group_mask(g: i32) -> i32 {
     if g == 0 { return 3 }
     if g == 1 { return 60 }
     if g == 2 { return 960 }
     return 3072
 }
 
-fn viva(m: i32, bit: i32) -> bool {
+fn alive(m: i32, bit: i32) -> bool {
     return ((m >> bit) & 1) == 1
 }
 
-fn unos(m: i32) -> i32 {
+fn ones(m: i32) -> i32 {
     let mut n = 0
     let mut x = m
     while x > 0 {
@@ -84,7 +84,7 @@ fn unos(m: i32) -> i32 {
     return n
 }
 
-fn ceros64(n: i32) -> Vec<f64> {
+fn zeros64(n: i32) -> Vec<f64> {
     let v: Vec<f64> = vec_new(n)
     for i in 0..n {
         v.push(0.0)
@@ -106,17 +106,17 @@ fn factorial(n: i32) -> f64 {
 
 # --- los datos ----------------------------------------------------------------------
 
-struct Datos {
-    semillas: i32
+struct Data {
+    seeds: i32
     f: Vec<f64>
 }
 
 # f[((semilla * 2 + momento) * 4096 + máscara) * 8 + medida]
-fn medida(d: Datos, semilla: i32, momento: i32, m: i32, k: i32) -> f64 {
-    return d.f[((semilla * 2 + momento) * n_mascaras() + m) * n_medidas() + k]
+fn measure(d: Data, seed_: i32, moment: i32, m: i32, k: i32) -> f64 {
+    return d.f[((seed_ * 2 + moment) * n_masks() + m) * n_measures() + k]
 }
 
-fn campo(c: Vec<str>, i: i32) -> str {
+fn field(c: Vec<str>, i: i32) -> str {
     match c.get(i) {
         Some(t) => { return t + "" }
         None => { return "" }
@@ -124,31 +124,31 @@ fn campo(c: Vec<str>, i: i32) -> str {
 }
 
 # Cada fila: semilla,momento,mascara,huella,m0..m7. Hay 8.192 filas por semilla.
-fn leer(ruta: str) -> Result<Datos> {
-    let archivo = file_open(ruta, "r")?
-    let todo = archivo.read_all()?
-    archivo.close()
-    let lineas = text.lines(todo)
-    let mut filas = 0
-    for i in 1..lineas.len() {
-        if len(campo(lineas, i)) > 0 {
-            filas = filas + 1
+fn read_in(path_: str) -> Result<Data> {
+    let file = file_open(path_, "r")?
+    let whole = file.read_all()?
+    file.close()
+    let lines_ = text.lines(whole)
+    let mut rows = 0
+    for i in 1..lines_.len() {
+        if len(field(lines_, i)) > 0 {
+            rows = rows + 1
         }
     }
-    let semillas = filas / (2 * n_mascaras())
-    if semillas * 2 * n_mascaras() != filas {
-        return Err("resultados_semillas.csv tiene " + to_str(filas) + " filas, que no son 8.192 por semilla")
+    let seeds = rows / (2 * n_masks())
+    if seeds * 2 * n_masks() != rows {
+        return Err("resultados_semillas.csv tiene " + to_str(rows) + " filas, que no son 8.192 por semilla")
     }
-    let d = Datos { semillas: semillas, f: ceros64(filas * n_medidas()) }
-    for i in 1..lineas.len() {
-        let l = campo(lineas, i)
+    let d = Data { seeds: seeds, f: zeros64(rows * n_measures()) }
+    for i in 1..lines_.len() {
+        let l = field(lines_, i)
         if len(l) > 0 {
             let c = text.split(l, ",")
-            let s = int(campo(c, 0))?
-            let momento = int(campo(c, 1))?
-            let m = int(campo(c, 2))?
-            for k in 0..n_medidas() {
-                d.f[((s * 2 + momento) * n_mascaras() + m) * n_medidas() + k] = text.parse_f64(campo(c, 4 + k))?
+            let s = int(field(c, 0))?
+            let moment = int(field(c, 1))?
+            let m = int(field(c, 2))?
+            for k in 0..n_measures() {
+                d.f[((s * 2 + moment) * n_masks() + m) * n_measures() + k] = text.parse_f64(field(c, 4 + k))?
             }
         }
     }
@@ -158,70 +158,70 @@ fn leer(ruta: str) -> Result<Datos> {
 # --- Shapley ------------------------------------------------------------------------
 
 # Una coalición de grupos (4 bits) como máscara de regiones.
-fn mascara_de(c: i32) -> i32 {
+fn mask_of(c: i32) -> i32 {
     let mut m = 0
-    for g in 0..n_grupos() {
-        if viva(c, g) {
-            m = m | mascara_grupo(g)
+    for g in 0..n_groups() {
+        if alive(c, g) {
+            m = m | group_mask(g)
         }
     }
     return m
 }
 
-# Shapley de las 12 regiones: (12 x 4096) por (4096 x 8), como en circuito.scar.
-fn shapley_regiones(d: Datos, s: i32, momento: i32) -> Vec<f64> {
-    let n = n_regiones()
-    let c = ceros64(n * n_mascaras())
+# Shapley de las 12 regiones: (12 x 4096) por (4096 x 8), como en circuit.scar.
+fn shapley_regions(d: Data, s: i32, moment: i32) -> Vec<f64> {
+    let n = n_regions()
+    let c = zeros64(n * n_masks())
     for i in 0..n {
-        for m in 0..n_mascaras() {
-            let t = unos(m)
-            if viva(m, i) {
-                c[i * n_mascaras() + m] = factorial(t - 1) * factorial(n - t) / factorial(n)
+        for m in 0..n_masks() {
+            let t = ones(m)
+            if alive(m, i) {
+                c[i * n_masks() + m] = factorial(t - 1) * factorial(n - t) / factorial(n)
             } else {
-                c[i * n_mascaras() + m] = 0.0 - factorial(t) * factorial(n - t - 1) / factorial(n)
+                c[i * n_masks() + m] = 0.0 - factorial(t) * factorial(n - t - 1) / factorial(n)
             }
         }
     }
-    let f = ceros64(n_mascaras() * n_medidas())
-    for m in 0..n_mascaras() {
-        for k in 0..n_medidas() {
-            f[m * n_medidas() + k] = medida(d, s, momento, m, k)
+    let f = zeros64(n_masks() * n_measures())
+    for m in 0..n_masks() {
+        for k in 0..n_measures() {
+            f[m * n_measures() + k] = measure(d, s, moment, m, k)
         }
     }
-    let phi = ceros64(n * n_medidas())
-    phi.accumulate_product(c, f, n, n_mascaras(), n_medidas())
+    let phi = zeros64(n * n_measures())
+    phi.accumulate_product(c, f, n, n_masks(), n_measures())
     return phi
 }
 
 # Shapley de los 4 grupos como jugadores: (4 x 16) por (16 x 8).
-fn shapley_grupos(d: Datos, s: i32, momento: i32) -> Vec<f64> {
-    let n = n_grupos()
-    let coaliciones = 16
-    let c = ceros64(n * coaliciones)
+fn shapley_groups(d: Data, s: i32, moment: i32) -> Vec<f64> {
+    let n = n_groups()
+    let coalitions = 16
+    let c = zeros64(n * coalitions)
     for g in 0..n {
-        for co in 0..coaliciones {
-            let t = unos(co)
-            if viva(co, g) {
-                c[g * coaliciones + co] = factorial(t - 1) * factorial(n - t) / factorial(n)
+        for co in 0..coalitions {
+            let t = ones(co)
+            if alive(co, g) {
+                c[g * coalitions + co] = factorial(t - 1) * factorial(n - t) / factorial(n)
             } else {
-                c[g * coaliciones + co] = 0.0 - factorial(t) * factorial(n - t - 1) / factorial(n)
+                c[g * coalitions + co] = 0.0 - factorial(t) * factorial(n - t - 1) / factorial(n)
             }
         }
     }
-    let f = ceros64(coaliciones * n_medidas())
-    for co in 0..coaliciones {
-        for k in 0..n_medidas() {
-            f[co * n_medidas() + k] = medida(d, s, momento, mascara_de(co), k)
+    let f = zeros64(coalitions * n_measures())
+    for co in 0..coalitions {
+        for k in 0..n_measures() {
+            f[co * n_measures() + k] = measure(d, s, moment, mask_of(co), k)
         }
     }
-    let phi = ceros64(n * n_medidas())
-    phi.accumulate_product(c, f, n, coaliciones, n_medidas())
+    let phi = zeros64(n * n_measures())
+    phi.accumulate_product(c, f, n, coalitions, n_measures())
     return phi
 }
 
 # --- estadística e impresión --------------------------------------------------------
 
-fn media(v: Vec<f64>) -> f64 {
+fn mean_(v: Vec<f64>) -> f64 {
     let mut t: f64 = 0.0
     for x in v {
         t = t + x
@@ -229,11 +229,11 @@ fn media(v: Vec<f64>) -> f64 {
     return t / to_f64(v.len())
 }
 
-fn desviacion(v: Vec<f64>) -> f64 {
+fn deviation(v: Vec<f64>) -> f64 {
     if v.len() < 2 {
         return 0.0
     }
-    let m = media(v)
+    let m = mean_(v)
     let mut t: f64 = 0.0
     for x in v {
         t = t + (x - m) * (x - m)
@@ -241,7 +241,7 @@ fn desviacion(v: Vec<f64>) -> f64 {
     return sqrt(t / to_f64(v.len() - 1))
 }
 
-fn todos_positivos(v: Vec<f64>) -> bool {
+fn all_positives(v: Vec<f64>) -> bool {
     for x in v {
         if not (x > 0.0) {
             return false
@@ -250,7 +250,7 @@ fn todos_positivos(v: Vec<f64>) -> bool {
     return true
 }
 
-fn todos_negativos(v: Vec<f64>) -> bool {
+fn all_negatives(v: Vec<f64>) -> bool {
     for x in v {
         if not (x < 0.0) {
             return false
@@ -259,15 +259,15 @@ fn todos_negativos(v: Vec<f64>) -> bool {
     return true
 }
 
-fn num(x: f64, ancho: i32) -> str {
+fn num(x: f64, width_: i32) -> str {
     let mut t = text.to_fixed(x, 3)
     if t == "-0.000" {
         t = "0.000"
     }
-    return text.pad_left(t, ancho, " ")
+    return text.pad_left(t, width_, " ")
 }
 
-fn lista(v: Vec<f64>) -> str {
+fn items_(v: Vec<f64>) -> str {
     let mut t = ""
     for x in v {
         t = t + " " + text.to_fixed(x, 3)
@@ -275,17 +275,17 @@ fn lista(v: Vec<f64>) -> str {
     return t
 }
 
-fn escribir(f: File, s: str) {
+fn write_out(f: File, s: str) {
     match f.write(s) {
         Ok(n) => {}
         Err(e) => { print("no se pudo escribir:", e) }
     }
 }
 
-fn argumento(i: i32, defecto: str) -> str {
+fn argument(i: i32, default: str) -> str {
     match arg(i) {
         Some(a) => { return a }
-        None => { return defecto }
+        None => { return default }
     }
 }
 
@@ -293,7 +293,7 @@ fn argumento(i: i32, defecto: str) -> str {
 # --- Owen ---------------------------------------------------------------------------
 
 # El grupo de cada región: relojes (0-1), valor (2-5), dopamina (6-9), actores (10-11).
-fn grupo_de(i: i32) -> i32 {
+fn group_of(i: i32) -> i32 {
     if i < 2 { return 0 }
     if i < 6 { return 1 }
     if i < 10 { return 2 }
@@ -301,48 +301,48 @@ fn grupo_de(i: i32) -> i32 {
 }
 
 # Owen de las 12 regiones con los 4 grupos como bloques: (12 x 4096) por (4096 x 8).
-fn owen_regiones(d: Datos, s: i32, momento: i32) -> Vec<f64> {
-    let n = n_regiones()
-    let ng = n_grupos()
-    let c = ceros64(n * n_mascaras())
+fn owen_regions(d: Data, s: i32, moment: i32) -> Vec<f64> {
+    let n = n_regions()
+    let ng = n_groups()
+    let c = zeros64(n * n_masks())
     for i in 0..n {
-        let gi = grupo_de(i)
-        let b = unos(mascara_grupo(gi))
-        for m in 0..n_mascaras() {
+        let gi = group_of(i)
+        let b = ones(group_mask(gi))
+        for m in 0..n_masks() {
             # r grupos ajenos enteros vivos; bien = ningún grupo ajeno a medias
-            let mut bien = true
+            let mut is_ok = true
             let mut r = 0
             for g in 0..ng {
                 if g != gi {
-                    let dentro = unos(m & mascara_grupo(g))
-                    if dentro == unos(mascara_grupo(g)) {
+                    let inside = ones(m & group_mask(g))
+                    if inside == ones(group_mask(g)) {
                         r = r + 1
                     }
-                    if dentro != 0 and dentro != unos(mascara_grupo(g)) {
-                        bien = false
+                    if inside != 0 and inside != ones(group_mask(g)) {
+                        is_ok = false
                     }
                 }
             }
-            if bien {
-                let a = unos(m & mascara_grupo(gi))
-                let peso_grupos = factorial(r) * factorial(ng - r - 1) / factorial(ng)
-                if viva(m, i) {
+            if is_ok {
+                let a = ones(m & group_mask(gi))
+                let groups_weight = factorial(r) * factorial(ng - r - 1) / factorial(ng)
+                if alive(m, i) {
                     let t = a - 1
-                    c[i * n_mascaras() + m] = peso_grupos * factorial(t) * factorial(b - t - 1) / factorial(b)
+                    c[i * n_masks() + m] = groups_weight * factorial(t) * factorial(b - t - 1) / factorial(b)
                 } else {
-                    c[i * n_mascaras() + m] = 0.0 - peso_grupos * factorial(a) * factorial(b - a - 1) / factorial(b)
+                    c[i * n_masks() + m] = 0.0 - groups_weight * factorial(a) * factorial(b - a - 1) / factorial(b)
                 }
             }
         }
     }
-    let f = ceros64(n_mascaras() * n_medidas())
-    for m in 0..n_mascaras() {
-        for k in 0..n_medidas() {
-            f[m * n_medidas() + k] = medida(d, s, momento, m, k)
+    let f = zeros64(n_masks() * n_measures())
+    for m in 0..n_masks() {
+        for k in 0..n_measures() {
+            f[m * n_measures() + k] = measure(d, s, moment, m, k)
         }
     }
-    let phi = ceros64(n * n_medidas())
-    phi.accumulate_product(c, f, n, n_mascaras(), n_medidas())
+    let phi = zeros64(n * n_measures())
+    phi.accumulate_product(c, f, n, n_masks(), n_measures())
     return phi
 }
 
@@ -353,89 +353,89 @@ fn si_no(b: bool) -> str {
 
 # Firme: el mismo signo en todas las semillas y la media a más de dos errores estándar de 0
 # (la misma definición de circuito semillas).
-fn firme(v: Vec<f64>) -> bool {
-    if (not todos_positivos(v)) and (not todos_negativos(v)) {
+fn steady(v: Vec<f64>) -> bool {
+    if (not all_positives(v)) and (not all_negatives(v)) {
         return false
     }
-    let error = desviacion(v) / sqrt(to_f64(v.len()))
-    return absd(media(v)) > 2.0 * error
+    let error = deviation(v) / sqrt(to_f64(v.len()))
+    return absd(mean_(v)) > 2.0 * error
 }
 
 # Una medida de una región en cada semilla, de la tabla (semilla x región) ya armada.
-fn por_semilla(tabla: Vec<f64>, ns: i32, i: i32) -> Vec<f64> {
+fn by_seed(table: Vec<f64>, ns: i32, i: i32) -> Vec<f64> {
     let v: Vec<f64> = vec_new(ns)
     for s in 0..ns {
-        v.push(tabla[s * n_regiones() + i])
+        v.push(table[s * n_regions() + i])
     }
     return v
 }
 
 # Shapley por región y Owen de la medida k en cada semilla: dos tablas (semilla x región).
-fn tabla_shapley(d: Datos, momento: i32, k: i32) -> Vec<f64> {
-    let ns = d.semillas
-    let t = ceros64(ns * n_regiones())
+fn shapley_table(d: Data, moment: i32, k: i32) -> Vec<f64> {
+    let ns = d.seeds
+    let t = zeros64(ns * n_regions())
     for s in 0..ns {
-        let p = shapley_regiones(d, s, momento)
-        for i in 0..n_regiones() {
-            t[s * n_regiones() + i] = p[i * n_medidas() + k]
+        let p = shapley_regions(d, s, moment)
+        for i in 0..n_regions() {
+            t[s * n_regions() + i] = p[i * n_measures() + k]
         }
     }
     return t
 }
 
-fn tabla_owen_valores(d: Datos, momento: i32, k: i32) -> Vec<f64> {
-    let ns = d.semillas
-    let t = ceros64(ns * n_regiones())
+fn owen_table_values(d: Data, moment: i32, k: i32) -> Vec<f64> {
+    let ns = d.seeds
+    let t = zeros64(ns * n_regions())
     for s in 0..ns {
-        let p = owen_regiones(d, s, momento)
-        for i in 0..n_regiones() {
-            t[s * n_regiones() + i] = p[i * n_medidas() + k]
+        let p = owen_regions(d, s, moment)
+        for i in 0..n_regions() {
+            t[s * n_regions() + i] = p[i * n_measures() + k]
         }
     }
     return t
 }
 
-fn tabla_owen(d: Datos, momento: i32, k: i32) {
-    let ns = d.semillas
-    let sh = tabla_shapley(d, momento, k)
-    let ow = tabla_owen_valores(d, momento, k)
-    print("-- " + nombre_medida(k, momento))
+fn owen_table(d: Data, moment: i32, k: i32) {
+    let ns = d.seeds
+    let sh = shapley_table(d, moment, k)
+    let ow = owen_table_values(d, moment, k)
+    print("-- " + measure_name(k, moment))
     print("   región            Shapley por región      Owen (grupos como bloques)   firme")
     print("                       media   desv.            media   desv.            Shapley  Owen")
-    for i in 0..n_regiones() {
-        let a = por_semilla(sh, ns, i)
-        let b = por_semilla(ow, ns, i)
-        print("   " + text.pad_right(nombre_region(i), 14, " ") + num(media(a), 11) + num(desviacion(a), 8) +
-              num(media(b), 17) + num(desviacion(b), 8) + "            " + si_no(firme(a)) + "       " + si_no(firme(b)))
+    for i in 0..n_regions() {
+        let a = by_seed(sh, ns, i)
+        let b = by_seed(ow, ns, i)
+        print("   " + text.pad_right(region_name(i), 14, " ") + num(mean_(a), 11) + num(deviation(a), 8) +
+              num(mean_(b), 17) + num(deviation(b), 8) + "            " + si_no(steady(a)) + "       " + si_no(steady(b)))
     }
 }
 
 fn main() {
-    let ruta = argumento(0, "resultados_semillas.csv")
-    match leer(ruta) {
-        Ok(d) => { informe(d, ruta) }
-        Err(e) => { print("no se pudo leer", ruta, ":", e) }
+    let path_ = argument(0, "resultados_semillas.csv")
+    match read_in(path_) {
+        Ok(d) => { report(d, path_) }
+        Err(e) => { print("no se pudo leer", path_, ":", e) }
     }
 }
 
-fn informe(d: Datos, ruta: str) {
-    let ns = d.semillas
-    print("Leídas", ns, "semillas de", ruta)
+fn report(d: Data, path_: str) {
+    let ns = d.seeds
+    print("Leídas", ns, "semillas de", path_)
     print("")
 
     # el CSV: Owen y Shapley por región, en cada semilla, momento y medida
     match file_open("owen.csv", "w") {
         Ok(f) => {
-            escribir(f, "semilla,momento,region,medida,owen,shapley\n")
+            write_out(f, "semilla,momento,region,medida,owen,shapley\n")
             for s in 0..ns {
-                for momento in 0..2 {
-                    let po = owen_regiones(d, s, momento)
-                    let ps = shapley_regiones(d, s, momento)
-                    for i in 0..n_regiones() {
-                        for k in 0..n_medidas() {
-                            escribir(f, to_str(s) + "," + to_str(momento) + "," + nombre_region(i) + "," + to_str(k) + "," +
-                                     text.to_fixed(po[i * n_medidas() + k], 6) + "," +
-                                     text.to_fixed(ps[i * n_medidas() + k], 6) + "\n")
+                for moment in 0..2 {
+                    let po = owen_regions(d, s, moment)
+                    let ps = shapley_regions(d, s, moment)
+                    for i in 0..n_regions() {
+                        for k in 0..n_measures() {
+                            write_out(f, to_str(s) + "," + to_str(moment) + "," + region_name(i) + "," + to_str(k) + "," +
+                                     text.to_fixed(po[i * n_measures() + k], 6) + "," +
+                                     text.to_fixed(ps[i * n_measures() + k], 6) + "\n")
                         }
                     }
                 }
@@ -449,109 +449,109 @@ fn informe(d: Datos, ruta: str) {
     print("   firme: el mismo signo en todas las semillas y la media a más de dos errores estándar de 0")
     print("")
     print("Lesión antes de aprender")
-    tabla_owen(d, 0, 7)
+    owen_table(d, 0, 7)
     print("")
-    tabla_owen(d, 0, 4)
+    owen_table(d, 0, 4)
     print("")
     print("Lesión después de aprender")
-    tabla_owen(d, 1, 7)
+    owen_table(d, 1, 7)
     print("")
-    tabla_owen(d, 1, 4)
+    owen_table(d, 1, 4)
     print("")
 
     # --- la respuesta, comprobada sobre los números
     print("== RESPUESTA (Owen)")
-    let mut eficiente = true
-    let mut por_grupo = true
+    let mut efficient = true
+    let mut by_group = true
     for s in 0..ns {
-        for momento in 0..2 {
-            let po = owen_regiones(d, s, momento)
-            let pg = shapley_grupos(d, s, momento)
-            for k in 0..n_medidas() {
+        for moment in 0..2 {
+            let po = owen_regions(d, s, moment)
+            let pg = shapley_groups(d, s, moment)
+            for k in 0..n_measures() {
                 let mut t: f64 = 0.0
-                for i in 0..n_regiones() {
-                    t = t + po[i * n_medidas() + k]
+                for i in 0..n_regions() {
+                    t = t + po[i * n_measures() + k]
                 }
-                let esperado = medida(d, s, momento, completa(), k) - medida(d, s, momento, 0, k)
-                if absd(t - esperado) > 0.000001 * (1.0 + absd(esperado)) {
-                    eficiente = false
+                let expected = measure(d, s, moment, complete(), k) - measure(d, s, moment, 0, k)
+                if absd(t - expected) > 0.000001 * (1.0 + absd(expected)) {
+                    efficient = false
                 }
-                for g in 0..n_grupos() {
+                for g in 0..n_groups() {
                     let mut tg: f64 = 0.0
-                    for i in 0..n_regiones() {
-                        if viva(mascara_grupo(g), i) {
-                            tg = tg + po[i * n_medidas() + k]
+                    for i in 0..n_regions() {
+                        if alive(group_mask(g), i) {
+                            tg = tg + po[i * n_measures() + k]
                         }
                     }
-                    let del_grupo = pg[g * n_medidas() + k]
-                    if absd(tg - del_grupo) > 0.000001 * (1.0 + absd(del_grupo)) {
-                        por_grupo = false
+                    let of_group = pg[g * n_measures() + k]
+                    if absd(tg - of_group) > 0.000001 * (1.0 + absd(of_group)) {
+                        by_group = false
                     }
                 }
             }
         }
     }
     print("0. Control: en cada semilla, momento y medida, los 12 Owen suman lo que va del circuito")
-    print("   vacío al completo:", eficiente)
-    print("   y los de las regiones de cada grupo suman el Shapley de ese grupo:", por_grupo)
+    print("   vacío al completo:", efficient)
+    print("   y los de las regiones de cada grupo suman el Shapley de ese grupo:", by_group)
 
     # la dopamina, ganancia antes de aprender
-    let sh_gan = tabla_shapley(d, 0, 7)
-    let ow_gan = tabla_owen_valores(d, 0, 7)
+    let sh_gan = shapley_table(d, 0, 7)
+    let ow_gan = owen_table_values(d, 0, 7)
     print("1. La dopamina, región por región (ganancia, antes de aprender), media de las semillas:")
-    let mut todas_owen = true
-    let mut todas_shapley = true
+    let mut all_owen = true
+    let mut all_shapley = true
     for i in 6..10 {
-        let a = por_semilla(sh_gan, ns, i)
-        let b = por_semilla(ow_gan, ns, i)
-        print("   " + text.pad_right(nombre_region(i), 12, " ") + " Shapley" + num(media(a), 8) + "   Owen" + num(media(b), 8))
-        if not firme(b) {
-            todas_owen = false
+        let a = by_seed(sh_gan, ns, i)
+        let b = by_seed(ow_gan, ns, i)
+        print("   " + text.pad_right(region_name(i), 12, " ") + " Shapley" + num(mean_(a), 8) + "   Owen" + num(mean_(b), 8))
+        if not steady(b) {
+            all_owen = false
         }
-        if not firme(a) {
-            todas_shapley = false
+        if not steady(a) {
+            all_shapley = false
         }
     }
-    print("   ¿Las 4 dopamina tienen un papel firme con Owen?", todas_owen)
-    print("   ¿Y con Shapley por región?", todas_shapley)
+    print("   ¿Las 4 dopamina tienen un papel firme con Owen?", all_owen)
+    print("   ¿Y con Shapley por región?", all_shapley)
 
     # el reparto dentro de la dopamina: parejo (son copias que solo cambian de semilla)
-    let diferencia: Vec<f64> = vec_new(ns)
-    let parte: Vec<f64> = vec_new(ns)
+    let difference: Vec<f64> = vec_new(ns)
+    let part: Vec<f64> = vec_new(ns)
     for s in 0..ns {
-        let mut mayor: f64 = ow_gan[s * n_regiones() + 6]
-        let mut menor: f64 = ow_gan[s * n_regiones() + 6]
-        let mut suma: f64 = 0.0
+        let mut greatest: f64 = ow_gan[s * n_regions() + 6]
+        let mut smaller: f64 = ow_gan[s * n_regions() + 6]
+        let mut total_: f64 = 0.0
         for i in 6..10 {
-            let x = ow_gan[s * n_regiones() + i]
-            if x > mayor {
-                mayor = x
+            let x = ow_gan[s * n_regions() + i]
+            if x > greatest {
+                greatest = x
             }
-            if x < menor {
-                menor = x
+            if x < smaller {
+                smaller = x
             }
-            suma = suma + x
+            total_ = total_ + x
         }
-        diferencia.push(mayor - menor)
-        parte.push(suma / 4.0)
+        difference.push(greatest - smaller)
+        part.push(total_ / 4.0)
     }
     print("2. El reparto dentro de la dopamina (Owen, ganancia, antes de aprender):")
-    print("   parte media de cada una, por semilla:" + lista(parte))
-    print("   diferencia entre la mayor y la menor, por semilla:" + lista(diferencia))
-    print("   ¿La diferencia media es menos de la mitad de la parte media?", media(diferencia) < 0.5 * media(parte))
+    print("   parte media de cada una, por semilla:" + items_(part))
+    print("   diferencia entre la mayor y la menor, por semilla:" + items_(difference))
+    print("   ¿La diferencia media es menos de la mitad de la parte media?", mean_(difference) < 0.5 * mean_(part))
 
     # la verdad de base de la precisión: valor_3 ve el paso clave, valor_4 el paso 20
-    let ow_prec = tabla_owen_valores(d, 0, 4)
+    let ow_prec = owen_table_values(d, 0, 4)
     print("3. Las regiones de valor en la precisión (Owen, antes de aprender), media de las semillas:")
-    let mut mejor = 2
+    let mut best = 2
     for i in 2..6 {
-        let b = por_semilla(ow_prec, ns, i)
-        print("   " + text.pad_right(nombre_region(i), 12, " ") + num(media(b), 8) + "   firme: " + si_no(firme(b)))
-        if media(b) > media(por_semilla(ow_prec, ns, mejor)) {
-            mejor = i
+        let b = by_seed(ow_prec, ns, i)
+        print("   " + text.pad_right(region_name(i), 12, " ") + num(mean_(b), 8) + "   firme: " + si_no(steady(b)))
+        if mean_(b) > mean_(by_seed(ow_prec, ns, best)) {
+            best = i
         }
     }
-    print("   ¿La que más pesa es valor_3 (la que ve el paso 19 de la línea de tiempo)?", mejor == 4)
+    print("   ¿La que más pesa es valor_3 (la que ve el paso 19 de la línea de tiempo)?", best == 4)
     print("   ¿valor_4 (la que ve el paso 20, donde el valor ya es casi 0) no tiene un papel firme?",
-          not firme(por_semilla(ow_prec, ns, 5)))
+          not steady(by_seed(ow_prec, ns, 5)))
 }

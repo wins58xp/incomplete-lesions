@@ -65,15 +65,15 @@ parte 4.
 
 **Tenemos:**
 
-- El ejemplo 357 portado al lenguaje de hoy, con su prueba (`paso1_dopamina.scar`).
+- El ejemplo 357 portado al lenguaje de hoy, con su prueba (`step1_dopamine.scar`).
 - El circuito de 12 regiones con conducta, las 4.096 lesiones antes y después de
-  aprender, Shapley exacto y la comparación con la lesión de a una (`circuito.scar`).
+  aprender, Shapley exacto y la comparación con la lesión de a una (`circuit.scar`).
   `sentidos` descubre las lesiones por canales cerrados, sin conocer la máscara.
 - Una semilla (8.192 experimentos), cinco (40.960) y veinte (163.840), con sus informes y
   CSV, y las respuestas a las tres preguntas, con lo que se sostuvo en veinte individuos y
   lo que no (sección 5).
 - La lesión por grupos, Shapley con los grupos como jugadores y las interacciones de
-  Shapley, entre grupos, entre parejas de regiones y de orden 4 (`grupos.scar`).
+  Shapley, entre grupos, entre parejas de regiones y de orden 4 (`groups.scar`).
 - El valor de Owen (`owen.scar`): reparte el valor de cada grupo entre sus regiones, con
   los grupos como bloques, comparado con su referencia en Python (`owen.py`).
 - El modo 357: la tarea del ejemplo original con el circuito nuevo cumple sus seis
@@ -95,17 +95,17 @@ parte 4.
 | archivo | qué es |
 |---|---|
 | **código** | |
-| `paso1_dopamina.scar` | el ejemplo 357 de Scar Nous portado al lenguaje de hoy, sin cambiar el modelo |
-| `circuito.scar` | el circuito, las lesiones (de todo o nada y parciales), el corredor de experimentos y Shapley |
-| `grupos.scar` | grupos e interacciones: lee `resultados_semillas.csv`, no corre experimentos |
+| `step1_dopamine.scar` | el ejemplo 357 de Scar Nous portado al lenguaje de hoy, sin cambiar el modelo |
+| `circuit.scar` | el circuito, las lesiones (de todo o nada y parciales), el corredor de experimentos y Shapley |
+| `groups.scar` | grupos e interacciones: lee `resultados_semillas.csv`, no corre experimentos |
 | `owen.scar` | Owen y Shapley por región: lee `resultados_semillas.csv`, no corre experimentos; escribe `owen.csv` |
-| `parciales.scar` | el análisis de las lesiones parciales (parte 4) |
+| `partial.scar` | el análisis de las lesiones parciales (parte 4) |
 | **referencias en Python** | |
-| `owen.py`, `comparar_owen.py`, `owen_referencia.csv` | Owen calculado por separado, y el script que lo compara con el `owen.csv` de `owen` |
-| `parciales.py`, `comparar_parciales.py` | el análisis de las lesiones parciales calculado por separado, y el que lo compara |
+| `owen.py`, `compare_owen.py`, `owen_referencia.csv` | Owen calculado por separado, y el script que lo compara con el `owen.csv` de `owen` |
+| `partial.py`, `compare_partial.py` | el análisis de las lesiones parciales calculado por separado, y el que lo compara |
 | **pruebas** | |
-| `probar.sh` | el paso 1: igual al 357, e igual en el intérprete y en el binario |
-| `probar_circuito.sh` | las muestras (`muestra_referencia.txt`, `modo357_referencia.txt`, `muestra_parciales_referencia.txt`, `muestra_atenuadas_referencia.txt`) iguales a su referencia en los dos backends, y los controles de las lesiones parciales |
+| `check.sh` | el paso 1: igual al 357, e igual en el intérprete y en el binario |
+| `check_circuit.sh` | las muestras (`muestra_referencia.txt`, `modo357_referencia.txt`, `muestra_parciales_referencia.txt`, `muestra_atenuadas_referencia.txt`) iguales a su referencia en los dos backends, y los controles de las lesiones parciales |
 | **resultados de todo o nada** | |
 | `informe.txt`, `resultados.csv`, `shapley.csv` | una semilla (`circuito todo`); también en `corrida/` |
 | `informe_semillas.txt`, `resultados_semillas.csv`, `shapley_semillas.csv` | cinco semillas (`circuito semillas 5`); también en `corrida_semillas/` |
@@ -121,17 +121,17 @@ parte 4.
 
 ```bash
 SCAR=~/Documentos/"SCAR Nous"
-python3 "$SCAR/cli.py" build circuito.scar -o circuito
-./circuito uno 4095 0     # un experimento: máscara (bit en 1 = región viva) y momento
-./circuito muestra        # los pesos entrenados y 10 lesiones, con sus huellas
-./circuito 357            # la tarea del ejemplo 357 con este circuito: sus seis afirmaciones
-./circuito todo 4         # 8.192 experimentos con 4 trabajadores
-./circuito semillas 5 4   # lo mismo con 5 semillas (40.960 experimentos)
-python3 "$SCAR/cli.py" build grupos.scar -o grupos
-./grupos resultados_semillas.csv   # grupos e interacciones (1 segundo)
+python3 "$SCAR/cli.py" build circuit.scar -o circuit
+./circuit uno 4095 0     # un experimento: máscara (bit en 1 = región viva) y momento
+./circuit muestra        # los pesos entrenados y 10 lesiones, con sus huellas
+./circuit 357            # la tarea del ejemplo 357 con este circuito: sus seis afirmaciones
+./circuit todo 4         # 8.192 experimentos con 4 trabajadores
+./circuit semillas 5 4   # lo mismo con 5 semillas (40.960 experimentos)
+python3 "$SCAR/cli.py" build groups.scar -o groups
+./groups resultados_semillas.csv   # grupos e interacciones (1 segundo)
 python3 "$SCAR/cli.py" build owen.scar -o owen
 ./owen corrida_20/resultados_semillas.csv   # Owen y Shapley por región (escribe owen.csv)
-python3 comparar_owen.py owen.csv owen_referencia.csv   # compara con la referencia en Python
+python3 compare_owen.py owen.csv owen_referencia.csv   # compara con la referencia en Python
 ```
 
 Los modos `todo` y `semillas` escriben sus CSV en la carpeta actual: conviene correrlos en
@@ -223,7 +223,7 @@ premios de todos sus ensayos, y sus pesos finales).
 - **Lesión sola:** la diferencia con el circuito completo al quitar solo esa región.
 - **Firme** (con varias semillas): el mismo signo en todas y la media a más de dos errores
   estándar de 0.
-- **Grupos** (`grupos.scar`): relojes (bits 0-1), valor (2-5), dopamina (6-9) y actores
+- **Grupos** (`groups.scar`): relojes (bits 0-1), valor (2-5), dopamina (6-9) y actores
   (10-11). La lesión del grupo entero; Shapley con los 4 grupos como jugadores (las 16
   combinaciones de grupos enteros vivos o muertos, otra vez con `accumulate_product`); y la
   **interacción de Shapley** de un conjunto de jugadores: el promedio, con los pesos de
@@ -440,9 +440,9 @@ proyecto aparte con todo en SCAR, también el análisis.
 - **La tarea es una configuración (`Tarea`)** y no un conjunto de constantes: así el mismo
   circuito corre la tarea de este estudio y la del 357. Los modos de siempre dan
   exactamente lo mismo que antes del cambio (`muestra_referencia.txt`).
-- **Owen va en un programa aparte (`owen.scar`)** y no dentro de `grupos.scar`: `grupos`
+- **Owen va en un programa aparte (`owen.scar`)** y no dentro de `groups.scar`: `grupos`
   ya tiene su informe de referencia verificado en la nube y en el PC del autor, y así no
-  se toca. Las utilidades se copian de `grupos.scar`.
+  se toca. Las utilidades se copian de `groups.scar`.
 - **Owen con una sola llamada a `accumulate_product`:** solo tienen coeficiente las
   coaliciones donde cada grupo ajeno a la región está entero vivo o entero muerto; el
   resto pesa 0. La referencia en Python (`owen.py`) sirve de control si el programa se
@@ -845,7 +845,7 @@ cambia. Los otros niveles quedan para después, solo si hace falta.
 
 ### 5. Qué se escribe
 
-- **`circuito.scar`:** el circuito recibe una `Lesion` (salud y muerte de las 12 regiones,
+- **`circuit.scar`:** el circuito recibe una `Lesion` (salud y muerte de las 12 regiones,
   y la forma) en vez de una máscara. `armar(mascara, ...)` arma la `Lesion` de siempre (4/4
   o 0/4, sin muerte), así que los modos que ya existen no cambian. Los modos nuevos:
   - `parciales controles`: los 8 controles (solo con el binario);
@@ -861,21 +861,21 @@ cambia. Los otros niveles quedan para después, solo si hace falta.
   muertes, la huella y las 8 medidas. La familia dice la forma (`R_...`, `S` y `M`, o
   `Ra_...` y `Sa`). Con veinte individuos, unos 40 MB cada uno, en `corrida_parciales/` y
   `corrida_atenuadas/`.
-- **`parciales.scar`:** lee uno de los dos CSV y `corrida_20/resultados_semillas.csv` (como
+- **`partial.scar`:** lee uno de los dos CSV y `corrida_20/resultados_semillas.csv` (como
   `grupos` y `owen`, sin correr experimentos), responde P1 a P4 (P4 solo con la forma
   intermitente) con el criterio de "firme" de siempre, y escribe el informe en la salida y
   todos sus números en `analisis_parciales.csv`. No mezcla las dos formas.
-- **`parciales.py` y `comparar_parciales.py`:** el mismo análisis, escrito por separado en
+- **`partial.py` y `compare_partial.py`:** el mismo análisis, escrito por separado en
   Python, y el script que compara los dos `analisis_parciales*.csv` número por número.
 
 Para correrlo:
 
 ```bash
-./circuito parciales controles
+./circuit parciales controles
 mkdir -p corrida_parciales && cd corrida_parciales
 ../circuito parciales 20 12 > informe_corrida.txt
 ../parciales parciales.csv ../corrida_20/resultados_semillas.csv > informe_parciales.txt
-python3 ../parciales.py parciales.csv ../corrida_20/resultados_semillas.csv && python3 ../comparar_parciales.py analisis_parciales.csv analisis_parciales_referencia.csv
+python3 ../partial.py parciales.csv ../corrida_20/resultados_semillas.csv && python3 ../compare_partial.py analisis_parciales.csv analisis_parciales_referencia.csv
 ```
 
 (Con la forma atenuada: `atenuadas 20 12` y `atenuadas.csv`, en `corrida_atenuadas/`.)
@@ -906,17 +906,17 @@ Cada paso terminó con su prueba en verde antes de seguir. Los siete están hech
 3. **`parciales muestra`.** Ocho experimentos (el circuito sano, una dopamina a 2/4,
    `reloj_luz` a 1/4, las cuatro dopamina a 1/4, la dopamina muriendo en el 50, `reloj_luz`
    muriendo en el 25, `valor_3` a 2/4 después de aprender y los dos actores a 3/4 y 1/4). Se guarda `muestra_parciales_referencia.txt` y se compara en los dos backends
-   (lo agrega `probar_circuito.sh`).
+   (lo agrega `check_circuit.sh`).
 4. **`parciales [N]`.** Las familias R, S y M, el CSV, el aviso de avance y la huella de
    todo.
    - Prueba: todas las copias del circuito sano dan la misma huella, y es la de `todo`
      (comprobado en la semilla 0, en los dos momentos).
    - Prueba: la semilla 0 da la misma huella con 2 y con 4 trabajadores.
    - Prueba: una semilla en la nube contra la misma en el PC.
-5. **`parciales.scar`, el análisis.**
+5. **`partial.scar`, el análisis.**
    - Prueba: el Shapley a 2/4 suma lo que va de "todas a 2/4" a "todas sanas" (es el
      control de eficiencia de siempre, con el otro extremo).
-   - Prueba: los números de P1 a P4 coinciden con `parciales.py` a 1e-6 (salió con
+   - Prueba: los números de P1 a P4 coinciden con `partial.py` a 1e-6 (salió con
      diferencia 0).
 6. **La corrida de veinte individuos en el PC.** 25 min 06 s, con la huella anotada en la
    sección 6 de parte 2 y la semilla 0 idéntica a la de la nube.
@@ -933,7 +933,7 @@ Cada paso terminó con su prueba en verde antes de seguir. Los siete están hech
 | `parciales controles` | los 6 en verdadero: participación (mayor z = 3,73 en 720 fracciones), morir en el ensayo 0 = lesión (32 casos, huella y medidas), salud 0 = lesión, morir en el ensayo 100 = sana hasta el 100 (dopamina y actor_1), estabilidad (mayor 2,267 en 48 casos; el sano, 1,449), Lesion sana = máscara completa |
 | `parciales muestra` | igual en el intérprete y en el binario (`muestra_parciales_referencia.txt`) |
 | `parciales 1 2` y `parciales 1 4` | huella `7669143772162428390` con 2 y con 4 trabajadores, y el mismo `parciales.csv` bit a bit; las 10 copias del circuito sano dan la misma huella |
-| `parciales` (el análisis) | Shapley a 2/4 cumple eficiencia; los 312 números de `analisis_parciales.csv` coinciden con `parciales.py` (diferencia máxima 0 a 9 decimales) |
+| `parciales` (el análisis) | Shapley a 2/4 cumple eficiencia; los 312 números de `analisis_parciales.csv` coinciden con `partial.py` (diferencia máxima 0 a 9 decimales) |
 
 ### 7. Lo que puede salir mal, y qué se hace
 
@@ -963,7 +963,7 @@ Corrida en el PC: `circuito parciales 20 12`, 217.440 experimentos en 25 min 06 
 Huella de todo `18390863751038845668`; la semilla 0 da `7669143772162428390`, la misma que
 en la nube, y sus 10.872 filas son idénticas bit a bit a `corrida_parciales_1/`. Las 200
 copias del circuito sano dan la misma huella. Los 6.240 números del análisis coinciden con
-`parciales.py` (diferencia 0 a 9 decimales). "Firme" es lo de siempre: el mismo signo en las
+`partial.py` (diferencia 0 a 9 decimales). "Firme" es lo de siempre: el mismo signo en las
 veinte semillas y la media a más de dos errores estándar de 0.
 
 #### Lo que se esperaba y lo que salió
@@ -1081,7 +1081,7 @@ esta forma.
 | `parciales controles` | los 8 en verdadero; el 5 (estabilidad) ahora con las dos formas (96 casos, mayor 2,267); el 7, atenuada con salud completa = sano y con salud 0 = lesión (4 grupos, 2 momentos); el 8, `reloj_luz` atenuado a 1/4, 2/4 y 3/4 da algo distinto del sano |
 | `atenuadas muestra` | igual en el intérprete y en el binario (`muestra_atenuadas_referencia.txt`) |
 | `atenuadas 1 2` | huella `11206598764985691330`; las 10 copias del circuito sano dan la misma huella |
-| el análisis | con `atenuadas.csv`, los 232 números coinciden con `parciales.py`; con `parciales.csv`, el informe y los números de la sección 9 no cambian |
+| el análisis | con `atenuadas.csv`, los 232 números coinciden con `partial.py`; con `parciales.csv`, el informe y los números de la sección 9 no cambian |
 
 Corrida de veinte en el PC el mismo día: resultados en 10.6.
 
@@ -1090,7 +1090,7 @@ Corrida de veinte en el PC el mismo día: resultados en 10.6.
 Corrida en el PC: `circuito atenuadas 20 12`, 215.840 experimentos en 25 min 03 s. Huella
 de todo `11096472657912325524`; la semilla 0 da `11206598764985691330`, la misma que en
 la nube, con sus 10.792 filas idénticas bit a bit. Las 200 copias del circuito sano dan la
-misma huella. Los 4.640 números del análisis coinciden con `parciales.py` (diferencia 0).
+misma huella. Los 4.640 números del análisis coinciden con `partial.py` (diferencia 0).
 
 | | se esperaba | salió |
 |---|---|---|
@@ -1249,9 +1249,9 @@ No se corre nada nuevo; se escribe así en los resultados.
 
 ### 5. Pasos
 
-1. Prueba 1 en `modulos.scar` (`modulos callar N T`), con P1 y P1b impresos como verdadero o
-   falso, y su referencia en `modulos.py`.
-2. MC en `circuito.scar` como dato de la tarea (`Tarea.aprendizaje`), sin tocar el TD; los
+1. Prueba 1 en `modules.scar` (`modulos callar N T`), con P1 y P1b impresos como verdadero o
+   falso, y su referencia en `modules.py`.
+2. MC en `circuit.scar` como dato de la tarea (`Tarea.aprendizaje`), sin tocar el TD; los
    controles 2 a 5.
 3. `circuito peor N T`: la prueba 2, con P2 y P2b.
 4. Verificar de punta a punta con una semilla en la nube; después, el comando para el PC.
@@ -1261,7 +1261,7 @@ No se corre nada nuevo; se escribe así en los resultados.
 
 #### Prueba 1 (20-12-2026, en la nube; `corrida_peor/callar_20.txt`; repetida en el PC del autor, igual byte a byte)
 
-`modulos callar 20`, en 18 s. Las huellas de los individuos 0 y 1 coinciden con `modulos.py`, y
+`modulos callar 20`, en 18 s. Las huellas de los individuos 0 y 1 coinciden con `modules.py`, y
 con el peso libre el código da las mismas referencias que antes (control 1).
 
 | | peso de salida de `ruido` libre | peso fijo (no se puede callar) |
@@ -1439,7 +1439,7 @@ paso = 0), con el premio **omitido** (r sin el premio, con el costo de lamer; om
 porque el premio no entra a la red). Precisión temporal = |δ en el paso del premio| / Σ |δ_t| desde el
 paso siguiente a la señal hasta el final, promediada sobre los episodios.
 
-**Lo que se corre.** `tercero2.scar`, red bien entrenada (sección 12 de la parte 9), con TD y con MC;
+**Lo que se corre.** `third2.scar`, red bien entrenada (sección 12 de la parte 9), con TD y con MC;
 20 individuos; antes de aprender: cada uno de los 10 módulos muerto y a 2/4 intermitente (840
 entrenamientos, en la nube). D = precisión(intermitente) − precisión(muerto). Como en este sistema el
 módulo k no tiene el mismo papel en todos los individuos, la prueba se hace con el **promedio de D
@@ -1661,13 +1661,13 @@ de seguir. Si falla Q1, la subestimación del circuito era propia del circuito.
    cada mapa.
 8. **La red sana aprende:** precisión total sobre 0,9 en los 20 individuos (si no, se ajusta
    la tasa o los pasos en el paso 1, antes de mirar ninguna lesión).
-9. **Referencia en Python** (`modulos.py`): reproduce el entrenamiento de varias muestras con
+9. **Referencia en Python** (`modules.py`): reproduce el entrenamiento de varias muestras con
    la misma huella, y el análisis con los mismos números.
 10. **Reproducible:** la misma huella con distinto número de trabajadores y en la nube y el PC.
 
 ### 8. Cómo se construye, paso a paso
 
-Un programa nuevo, `modulos.scar`, en este mismo repo, con el estilo del circuito (tasks y
+Un programa nuevo, `modules.scar`, en este mismo repo, con el estilo del circuito (tasks y
 canales para repartir experimentos, tabla compartida, aviso de avance con `eprint`).
 
 1. **La red sana.** Datos, módulos, entrenamiento, medidas, huella. `modulos muestra` imprime
@@ -1679,8 +1679,8 @@ canales para repartir experimentos, tabla compartida, aviso de avance con `eprin
    Control 4, y el control 3 con normalización.
 4. **Los mapas y las curvas.** `modulos semillas N TRAB` escribe `modulos_resultados.csv`
    (cada experimento con su huella) y `modulos_shapley.csv`. Control 7 y 10.
-5. **El análisis.** `modulos_analisis.scar` evalúa Q1 a Q6 sobre el CSV e imprime cada una
-   como verdadero o falso con sus números; `modulos.py` lo repite (control 9, análisis).
+5. **El análisis.** `modules_analysis.scar` evalúa Q1 a Q6 sobre el CSV e imprime cada una
+   como verdadero o falso con sus números; `modules.py` lo repite (control 9, análisis).
 6. **Verificación de punta a punta** con una semilla en la nube, mirando que haga lo que se
    busca (que la red sana aprenda, que cada forma de lesión haga lo que dice), no solo que
    corra. Después, el comando de 20 individuos para el PC.
@@ -1707,14 +1707,14 @@ canales para repartir experimentos, tabla compartida, aviso de avance con `eprin
 
 #### Paso 1: la red sana (19-12-2026)
 
-`modulos.scar` con la tarea, los seis módulos, el entrenamiento y las medidas; `modulos.py`
+`modules.scar` con la tarea, los seis módulos, el entrenamiento y las medidas; `modules.py`
 la reescribe en Python cuenta por cuenta.
 
 | control | resultado |
 |---|---|
 | 3. gradiente | contra diferencias finitas centradas (ε = 1e-6), en los pasos 0, 1.000 y 19.999, con λ = 0 y 1: mayor error relativo 6,5e-8 (absoluto 6e-11). Bajo 1e-6: sí |
 | 8. la red sana aprende | con 4.000 pasos y tasa 0,02 no (peor precisión total 0,756 con λ = 0 y 0,699 con λ = 1). Se probaron 20.000 y 40.000 pasos con tasas 0,02 a 0,05, mirando solo la red sana, y quedó 20.000 y 0,05: peor precisión total 0,983 (λ = 0) y 0,972 (λ = 1) en los 20 individuos |
-| 9. referencia en Python (entrenamiento) | huella y medidas de los individuos 0, 1 y 2, con λ = 0 y 1, **idénticas** en el binario y en `modulos.py`; el individuo 0 también en el intérprete |
+| 9. referencia en Python (entrenamiento) | huella y medidas de los individuos 0, 1 y 2, con λ = 0 y 1, **idénticas** en el binario y en `modules.py`; el individuo 0 también en el intérprete |
 
 Un ajuste a las medidas antes de mirar lesiones: en la parte de `d` (0,15·d, varianza 0,0075),
 la precisión con el error cuadrático daba -8,8 en una red que aprende bien, porque cualquier
@@ -1727,8 +1727,8 @@ total 0,983, en a y b 0,953, en c 0,999, en d 0,958; huella `1754263645430860897
 
 #### Paso 2: las lesiones (20-12-2026)
 
-Las tres formas (todo o nada, intermitente, atenuada) y los dos momentos, en `modulos.scar` y
-en `modulos.py`.
+Las tres formas (todo o nada, intermitente, atenuada) y los dos momentos, en `modules.scar` y
+en `modules.py`.
 
 | control | resultado |
 |---|---|
@@ -1737,7 +1737,7 @@ en `modulos.py`.
 | 4. λ = 0 | la normalización vale exactamente 1 |
 | 5. el argumento de la sección 1 | sin normalización y con la salida de `ruido` fija en 0, `ruido` a 1/4, 2/4 y 3/4 da **las mismas predicciones** que muerto (3 individuos, 2 formas, 2 momentos); con normalización ya no |
 | 6. estabilidad | en 144 casos, mayor \|peso\| 2,92 (sano: 2,38) |
-| 9. referencia en Python (lesiones) | las 76 huellas de `modulos lesiones` (individuo 0) son idénticas en `modulos.py` |
+| 9. referencia en Python (lesiones) | las 76 huellas de `modulos lesiones` (individuo 0) son idénticas en `modules.py` |
 
 `lesiones_modulos_referencia.txt` es la salida de `modulos lesiones`.
 
@@ -1797,7 +1797,7 @@ otras dos no cuesta nada aunque no se aprenda. Eso va contra Q2, que se deja com
   diferencia 7e-15). Control 10: con 1 y 2 trabajadores, el mismo CSV y la misma huella; el
   individuo 0 da la misma huella corrido solo o con otros.
 - **Paso 5.** El análisis de Q1 a Q6 está en el mismo `modulos semillas` (no en un programa
-  aparte: los datos ya están en memoria). `modulos_analisis.py` lo repite desde el CSV: los 62
+  aparte: los datos ya están en memoria). `modules_analysis.py` lo repite desde el CSV: los 62
   números coinciden hasta 1e-6 (el redondeo del CSV a 6 decimales).
 - **Paso 6, en la nube.** Un individuo, en `corrida_modulos_1/` (huella del individuo 0,
   variante 1: `5243028291577015640`; 912 experimentos en 37 s con 2 trabajadores). Con un
@@ -1829,7 +1829,7 @@ normalización) y 0,962 (con), y el Shapley de `ruido` sin normalización pasó 
 
 `corrida_modulos/`: 18.240 experimentos en 7 min 57 s con 12 trabajadores. Huella del
 individuo 0 `5243028291577015640` (la misma que en la nube); huella de todo
-`1546395933863943128`. Control 7: mayor diferencia 2,8e-14. `modulos_analisis.py`: los 62
+`1546395933863943128`. Control 7: mayor diferencia 2,8e-14. `modules_analysis.py`: los 62
 números coinciden hasta 6,9e-7, sin diferencias en conteos ni en "firme" (6 casos con valores
 que el CSV redondea a 0).
 
@@ -1879,8 +1879,8 @@ Escrito el 20-12-2026, **antes de calcular ningún valor p**. Viene de la hoja d
 ### 1. La pregunta
 
 En todo el proyecto, un resultado es "firme" si tiene el mismo signo en los 20 individuos y la
-media a más de 2 errores estándar de 0 (`firme_signo` en `circuito.scar`; `firme` en
-`modulos.scar` y `modulos_analisis.py`). Se miran muchos resultados a la vez (cada mapa de
+media a más de 2 errores estándar de 0 (`steady_sign` en `circuit.scar`; `firme` en
+`modules.scar` y `modules_analysis.py`). Se miran muchos resultados a la vez (cada mapa de
 Shapley del circuito tiene 192 celdas) y no se corrige por comparaciones múltiples. ¿Cuáles de
 las afirmaciones del artículo sobreviven a una corrección?
 
@@ -1969,13 +1969,13 @@ que responde el cálculo.
 
 ### 7. Pasos
 
-1. `estadistica.py`: lee los archivos, arma las celdas, imprime cuántas hay por familia,
+1. `statistics_report.py`: lee los archivos, arma las celdas, imprime cuántas hay por familia,
    calcula p y Holm (por familia y con la familia única), escribe `estadistica.csv` (una fila por
    celda) e `informe_estadistica.txt` (resumen, E1 a E4 y A1 a A14).
 2. Controles de la sección 4.
 3. Resultados aquí, en el artículo (2.3 y al lado de cada resultado clave) y en parte 1.
 
-### 8. Resultados (20-12-2026, en la nube; `estadistica.py`, `estadistica.csv`, `informe_estadistica.txt`; repetido en el PC del autor con el mismo informe)
+### 8. Resultados (20-12-2026, en la nube; `statistics_report.py`, `estadistica.csv`, `informe_estadistica.txt`; repetido en el PC del autor con el mismo informe)
 
 **Controles.** La prueba coincide con los valores a mano (20/20 → 1,907 × 10⁻⁶; 19/20 →
 4,005 × 10⁻⁵; 18/20 → 4,025 × 10⁻⁴). Los conteos de signos coinciden con los que ya imprimía
@@ -2123,7 +2123,7 @@ prueba del signo de la parte 7, con Holm sobre las predicciones principales (P1 
 1. **Que no se rompió nada:** con T = 1 y MC, la red tiene que dar exactamente las huellas de la
    red original (`modulos muestra`, individuo 0: 7623456297286534261), porque es la misma cuenta.
 2. **Referencia independiente:** la regla TD y la tarea por episodios se escriben también en
-   `modulos.py`, y la huella del individuo 0 (sano, TD y MC) tiene que coincidir bit a bit.
+   `modules.py`, y la huella del individuo 0 (sano, TD y MC) tiene que coincidir bit a bit.
 3. **Estabilidad:** el mayor peso absoluto al final queda bajo 50 en todos los experimentos; si
    no, el experimento se informa como divergente y no se usa en las predicciones.
 4. **La regla de fondo:** un módulo ausente en el paso t no cambia sus pesos en ese paso (se
@@ -2131,9 +2131,9 @@ prueba del signo de la parte 7, con Holm sobre las predicciones principales (P1 
 
 ### 6. Pasos
 
-1. Tarea por episodios y regla TD/MC en `modulos.scar`, como dato (como `Tarea.aprendizaje` en el
+1. Tarea por episodios y regla TD/MC en `modules.scar`, como dato (como `Tarea.aprendizaje` en el
    circuito), sin tocar la red original; controles 1 y 4.
-2. Lo mismo en `modulos.py`; control 2.
+2. Lo mismo en `modules.py`; control 2.
 3. `modulos td N T`: los experimentos de la sección 3, con P0 a P3 impresos como verdadero o
    falso; análisis con la prueba del signo y Holm.
 4. Una semilla en la nube; después los 20 individuos (en la nube si el tiempo lo permite, y
@@ -2153,7 +2153,7 @@ prueba del signo de la parte 7, con Holm sobre las predicciones principales (P1 
 
 #### Pasos 1 y 2 en SCAR (20-12-2026, en la nube)
 
-- `modulos.scar` tiene ahora en `Tarea` los datos `episodio` (pasos por episodio; 1 = la tarea
+- `modules.scar` tiene ahora en `Tarea` los datos `episodio` (pasos por episodio; 1 = la tarea
   original) y `td`. Con episodio 1 y sin TD, la cuenta es la misma: **control 1**, `modulos
   muestra` da la huella de siempre (7623456297286534261) y `modulos lesiones` da un archivo
   idéntico byte a byte a `lesiones_modulos_referencia.txt`.
@@ -2191,7 +2191,7 @@ Repetida en el PC del autor con 12 trabajadores (5 min 13 s): `modulos_td_result
 **Controles.**
 
 - Control 1 y control 4: verdaderos (arriba).
-- **Control 2:** `python3 modulos.py td 0` da, bit a bit, las seis huellas del individuo 0 que
+- **Control 2:** `python3 modules.py td 0` da, bit a bit, las seis huellas del individuo 0 que
   escribe SCAR: la red sana, `ruido` muerto y `ruido` intermitente a 2/4, con MC y con TD
   (8387496253802783365, 17468877150006773992, 15746469046896805106; 383041222946838436,
   5448676116351470865, 9474762999024196526).
@@ -2351,7 +2351,7 @@ cumple con TD, la explicación pierde apoyo y el artículo lo dice.
 
 ### 7. Controles
 
-1. **Referencia independiente:** la tarea, la red y las dos reglas, reescritas en `tercero.py`;
+1. **Referencia independiente:** la tarea, la red y las dos reglas, reescritas en `third.py`;
    las huellas del individuo 0 (sano con TD y MC, y algunos módulos muertos, intermitentes y
    atenuados) tienen que coincidir bit a bit con SCAR.
 2. **La regla de fondo:** un módulo ausente en un paso no cambia sus pesos en ese paso.
@@ -2369,9 +2369,9 @@ red sana (P0) y el costo medido (control 5), antes de correr ninguna lesión.
 
 ### 9. Pasos
 
-1. `tercero.scar`: la tarea, la red, las dos reglas, las lesiones; `tercero muestra` (sana, TD y
+1. `third.scar`: la tarea, la red, las dos reglas, las lesiones; `tercero muestra` (sana, TD y
    MC); controles 2 y 4.
-2. `tercero.py`: la referencia; control 1.
+2. `third.py`: la referencia; control 1.
 3. `tercero sanos N`: P0 y el costo; si hace falta, la tasa o los episodios, anotados antes de
    las lesiones.
 4. `tercero semillas N T`: los mapas, con A a E impresos como verdadero o falso; CSV.
@@ -2436,7 +2436,7 @@ a la peor de las dos reglas**, con 10 individuos sanos:
 
 - **Control 1:** con el individuo 0, las 8 huellas de `tercero muestra` (sana, y el módulo 0
   muerto, intermitente y atenuado, con MC y con TD) son iguales bit a bit a las de
-  `python3 tercero.py`, con 200 episodios y con los 8.000 de siempre.
+  `python3 third.py`, con 200 episodios y con los 8.000 de siempre.
 - **Corrección de A, vista en una prueba del flujo con redes de 20 episodios** (que no aprenden
   nada y no dicen nada de las predicciones): la media de las razones φ(forma) / φ(todo o nada)
   se dispara cuando un módulo tiene φ(todo o nada) positivo pero casi 0 (salieron valores de
@@ -2452,7 +2452,7 @@ a la peor de las dos reglas**, con 10 individuos sanos:
 
 **Verificación (22-12-2026, en la nube, con los CSV del PC).**
 
-- `python3 tercero_analisis.py corrida_tercero` rehace los 61.440 Shapley desde
+- `python3 third_analysis.py corrida_tercero` rehace los 61.440 Shapley desde
   `tercero_resultados.csv` y las predicciones A a E: las mismas medias, conteos, p y p corregidos
   que imprime SCAR.
 - Las 8 huellas del individuo 0 que la nube había calculado con SCAR y con Python (control 1, con
@@ -2533,7 +2533,7 @@ lamido sube el valor del paso siguiente); con MC, el premio que llegó entra dir
    misma configuración: 56,5 %.)
 4. **La corrida se puede retomar**: guarda cada individuo terminado (`tercero2_avance_N.txt`); si se
    corta la luz, al lanzarla de nuevo sigue desde ahí. La huella final es la misma.
-5. Todo va en `tercero2.scar` (y su referencia `tercero2.py`), para que `tercero.scar` siga dando los
+5. Todo va en `third2.scar` (y su referencia `third2.py`), para que `third.scar` siga dando los
    resultados de la primera corrida (secciones 1 a 11).
 6. **Se compila con `scar build --fast`** (sin revisar índices fuera de rango): unas 1,4 veces más
    rápido, con las mismas huellas (las 8 de `muestra` con 8.000 episodios y la de una corrida corta de
@@ -2576,7 +2576,7 @@ que aprendía a medias. **Conclusión:** en el tercer sistema, que la atenuada e
 intermitente dependía de lo mal que aprendía la red. En el circuito y en la red de módulos el
 resultado sigue en pie. El artículo lo dice (resumen, 2.7, 4.5, figura 7, conclusiones y límites).
 
-**Verificación.** El análisis rehecho en Python desde el CSV (`python3 tercero_analisis.py
+**Verificación.** El análisis rehecho en Python desde el CSV (`python3 third_analysis.py
 corrida_tercero2 tercero2`) da los mismos números; 10 experimentos elegidos al azar (semilla
 23122026), recalculados en la nube con `tercero2 uno`, dan las mismas huellas.
 
@@ -2632,7 +2632,7 @@ nuevos: 16379441116031965002; los mapas de la sección 12 se leyeron de sus arch
   fuerte (1/4) y no con daño mediano o leve. Junto con la sección 12: lo que hace la atenuada depende
   de cuánto daño hay y de cuánto puede aprender el resto.
 
-**Verificación.** El análisis rehecho en Python (`python3 tercero_analisis.py corrida_tercero2
+**Verificación.** El análisis rehecho en Python (`python3 third_analysis.py corrida_tercero2
 niveles`) da los mismos números. 10 experimentos al azar (semilla 23122027), recalculados en la nube
 con `tercero2 uno_niv`, dan las mismas medidas; las huellas coinciden **solo con la misma versión de
 SCAR** (ver la nota que sigue).
@@ -2977,7 +2977,7 @@ Si M1 y M2 se cumplen, el muestreo recupera los resultados firmes y se puede usa
 grande, con el número de órdenes que diga M4. Si M2 no se cumple, los resultados firmes de este estudio
 necesitan Shapley exacto y eso limita el tamaño de los sistemas en que se pueden repetir.
 
-## 5. Resultados (23-12-2026, `python3 muestreo.py`, 2 segundos; `muestreo.csv`, `informe_muestreo.txt`)
+## 5. Resultados (23-12-2026, `python3 sampling.py`, 2 segundos; `muestreo.csv`, `informe_muestreo.txt`)
 
 | K | circuito (12): error relativo | firmes que siguen (de 71) | combinaciones visitadas | tercer sistema (10): error relativo | firmes que siguen (de 39) | combinaciones visitadas |
 |---|---|---|---|---|---|---|
@@ -3001,7 +3001,7 @@ Ninguna celda firme queda firme con el signo contrario, con ningún K, en ningun
 
 **Controles.** Con los 24 órdenes posibles de un juego de 4 regiones, el estimador da exactamente el
 Shapley exacto (diferencia 0). La eficiencia del exacto: 1e-12 en el circuito y 2e-15 en el tercer
-sistema. La semilla del azar es fija (23122026): `muestreo.py` da los mismos archivos cada vez.
+sistema. La semilla del azar es fija (23122026): `sampling.py` da los mismos archivos cada vez.
 
 **Conclusión.** El muestreo por órdenes recupera los resultados firmes de este estudio con unos cientos
 a mil órdenes, sin cambiar ningún signo. El método no queda limitado a 10 o 12 regiones: con 20 o 30, el
@@ -3009,7 +3009,7 @@ costo pasa de 2^n a unas decenas de miles de experimentos por individuo.
 
 ## 6. Paso 2: demostración con 20 módulos (escrito el 23-12-2026, antes de correr)
 
-**Qué se corre.** `tercero20.scar`: el tercer sistema bien entrenado (sección 12 de la parte 9) con 20
+**Qué se corre.** `third20.scar`: el tercer sistema bien entrenado (sección 12 de la parte 9) con 20
 módulos en vez de 10; todo lo demás igual. Solo **después de aprender** (lesión sin reentrenar), porque
 "antes de aprender" pediría miles de entrenamientos por individuo. 20 individuos, K = 1.000 órdenes al
 azar por individuo (semilla fija), la ganancia y las otras 3 medidas. Exacto, 2^20 = 1.048.576
@@ -3038,7 +3038,7 @@ combinaciones por individuo; con muestreo, a lo sumo 21.000 mediciones por indiv
 - **Descriptivo:** dentro de cada individuo, las dos mitades de 500 órdenes dan casi lo mismo: correlación
   0,997 en la ganancia (400 celdas), mismo signo en 396 de 400, y en las 119 celdas con |φ| > 0,02 el
   signo coincide en todas.
-- **Verificación:** la referencia en Python (`tercero2.py` con 20 módulos) da, en el primer orden del
+- **Verificación:** la referencia en Python (`third2.py` con 20 módulos) da, en el primer orden del
   individuo 0, los mismos 80 valores que SCAR compilado con la `exp` anterior (diferencia 0).
 
 **Conclusión de la parte 11.** El mapa por muestreo de un sistema de 20 módulos (más de un millón de
@@ -3119,7 +3119,7 @@ Lo que sí es una pregunta es si la pérdida es **proporcional** al daño:
 Y sin la trampa, la cantidad que compara los mapas es **C = Σ φᵢ(parcial) / Σ pᵢ·φᵢ(todo)**: 1 si todo es
 aritmética, menos de 1 si lo parcial esconde, más de 1 si lo exagera.
 
-### 3. Qué se calcula (`datos_reales.py`)
+### 3. Qué se calcula (`real_data.py`)
 
 1. **Predictor principal:** el de arriba. γ en 21 valores de 1/4 a 8, el de menor error cuadrático.
    βᵢ ≥ 0 porque se supone que dañar no mejora (se repite sin esa restricción).
@@ -3168,7 +3168,7 @@ detecta? Si con γ = 2 se detecta menos del 80 % de las veces, un resultado nulo
 - Es un solo momento por paciente y un solo γ para todos. γ > 1 sería compatible con la compensación,
   pero también con otras causas (por ejemplo, que dentro del territorio solo importe una parte).
 
-### 7. Potencia (23-12-2026, antes de los datos reales; `python3 datos_reales.py potencia CARPETA`, 6 segundos; `informe_datos_reales_potencia.txt`)
+### 7. Potencia (23-12-2026, antes de los datos reales; `python3 real_data.py potencia CARPETA`, 6 segundos; `informe_datos_reales_potencia.txt`)
 
 | γ verdadero | γ̂ (mediana; 2,5 % a 97,5 %) | se rechaza γ = 1 | se rechaza K = 0 |
 |---|---|---|---|
@@ -3185,7 +3185,7 @@ rechaza γ = 1, eso **no** querrá decir que la pérdida sea proporcional. Solo 
 Control: el ajuste propio y el de scipy dan la misma suma de cuadrados (diferencia relativa 5e-15 en 80
 casos; 1e-9 en 8 casos con salida logística).
 
-### 8. Resultados (23-12-2026, en la nube; `python3 datos_reales.py reales CARPETA`, unos 5 minutos; `informe_datos_reales.txt`, `datos_reales.csv`, `datos_reales_perfil.csv`; figura 9)
+### 8. Resultados (23-12-2026, en la nube; `python3 real_data.py reales CARPETA`, unos 5 minutos; `informe_datos_reales.txt`, `datos_reales.csv`, `datos_reales_perfil.csv`; figura 9)
 
 | | se esperaba | salió |
 |---|---|---|
@@ -3226,7 +3226,7 @@ suma 2,15 veces lo que daría la proporción.
 **Sensibilidad.** γ sigue bajo 1 con los 13 (0,42; `LVL` pesa 0), sin βᵢ ≥ 0 (0,50; IC 0,25 a 0,84) y con
 salida logística (0,25, el borde de la rejilla; IC 0,25 a 0,50; C = 2,45).
 
-### 9. Después de ver el resultado (no confirmatorio; `datos_reales.py despues`, `informe_datos_reales_despues.txt`)
+### 9. Después de ver el resultado (no confirmatorio; `real_data.py despues`, `informe_datos_reales_despues.txt`)
 
 Dos explicaciones aburridas que podrían producir γ < 1:
 
@@ -3250,7 +3250,7 @@ Dos explicaciones aburridas que podrían producir γ < 1:
 - **El tamaño del efecto puede estar inflado:** con la potencia de la sección 7, los resultados que pasan la
   prueba tienden a ser los más extremos. La dirección es más segura que el valor 0,42.
 
-**Verificación.** `datos_reales_referencia.py` (pandas y scipy, sin usar nada de `datos_reales.py`) da los
+**Verificación.** `real_data_reference.py` (pandas y scipy, sin usar nada de `real_data.py`) da los
 mismos γ (0,4204), C y K, y los mapas del CSV (diferencia 5e-5, su redondeo). Los Shapley coinciden con la
 fórmula cerrada (4e-15) y cumplen la eficiencia (1e-14). La corrida completa, repetida en la nube, da los
 tres archivos idénticos. Repetida en el PC del
@@ -3260,7 +3260,7 @@ de dos territorios empatados en 0. El programa ya no imprime ninguna de las dos 
 del computador.
 
     git clone --depth 1 https://github.com/neurolabusc/AphasiaRecoveryCohortDemo ~/AphasiaRecoveryCohortDemo
-    python3 datos_reales.py reales ~/AphasiaRecoveryCohortDemo/Scripts
+    python3 real_data.py reales ~/AphasiaRecoveryCohortDemo/Scripts
     git diff --stat     # si no muestra nada, dio lo mismo
 
 Los datos de los pacientes no se copian al repositorio: se bajan de su fuente y el programa comprueba su SHA-256.
@@ -3382,7 +3382,7 @@ Es el único que ve c, y por eficiencia casi todo tiene que ser suyo.
 - Owen, G. (1972). Multilinear extensions of games. *Management Science*, 18(5, parte 2), 64-79.
   https://doi.org/10.1287/mnsc.18.5.64
 
-## 8. Resultados (23-12-2026, en la nube; `corrida_continua/`, `python3 continua.py`; `informe_continua.txt`, `continua_*.csv`; figura 10)
+## 8. Resultados (23-12-2026, en la nube; `corrida_continua/`, `python3 continuous.py`; `informe_continua.txt`, `continua_*.csv`; figura 10)
 
 Parte B: 76.800 experimentos (72.560 distintos; el resto son copias, que dan la misma huella), 70 minutos con 2
 trabajadores. Huella de todo: 4373270343309694294, con scar-nous `152f67b`.
@@ -3434,13 +3434,13 @@ el programa previo, compilado con la misma versión de SCAR. A 2/8, 4/8 y 6/8, l
 2/4 y 3/4 (36 de 36). El gradiente con unidades a medias coincide con diferencias finitas (2e-10). Los mapas de
 todo o nada y a 2/4 son los ya publicados (diferencia 0 a 6 decimales). Los Shapley por tramo de SCAR y los de
 Python, calculados de dos formas distintas, coinciden. La red reescrita en Python da las mismas huellas en 8
-experimentos al azar (`python3 modulos.py continua corrida_continua/modulos_continua.csv`).
+experimentos al azar (`python3 modules.py continua corrida_continua/modulos_continua.csv`).
 Repetida
 completa en el PC del autor el 23-12-2026 (22 min 56 s con 12 trabajadores): la misma huella y los mismos archivos.
 
-    python3 "$SCAR/cli.py" build modulos.scar -o modulos
+    python3 "$SCAR/cli.py" build modules.scar -o modules
     mkdir -p corrida_continua && cd corrida_continua && ../modulos continua 20 12 && cd ..
-    python3 continua.py
+    python3 continuous.py
     git status --short     # si no nombra archivos de esta parte, dio lo mismo
 
 
@@ -3530,7 +3530,7 @@ qué dopamina pesa más en la señal por canal; y el error del valor, para ver s
   model explains dopaminergic heterogeneity. *Nature Neuroscience*. Preprint:
   https://doi.org/10.1101/2022.02.28.482379
 
-## 7. Resultados (23-12-2026, en la nube; `corrida_senales/`, `python3 senales.py`; `informe_senales.txt`, `senales_*.csv`; figura 11)
+## 7. Resultados (23-12-2026, en la nube; `corrida_senales/`, `python3 signals.py`; `informe_senales.txt`, `senales_*.csv`; figura 11)
 
 30.720 experimentos, 20 minutos con 2 trabajadores. Huella de todo: 12726337402312494915, con scar-nous `152f67b`.
 
@@ -3580,14 +3580,14 @@ igual), cuando quitarlas juntas cuesta 0,512. **El hallazgo central no era un ef
 bit que con el programa anterior. La señal igual da los mismos números que `corrida_20/` y `corrida_suma/` en las 128
 combinaciones, los 2 momentos y los 20 individuos (diferencia 0 a 6 decimales). Sin dopamina, los seis modelos dan la
 misma huella. Con las cuatro vivas, las dos lecturas dan la misma huella. El circuito sano gana 0,843 en los tres
-modelos. El intérprete y el binario dan las mismas 24 huellas de la muestra (6 modelos, 4 combinaciones), y `probar_circuito.sh`
+modelos. El intérprete y el binario dan las mismas 24 huellas de la muestra (6 modelos, 4 combinaciones), y `check_circuit.sh`
 ahora la incluye. Repetida completa en el
 PC del autor el 23-12-2026 (2 min 41 s con 12 trabajadores): la misma huella y el mismo `senales.csv`.
 
-    python3 "$SCAR/cli.py" build circuito.scar -o circuito
-    ./circuito senales muestra | cmp - muestra_senales_referencia.txt && echo igual
+    python3 "$SCAR/cli.py" build circuit.scar -o circuit
+    ./circuit senales muestra | cmp - muestra_senales_referencia.txt && echo igual
     mkdir -p corrida_senales && cd corrida_senales && ../circuito senales 20 12 && cd ..
-    python3 senales.py
+    python3 signals.py
 
 
 # Parte 15. Revisión en bases bibliográficas
@@ -3767,7 +3767,7 @@ Si N1 falla en 4 casos o más, se abandona esta pista.
 
 ## Resultados
 
-*(24-12-2026, en la nube. `corrida_actores/`. SCAR 0.6.0. Las huellas de los individuos ya corridos y `circuito muestra` no cambian. La corrida de 800 usa el mismo programa con `ensayos_aprender` en 800.)*
+*(24-12-2026, en la nube. `corrida_actores/`. SCAR 0.6.0. Las huellas de los individuos ya corridos y `circuito muestra` no cambian. La corrida de 800 usa el mismo programa con `trials_learn` en 800.)*
 
 Ganancia del que falla a ratos menos la del muerto, 100 individuos nuevos:
 
@@ -3901,7 +3901,7 @@ El primero es el diseño exacto que hacía falta, con las cinco dosis, y sale al
 
 ### Pasada al artículo
 
-*(24-12-2026.)* Las partes 28, 28 B y 28 C están en `ARTICULO.md` y `ARTICLE.md`: métodos en 2.8, resultados en 5.6 y 5.7, figura 12. Al integrarlas también se aclaró en 4.1 que "peor que muerta", en la precisión temporal, es firme solo en `valor_4` (`valor_1` 17 de 20, `valor_2` 15 de 20, `valor_3` al revés en los 20), y se agregó en 5.1 un cuarto supuesto, que haya alcanzado el tiempo para aprender, dicho como agregado después. Las cifras se recalcularon desde los CSV con un cálculo aparte, y `repetir_actores.py` repitió 5 individuos de cada corrida: 190 de 190 líneas idénticas.
+*(24-12-2026.)* Las partes 28, 28 B y 28 C están en `ARTICULO.md` y `ARTICLE.md`: métodos en 2.8, resultados en 5.6 y 5.7, figura 12. Al integrarlas también se aclaró en 4.1 que "peor que muerta", en la precisión temporal, es firme solo en `valor_4` (`valor_1` 17 de 20, `valor_2` 15 de 20, `valor_3` al revés en los 20), y se agregó en 5.1 un cuarto supuesto, que haya alcanzado el tiempo para aprender, dicho como agregado después. Las cifras se recalcularon desde los CSV con un cálculo aparte, y `repeat_actors.py` repitió 5 individuos de cada corrida: 190 de 190 líneas idénticas.
 
 # Parte 29. Antecedentes en computación
 
@@ -3987,7 +3987,7 @@ Individuos, de 100, en que el mapa delata a `fuerte` (contribución funcional / 
 
 **Qué queda.** La recomendación de lesionar poco vale según la forma del daño cuando el sistema sigue aprendiendo. Es la misma pareja de direcciones de la parte 4, ahora con el método de ellos y con el daño puesto sobre una red ya formada. Para la debilitada el resultado no sorprende una vez dicho: basta subir los pesos para borrar un daño que solo baja la salida.
 
-**Controles.** (1) 40 de 40 medidas de la parte 13 repetidas con diferencia 0. (2) En 12 juegos de datos inventados el método reescrito ajusta sin error y ordena bien; una contribución se aparta hasta 0,23, porque con un ajuste perfecto más de un reparto explica los mismos datos. Por eso el criterio pide solo la mitad de la parte de referencia. (3) 8 de 8 casos rehechos con la red de `modulos.py`: diferencia máxima 3e-10. El ajuste se mejoró y se aceleró antes de mirar ningún resultado real.
+**Controles.** (1) 40 de 40 medidas de la parte 13 repetidas con diferencia 0. (2) En 12 juegos de datos inventados el método reescrito ajusta sin error y ordena bien; una contribución se aparta hasta 0,23, porque con un ajuste perfecto más de un reparto explica los mismos datos. Por eso el criterio pide solo la mitad de la parte de referencia. (3) 8 de 8 casos rehechos con la red de `modules.py`: diferencia máxima 3e-10. El ajuste se mejoró y se aceleró antes de mirar ningún resultado real.
 
 *(24-12-2026.)* El artículo se acortó y se ordenó. Las secciones que este documento cita del artículo largo tienen el mismo número en `ANEXO.md`, con una A delante (la 5.6 es la A5.6).
 
@@ -4002,7 +4002,7 @@ Las cifras del artículo se recalcularon desde los CSV y los informes originales
 **Qué se revisa.** Cada cifra propia de `ARTICULO.md` (resumen, secciones 2 y 3, y las que repite la 4), y si cada frase dice lo que dice su cifra.
 
 **Contra qué.** Contra los archivos crudos de las corridas (una fila por experimento), no contra el anexo ni contra los informes. Los
-Shapley, las medias, los conteos de individuos y las pruebas se calculan otra vez con un programa nuevo, `cotejo_articulo.py`, que no usa
+Shapley, las medias, los conteos de individuos y las pruebas se calculan otra vez con un programa nuevo, `check_article.py`, que no usa
 código de los otros programas. Si algo no se puede rehacer desde datos guardados, se compara con el informe y se anota así.
 
 **Qué cuenta como igual.** Que lo recalculado, redondeado a los decimales que da el artículo, sea la misma cifra. Los conteos tienen que ser exactos.
@@ -4018,9 +4018,9 @@ entonces una predicción a ciegas). No se había recalculado nada.
 
 ## Resultados de la parte 31
 
-*(24-12-2026, en la nube. Programas: `cotejo_articulo.py`, `cotejo_contribucion.py`, `cotejo_pacientes.py`; salidas en `corrida_revision/`. Los cambios al artículo, al final.)*
+*(24-12-2026, en la nube. Programas: `check_article.py`, `check_contribution.py`, `check_patients.py`; salidas en `corrida_revision/`. Los cambios al artículo, al final.)*
 
-- **C1 se cumple en lo recalculado desde los datos crudos:** 67 de 67 cifras iguales. Aparte, la prueba del peso fijo (3.5) se corrió otra vez con `modulos.py`: 40 de 40 huellas iguales,
+- **C1 se cumple en lo recalculado desde los datos crudos:** 67 de 67 cifras iguales. Aparte, la prueba del peso fijo (3.5) se corrió otra vez con `modules.py`: 40 de 40 huellas iguales,
   peor en 19 de 20 (el que falta da +0,000006).
 - **C2 se cumple:** los mismos números en español y en inglés, y las secciones 3.2 a 3.8 dicen lo mismo.
 - **C3 se cumple:** hay cuatro frases que corregir.
@@ -4050,7 +4050,7 @@ Con aprendizaje da lo mismo exacto: 100, 100, 0 y 0. La conclusión principal no
 
 ### 3. El intervalo de los pacientes toca el borde de la rejilla
 
-El 0,25 de "IC 95 % 0,25 a 0,59" es el menor exponente que `datos_reales.py` prueba. Con una rejilla desde 0,05 sale 0,45, con IC 95 % de 0,15 a 0,60 (400 remuestreos), y menos que proporcional en todos los remuestreos.
+El 0,25 de "IC 95 % 0,25 a 0,59" es el menor exponente que `real_data.py` prueba. Con una rejilla desde 0,05 sale 0,45, con IC 95 % de 0,15 a 0,60 (400 remuestreos), y menos que proporcional en todos los remuestreos.
 La conclusión no cambia; el límite de abajo no es fiable y hay que decirlo.
 
 ### 4. El "94 a 107 %" de la 3.8 no dice de qué es el rango
@@ -4066,7 +4066,7 @@ Es el promedio de las cuatro dopamina, por individuo (94,2 a 106,9; con la suma,
 4. **3.8:** agregar "según el individuo, en promedio de las cuatro".
 
 **Aplicados el 24-12-2026**, con el visto bueno del autor, en `ARTICULO.md`, `ARTICLE.md`, `ANEXO.md`, `SUPPLEMENT.md` y `README.md`. La misma frase estaba repetida en el anexo (A0, A4.4, A4.5 y A6.1) y se corrigió ahí
-también. Las cifras nuevas de la 3.2 están en `cotejo_articulo.py`. Lo que conserva cada lesión sin aprendizaje es un análisis **posterior**, y el artículo lo dice.
+también. Las cifras nuevas de la 3.2 están en `check_article.py`. Lo que conserva cada lesión sin aprendizaje es un análisis **posterior**, y el artículo lo dice.
 
 ### Lo que esta revisión no pudo comprobar desde datos crudos
 
@@ -4075,7 +4075,7 @@ trabajos, como los 25 niños, ni las referencias; tampoco el anexo cifra por cif
 
 ### Repetido en el PC del autor (24-12-2026)
 
-`python3 cotejo_articulo.py`: 79 de 79 cifras iguales, y las 141 líneas de la salida idénticas a las de la nube.
+`python3 check_article.py`: 79 de 79 cifras iguales, y las 141 líneas de la salida idénticas a las de la nube.
 
 ### Onnasch y colegas (2014), sobre el texto completo
 
@@ -4112,7 +4112,7 @@ Cambios: A5.7, A6.2 y A6.3 del anexo, en los dos idiomas. El artículo corto no 
 
 # Parte 32. ¿Por qué peor que muerta? La teoría de la cadena
 
-*(24-12-2026. Pedido del autor. Escrito y subido antes de correr nada. `cadena.py` calcula solo la teoría.)*
+*(24-12-2026. Pedido del autor. Escrito y subido antes de correr nada. `chain.py` calcula solo la teoría.)*
 
 La parte 5 dejó dos sospechosos: que cada región aprenda solo en los pasos en que estuvo, y que las cuatro dopamina también fallen. El segundo se descarta leyendo el código: en estas lesiones las dopamina
 están sanas. Leyendo la tarea aparece otra causa.
@@ -4136,13 +4136,13 @@ También estaba guardado que el error del valor de `valor_4` a ratos es **menor*
 
 **Lo que se corre**
 
-- *Circuito ideal* (copia en C, cotejada contra `circuito.scar`): sin ruido, sin rasgo de presencia, premio siempre, sin actores; 4.000 ensayos, tasa 0,1; 100 individuos; cada región de valor a 0, 1/4, 2/4 y 3/4.
-- *Circuito real* (`circuito.scar`, todo igual que siempre, 20 individuos): se cambia **solo** de quién es cada momento. "Compartido": las cuatro ven todos los momentos, cada una con 0,5, como ya se hace con la presencia, para que juntas aprendan igual de rápido.
+- *Circuito ideal* (copia en C, cotejada contra `circuit.scar`): sin ruido, sin rasgo de presencia, premio siempre, sin actores; 4.000 ensayos, tasa 0,1; 100 individuos; cada región de valor a 0, 1/4, 2/4 y 3/4.
+- *Circuito real* (`circuit.scar`, todo igual que siempre, 20 individuos): se cambia **solo** de quién es cada momento. "Compartido": las cuatro ven todos los momentos, cada una con 0,5, como ya se hace con la presencia, para que juntas aprendan igual de rápido.
 - *Otro sistema:* la red de 10 módulos (`tercero2`), aprendiendo a predecir el premio (premio siempre, sin lamer), 8.000 episodios, 20 individuos, módulo a 2/4 contra muerto. El reloj pasa a casilleros de 2 pasos. "Con dueño": cada módulo ve solo su casillero. "Compartido": todos ven todos.
 
 **Predicciones.** D es precisión temporal a ratos menos muerta.
 
-- **C1.** Circuito ideal con TD: las 16 precisiones medias (4 regiones × 4 niveles) a 0,03 o menos de las de `cadena.py`.
+- **C1.** Circuito ideal con TD: las 16 precisiones medias (4 regiones × 4 niveles) a 0,03 o menos de las de `chain.py`.
 - **C2.** Lo mismo con MC, y D a 2/4 positiva en las cuatro.
 - **C3.** Circuito ideal con TD, momentos compartidos: D de `valor_4` a 2/4 entre −0,03 y 0,03.
 - **C4.** Si la región falla por ensayos enteros y no por pasos, `valor_4` a 2/4 sigue peor que muerta: D = −0,095 ± 0,03. Es la más arriesgada: la intuición de "los huecos dentro del ensayo" diría que desaparece.
@@ -4154,7 +4154,7 @@ También estaba guardado que el error del valor de `valor_4` a ratos es **menor*
 
 ## Primeros resultados de la parte 32 (C1 a C5)
 
-*(24-12-2026. `corrida_cadena/`. `circuito muestra` sigue en 8627242947987491016; `cadena.c` igual a `circuito cadena cotejo` en 128 de 128 casos.)*
+*(24-12-2026. `corrida_cadena/`. `circuito muestra` sigue en 8627242947987491016; `chain.c` igual a `circuito cadena cotejo` en 128 de 128 casos.)*
 
 - **C1 NO se cumple** como se escribió: la mayor diferencia con la teoría es 0,056 (se pedían 0,03). El orden y los signos salen (D a 2/4: −0,157, −0,165, +0,190 y −0,149), y el error del valor calza a 0,004. La precisión medida es siempre algo menor.
 - **C2 se cumple:** MC, mayor diferencia 0,004, y D positiva en las cuatro.
@@ -4224,7 +4224,7 @@ C6 y C7 se corren como estaban escritas.
 
 ### Un problema que no se conocía: con TD y mucho entrenamiento, los valores se disparan
 
-`estabilidad.py` sigue un cambio chico en los pesos con fallas al azar. Con TD, tasa 0,1 y el rasgo de presencia, crece 0,00098 por ensayo con `valor_4` a 2/4 (se multiplica por 2,7 cada 1.000 ensayos); en el circuito se midió cerca de 0,0009. No crece si la región está sana o
+`stability.py` sigue un cambio chico en los pesos con fallas al azar. Con TD, tasa 0,1 y el rasgo de presencia, crece 0,00098 por ensayo con `valor_4` a 2/4 (se multiplica por 2,7 cada 1.000 ensayos); en el circuito se midió cerca de 0,0009. No crece si la región está sana o
 muerta, ni sin la presencia, ni con tasa 0,02, ni con MC a esa tasa. En promedio la regla es estable: lo que lo dispara es el azar de las fallas.
 
 **¿Toca lo publicado en el borrador?** Los resultados de `valor_4` son con 200 ensayos, una quinta parte de ese tiempo, y ahí el error del valor es menor que con la región muerta. El efecto está también con tasa 0,02, donde no se dispara (−0,069, 20 de 20, parte 5), y en el circuito ideal, que no tiene presencia. Así que no depende de esto. Pero es un **límite** que el
@@ -4258,7 +4258,7 @@ Entonces aprender **destapa** la lesión cuando hay poco tiempo y la **esconde**
 
 ## Primeros resultados de la parte 33
 
-*(24-12-2026. `corrida_aprender/`; programas `aprender.c`, `red10.c` y `aprender_analisis.py`. `red10.c` da las mismas ganancias que `tercero.scar` en 12 de 12 casos.)*
+*(24-12-2026. `corrida_aprender/`; programas `learning.c`, `network10.c` y `learning_analysis.py`. `network10.c` da las mismas ganancias que `third.scar` en 12 de 12 casos.)*
 
 - **T1 se cumple, casi exacta:** medianas de 0,2499 y 0,0156 (predicho 0,25 y 0,0156), y ningún individuo se aparta más de 0,007.
 - **T2 NO se cumple:** aprendiendo, `fuerte` conserva 0 con cualquier número de pasos, también con 250. Mala elección mía: con 250 pasos la red sana ya sabe la parte c (0,978). No se probó "poco tiempo".
@@ -4305,7 +4305,7 @@ La candidata sigue en pie.
 
 **Balance.** De las partes 32 y 33 queda una sola candidata a ser nueva, y es angosta: por qué, con diferencias temporales, la muerte sale limpia y la falla a ratos no, y por qué Monte Carlo lo da vuelta. Vale sobre todo para este artículo, porque responde la pregunta que dejaba abierta.
 
-**Cambios en el artículo, aplicados el 24-12-2026** con el visto bueno del autor, en los dos idiomas (3.3, 3.5, 4.2, 4.3, resumen y declaración; en el anexo, la sección nueva A5.8, y A0, A4.7, A5.1, A5.5, A6.2 y A6.3; `README.md`). Las cifras nuevas están en `cotejo_articulo.py`: 104 de 104 iguales.
+**Cambios en el artículo, aplicados el 24-12-2026** con el visto bueno del autor, en los dos idiomas (3.3, 3.5, 4.2, 4.3, resumen y declaración; en el anexo, la sección nueva A5.8, y A0, A4.7, A5.1, A5.5, A6.2 y A6.3; `README.md`). Las cifras nuevas están en `check_article.py`: 104 de 104 iguales.
 
 **Lo que se propuso:**
 
@@ -4321,7 +4321,7 @@ La candidata sigue en pie.
 
 **Qué se hace**
 
-1. **Anexo.** Un programa nuevo, `cotejo_anexo.py`, recalcula las cifras de `ANEXO.md` desde los datos crudos (los `.csv` con una fila por experimento), sin usar los programas del proyecto ni sus tablas ya resumidas. Lo que solo exista en un informe se marca así.
+1. **Anexo.** Un programa nuevo, `check_supplement.py`, recalcula las cifras de `ANEXO.md` desde los datos crudos (los `.csv` con una fila por experimento), sin usar los programas del proyecto ni sus tablas ya resumidas. Lo que solo exista en un informe se marca así.
 2. **Los tres resultados que solo se habían comparado con su informe:** Monte Carlo en el circuito, diferencias temporales con la misma tasa, y el sistema mínimo. Se vuelven a correr. El sistema mínimo, además, con otro programa y otro azar.
 3. **Español contra inglés:** los mismos números, sección por sección, y las mismas figuras.
 4. **Word:** que correspondan a los `.md` actuales.
@@ -4332,7 +4332,7 @@ La candidata sigue en pie.
 
 ## Resultados de la parte 34
 
-*(24-12-2026, en la nube. Programas: `cotejo_anexo.py`, `cotejo_minimo.py`; salidas en `corrida_revision/`.)*
+*(24-12-2026, en la nube. Programas: `check_supplement.py`, `check_minimal.py`; salidas en `corrida_revision/`.)*
 
 **El artículo no cambia.** Sus 104 cifras siguen iguales. El anexo tenía cinco cosas que corregir; ninguna cambia una conclusión.
 
@@ -4346,7 +4346,7 @@ La candidata sigue en pie.
 
 Los mismos números aparecen sin corregir en las partes anteriores de este registro, que no se reescriben.
 
-**Las corridas repetidas.** Monte Carlo en el circuito (`circuito peor 20`), diferencias temporales con la misma tasa (`circuito peor tasa 20`), el sistema mínimo (`redundantes.c`), la cadena (`cadena_analisis.py`), la estabilidad y los pacientes (`datos_reales.py reales`) dan sus informes idénticos, letra por letra. Las del circuito se repitieron con el mismo programa: prueban que el resultado se reproduce, no que el programa esté bien.
+**Las corridas repetidas.** Monte Carlo en el circuito (`circuito peor 20`), diferencias temporales con la misma tasa (`circuito peor tasa 20`), el sistema mínimo (`redundant.c`), la cadena (`chain_analysis.py`), la estabilidad y los pacientes (`real_data.py reales`) dan sus informes idénticos, letra por letra. Las del circuito se repitieron con el mismo programa: prueban que el resultado se reproduce, no que el programa esté bien.
 
 **El sistema mínimo con otro programa y otro azar:** error típico 0,0629 en 69 casos (se pedía entre 0,055 y 0,071), media +0,034 y mayor 0,208. Con 100 ensayos el peor compañero funciona el 40 % del tiempo y no el 50 %: están casi empatados, y el anexo ahora lo dice. También se cambió "con 50 ensayos la compañía ayuda siempre" por "no se distingue ningún daño".
 
@@ -4358,7 +4358,7 @@ Los mismos números aparecen sin corregir en las partes anteriores de este regis
 
 # Parte 37. Saber cómo aprende un circuito por la forma en que se daña
 
-*(24-12-2026. Teoría, diseño y predicciones. **No se ha simulado nada.** Programa: `lambda_teoria.py`.)*
+*(24-12-2026. Teoría, diseño y predicciones. **No se ha simulado nada.** Programa: `lambda_theory.py`.)*
 
 ## Lecturas antes de empezar
 
@@ -4378,7 +4378,7 @@ La regla es una mezcla: lambda = 0 es diferencias temporales y lambda = 1 es Mon
 
 **m = lambda + (1 − lambda)·q**, y si está muerta, por **m = lambda**.
 
-En los extremos da exactamente lo mismo que `cadena.py`. D es la precisión a ratos menos la precisión muerta:
+En los extremos da exactamente lo mismo que `chain.py`. D es la precisión a ratos menos la precisión muerta:
 
 | `valor_4`, q = 2/4 | 0 | 0,2 | 0,4 | 0,6 | 0,8 | 1 |
 |---|---|---|---|---|---|---|
@@ -4393,7 +4393,7 @@ En los extremos da exactamente lo mismo que `cadena.py`. D es la precisión a ra
 
 ## Diseño
 
-1. **Circuito ideal,** con la mezcla: tasa 0,01, 40.000 ensayos, 20 individuos; lambda 0, 0,25, 0,5, 0,75 y 1; las cuatro regiones a 0, 1/4, 2/4 y 3/4. El objetivo se calcula al final del ensayo. Con lambda = 1 tiene que dar lo mismo que Monte Carlo en `cadena.c`.
+1. **Circuito ideal,** con la mezcla: tasa 0,01, 40.000 ensayos, 20 individuos; lambda 0, 0,25, 0,5, 0,75 y 1; las cuatro regiones a 0, 1/4, 2/4 y 3/4. El objetivo se calcula al final del ensayo. Con lambda = 1 tiene que dar lo mismo que Monte Carlo en `chain.c`.
 2. **Circuito real,** todo igual que siempre salvo la regla: tasa 0,02, 200 ensayos, 20 individuos, los mismos lambda.
 3. **Prueba a ciegas.** Un programa elige 60 lambda al azar entre 0 y 1 y los guarda sin mostrarlos. Se sube a GitHub la huella SHA-256 de ese archivo. Se corren los 60 circuitos ideales, un individuo cada uno, se adivina lambda con la teoría y se suben las respuestas. Recién entonces se abre el archivo y se comprueba su huella.
 4. **Tres formas de adivinar,** con los mismos datos: solo la muerta; solo a ratos; la diferencia D. Con señal limpia y con la sorpresa ensuciada con ruido de 0,1 por paso.
@@ -4417,14 +4417,14 @@ En los extremos da exactamente lo mismo que `cadena.py`. D es la precisión a ra
 
 *(24-12-2026.)*
 
-- **Programas:** `lambda.c` (circuito ideal), `circuito mezcla` (circuito real) y `ciega.py`. `circuito muestra` sigue igual a su referencia. El circuito ideal en C y en SCAR coinciden en 159 de 160 casos a 6 decimales; el otro difiere en 0,000001. Con lambda = 1 da lo mismo que Monte Carlo en `cadena.c`.
+- **Programas:** `lambda.c` (circuito ideal), `circuito mezcla` (circuito real) y `blind_test.py`. `circuito muestra` sigue igual a su referencia. El circuito ideal en C y en SCAR coinciden en 159 de 160 casos a 6 decimales; el otro difiere en 0,000001. Con lambda = 1 da lo mismo que Monte Carlo en `chain.c`.
 - **Sello:** la huella del archivo con los 60 lambda está en `corrida_ciega/sello.txt`. Nadie miró el archivo.
 - **Regla para adivinar,** fijada ahora: el lambda que la teoría pone más cerca de lo medido (`valor_4`, muerta y a 2/4), en una rejilla de 0,005.
 - **Precisión que faltaba en el diseño:** el ruido es uniforme en ±0,1 por paso, como el de cada dopamina del circuito, y para adivinar se supone conocido. Es una ventaja que un experimento real no tendría.
 
 ## Resultados de la parte 37
 
-*(24-12-2026, en la nube. `corrida_ciega/`, `corrida_lambda/`, `lambda_analisis.py`. El orden quedó en GitHub: sello, respuestas y recién después el secreto abierto, cuya huella es la sellada.)*
+*(24-12-2026, en la nube. `corrida_ciega/`, `corrida_lambda/`, `lambda_analysis.py`. El orden quedó en GitHub: sello, respuestas y recién después el secreto abierto, cuya huella es la sellada.)*
 
 | predicción | resultado |
 |---|---|
@@ -4450,7 +4450,7 @@ En los extremos da exactamente lo mismo que `cadena.py`. D es la precisión a ra
 
 # Parte 38. La misma explicación en un sistema distinto y más grande
 
-*(24-12-2026. Diseño y predicciones, escritos antes de entrenar ninguna red dañada. Programa: `laberinto.c`; lo que dice la teoría, en `corrida_laberinto/teoria.csv`.)*
+*(24-12-2026. Diseño y predicciones, escritos antes de entrenar ninguna red dañada. Programa: `maze.c`; lo que dice la teoría, en `corrida_laberinto/teoria.csv`.)*
 
 **La pregunta.** ¿La explicación de la muerte limpia sirve fuera del circuito? Hasta ahora se probó donde siempre se recorre el mismo camino.
 
@@ -4483,7 +4483,7 @@ En los extremos da exactamente lo mismo que `cadena.py`. D es la precisión a ra
 
 ## Resultados de la parte 38
 
-*(25-12-2026, en la nube: 660 redes, unos 43 minutos. `corrida_laberinto/`, `laberinto_analisis.py`.)*
+*(25-12-2026, en la nube: 660 redes, unos 43 minutos. `corrida_laberinto/`, `maze_analysis.py`.)*
 
 **Las seis predicciones se cumplen.**
 

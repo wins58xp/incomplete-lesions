@@ -28,8 +28,8 @@ These two programs recompute the figures quoted in the article and the supplemen
 
 ```bash
 pip install numpy pandas scipy
-python3 cotejo_articulo.py
-python3 cotejo_anexo.py
+python3 check_article.py
+python3 check_supplement.py
 ```
 
 ## Run it again
@@ -38,22 +38,22 @@ The models are written in [SCAR Nous](https://github.com/wins58xp/Scar) 0.6.0, a
 
 ```bash
 git clone --branch v0.6.0 https://github.com/wins58xp/Scar scar
-python3 scar/cli.py build circuito.scar -o circuito
-./circuito muestra
-SCAR_NOUS=$PWD/scar ./probar.sh
+python3 scar/cli.py build circuit.scar -o circuit
+./circuit muestra
+SCAR_NOUS=$PWD/scar ./check.sh
 ```
 
 The last line of `muestra` has to give the fingerprint `8627242947987491016`. Each program explains its modes in the comments at its beginning. Comments and reports are in Spanish.
 
 | folder or file | what it holds |
 |---|---|
-| `circuito.scar`, `corrida_20/`, `corrida_parciales/`, `corrida_atenuadas/` | the circuit of 12 regions and its runs |
-| `modulos.scar`, `corrida_modulos/`, `corrida_td/`, `corrida_continua/` | the network of modules |
+| `circuit.scar`, `corrida_20/`, `corrida_parciales/`, `corrida_atenuadas/` | the circuit of 12 regions and its runs |
+| `modules.scar`, `corrida_modulos/`, `corrida_td/`, `corrida_continua/` | the network of modules |
 | `tercero*.scar`, `corrida_tercero*/` | the trained network |
-| `laberinto.c`, `corrida_laberinto/` | the maze of 1,000 places |
+| `maze.c`, `corrida_laberinto/` | the maze of 1,000 places |
 | `cadena.*`, `lambda*`, `corrida_cadena/`, `corrida_lambda/`, `corrida_ciega/` | why failing at times can be worse than being dead |
 | `datos_reales*` | the patients: group results only; the data are downloaded separately |
-| `figuras.py`, `figuras/` | the figures |
+| `figures.py`, `figuras/` | the figures |
 
 ## Patient data
 

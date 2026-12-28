@@ -1,0 +1,948 @@
+# Lesiones parciales: el análisis (INVESTIGACION.md, parte 4, preguntas P1 a P4).
+# No corre experimentos: lee parciales.csv (lo que escribe `circuit parciales N`) o
+# atenuadas.csv (`circuit atenuadas N`: la misma rejilla y el mismo Shapley con la lesión
+# atenuada, sin la muerte en el ensayo k, así que sin P4), y
+# resultados_semillas.csv (lo que escribe `circuit seeds`, la lesión de todo o nada
+# con las mismas semillas).
+#
+#   parciales [parciales.csv] [resultados_semillas.csv]
+#
+# Escribe el informe en la salida y analisis_parciales.csv en la carpeta actual: todos los
+# números que usa el informe, para compararlos con la referencia en Python
+# (partial.py, compare_partial.py).
+use "text"
+
+fn n_regions() -> i32 { return 12 }
+fn n_masks() -> i32 { return 4096 }
+fn complete() -> i32 { return 4095 }
+fn n_measures() -> i32 { return 8 }
+fn n_groups() -> i32 { return 4 }
+
+# Tienen que ser los mismos que en circuit.scar; `read_partial` lo comprueba.
+fn levels() -> i32 { return 4 }
+fn level_s() -> i32 { return 2 }
+fn deaths() -> Vec<i32> {
+    return [10, 25, 50, 100, 150]
+}
+
+# La rejilla más grande: 5 niveles para 4 regiones.
+fn max_combos() -> i32 { return 625 }
+fn by_expected_seed() -> i32 { return 10872 }
+fn by_weakened_seed() -> i32 { return 10792 }
+
+fn gain() -> i32 { return 7 }
+fn precision() -> i32 { return 4 }
+fn until_learned() -> i32 { return 0 }
+
+fn region_name(i: i32) -> str {
+    if i == 0 { return "reloj_luz" }
+    if i == 1 { return "reloj_sonido" }
+    if i < 6 { return "valor_" + to_str(i - 1) }
+    if i < 10 { return "dopamina_" + to_str(i - 5) }
+    return "actor_" + to_str(i - 9)
+}
+
+fn group_name(g: i32) -> str {
+    if g == 0 { return "relojes" }
+    if g == 1 { return "valor" }
+    if g == 2 { return "dopamina" }
+    return "actores"
+}
+
+fn measure_name(k: i32) -> str {
+    if k == 0 { return "ensayos hasta aprender" }
+    if k == 4 { return "precisión temporal" }
+    return "ganancia por ensayo"
+}
+
+fn bits_group(g: i32) -> Vec<i32> {
+    if g == 0 { return [0, 1] }
+    if g == 1 { return [2, 3, 4, 5] }
+    if g == 2 { return [6, 7, 8, 9] }
+    return [10, 11]
+}
+
+fn group_of(i: i32) -> i32 {
+    if i < 2 { return 0 }
+    if i < 6 { return 1 }
+    if i < 10 { return 2 }
+    return 3
+}
+
+# La posición de la región dentro de su grupo.
+fn place_at_group(i: i32) -> i32 {
+    let bits = bits_group(group_of(i))
+    for j in 0..bits.len() {
+        if bits[j] == i {
+            return j
+        }
+    }
+    return 0
+}
+
+fn alive(m: i32, bit: i32) -> bool {
+    return ((m >> bit) & 1) == 1
+}
+
+fn ones(m: i32) -> i32 {
+    let mut n = 0
+    let mut x = m
+    while x > 0 {
+        n = n + (x & 1)
+        x = x >> 1
+    }
+    return n
+}
+
+fn zeros64(n: i32) -> Vec<f64> {
+    let v: Vec<f64> = vec_new(n)
+    for i in 0..n {
+        v.push(0.0)
+    }
+    return v
+}
+
+fn absd(x: f64) -> f64 {
+    return if x < 0.0 { 0.0 - x } else { x }
+}
+
+fn factorial(n: i32) -> f64 {
+    let mut f: f64 = 1.0
+    for i in 2..n + 1 {
+        f = f * to_f64(i)
+    }
+    return f
+}
+
+fn power(b: i32, e: i32) -> i32 {
+    let mut r = 1
+    for i in 0..e {
+        r = r * b
+    }
+    return r
+}
+
+# --- los datos ----------------------------------------------------------------------
+
+struct Data {
+    seeds: i32
+    # 0: intermitente (familias R_, S y M); 1: atenuada (Ra_ y Sa)
+    shape_: i32
+    # R: ((semilla * 4 + grupo) * 2 + momento) * 625 + combinación, por 8 medidas
+    r: Vec<f64>
+    # S: ((semilla * 2 + momento) * 4096 + máscara de las sanas), por 8 medidas
+    s: Vec<f64>
+    # M: ((semilla * 5 + k) * 16 + blanco), por 8 medidas; blanco: región 0-11, grupo 12-15
+    m: Vec<f64>
+    # todo o nada: ((semilla * 2 + momento) * 4096 + máscara), por 8 medidas
+    t: Vec<f64>
+}
+
+fn idx_r(s: i32, g: i32, moment: i32, c: i32) -> i32 {
+    return (((s * n_groups() + g) * 2 + moment) * max_combos() + c) * n_measures()
+}
+
+fn idx_s(s: i32, moment: i32, m: i32) -> i32 {
+    return ((s * 2 + moment) * n_masks() + m) * n_measures()
+}
+
+fn idx_m(s: i32, k: i32, white: i32) -> i32 {
+    return ((s * deaths().len() + k) * 16 + white) * n_measures()
+}
+
+fn r_of(d: Data, s: i32, g: i32, moment: i32, c: i32, k: i32) -> f64 {
+    return d.r[idx_r(s, g, moment, c) + k]
+}
+
+fn s_of(d: Data, s: i32, moment: i32, m: i32, k: i32) -> f64 {
+    return d.s[idx_s(s, moment, m) + k]
+}
+
+fn t_of(d: Data, s: i32, moment: i32, m: i32, k: i32) -> f64 {
+    return d.t[idx_s(s, moment, m) + k]
+}
+
+fn m_of(d: Data, s: i32, ki: i32, white: i32, k: i32) -> f64 {
+    return d.m[idx_m(s, ki, white) + k]
+}
+
+# La combinación de la rejilla de un grupo, con la salud de cada una de sus regiones
+# (la misma codificación que circuit.scar: base niveles() + 1, la primera región abajo).
+fn combo_of(healths: Vec<i32>) -> i32 {
+    let mut c = 0
+    for i in 0..healths.len() {
+        c = c + healths[i] * power(levels() + 1, i)
+    }
+    return c
+}
+
+fn field(c: Vec<str>, i: i32) -> str {
+    match c.get(i) {
+        Some(t) => { return t + "" }
+        None => { return "" }
+    }
+}
+
+fn count_rows(lines_: Vec<str>) -> i32 {
+    let mut rows = 0
+    for i in 1..lines_.len() {
+        if len(field(lines_, i)) > 0 {
+            rows = rows + 1
+        }
+    }
+    return rows
+}
+
+# Cada fila: semilla,familia,momento,s0..s11,k0..k11,huella,m0..m7.
+fn read_partial(path_: str, d: Data) -> Result<i32> {
+    let file = file_open(path_, "r")?
+    let whole = file.read_all()?
+    file.close()
+    let lines_ = text.lines(whole)
+    let rows = count_rows(lines_)
+    # la forma sale de la familia de la primera fila
+    let first_ = text.split(field(lines_, 1), ",")
+    let fam0 = field(first_, 1)
+    d.shape_ = if text.starts_with(fam0, "Ra_") or fam0 == "Sa" { 1 } else { 0 }
+    let per = if d.shape_ == 1 { by_weakened_seed() } else { by_expected_seed() }
+    let seeds = rows / per
+    if seeds * per != rows or seeds == 0 {
+        return Err(path_ + " tiene " + to_str(rows) + " filas, que no son " + to_str(per) + " por semilla")
+    }
+    d.seeds = seeds
+    d.r = zeros64(seeds * n_groups() * 2 * max_combos() * n_measures())
+    d.s = zeros64(seeds * 2 * n_masks() * n_measures())
+    d.m = zeros64(seeds * deaths().len() * 16 * n_measures())
+    let ks = deaths()
+    for i in 1..lines_.len() {
+        let l = field(lines_, i)
+        if len(l) > 0 {
+            let c = text.split(l, ",")
+            let s = int(field(c, 0))?
+            let mut family = field(c, 1)
+            let weakened = text.starts_with(family, "Ra_") or family == "Sa"
+            if weakened != (d.shape_ == 1) {
+                return Err("el archivo mezcla lesiones intermitentes y atenuadas (fila " + to_str(i) + ")")
+            }
+            if family == "Sa" {
+                family = "S"
+            } else if weakened {
+                family = "R_" + text.substr(family, 3, len(family))
+            }
+            let moment = int(field(c, 2))?
+            let health: Vec<i32> = vec_new(n_regions())
+            let dies: Vec<i32> = vec_new(n_regions())
+            for b in 0..n_regions() {
+                let x = int(field(c, 3 + b))?
+                if x < 0 or x > levels() {
+                    return Err("salud fuera de 0.." + to_str(levels()) + " en la fila " + to_str(i))
+                }
+                health.push(x)
+                dies.push(int(field(c, 3 + n_regions() + b))?)
+            }
+            let mut begin_at = -1
+            if family == "S" {
+                let mut m = 0
+                for b in 0..n_regions() {
+                    if health[b] == levels() {
+                        m = m | (1 << b)
+                    } else if health[b] != level_s() {
+                        return Err("la familia S tiene una salud que no es " + to_str(level_s()) + " ni " + to_str(levels()))
+                    }
+                }
+                begin_at = idx_s(s, moment, m)
+            } else if family == "M" {
+                let mut white = -1
+                let mut kk = -1
+                let mut amount_of = 0
+                for b in 0..n_regions() {
+                    if dies[b] >= 0 {
+                        amount_of = amount_of + 1
+                        kk = dies[b]
+                        white = b
+                    }
+                }
+                if amount_of > 1 {
+                    white = n_regions() + group_of(white)
+                }
+                let mut ki = -1
+                for j in 0..ks.len() {
+                    if ks[j] == kk {
+                        ki = j
+                    }
+                }
+                if ki < 0 {
+                    return Err("una muerte en un ensayo que no está en muertes(): " + to_str(kk))
+                }
+                begin_at = idx_m(s, ki, white)
+            } else {
+                let mut g = -1
+                for h in 0..n_groups() {
+                    if family == "R_" + group_name(h) {
+                        g = h
+                    }
+                }
+                if g < 0 {
+                    return Err("familia desconocida: " + family)
+                }
+                let bits = bits_group(g)
+                let sg: Vec<i32> = vec_new(bits.len())
+                for j in 0..bits.len() {
+                    sg.push(health[bits[j]])
+                }
+                begin_at = idx_r(s, g, moment, combo_of(sg))
+            }
+            for k in 0..n_measures() {
+                let x = text.parse_f64(field(c, 28 + k))?
+                if family == "S" {
+                    d.s[begin_at + k] = x
+                } else if family == "M" {
+                    d.m[begin_at + k] = x
+                } else {
+                    d.r[begin_at + k] = x
+                }
+            }
+        }
+    }
+    return Ok(seeds)
+}
+
+# Cada fila: semilla,momento,mascara,huella,m0..m7. Solo las primeras d.semillas.
+fn read_all_or_nothing(path_: str, d: Data) -> Result<i32> {
+    let file = file_open(path_, "r")?
+    let whole = file.read_all()?
+    file.close()
+    let lines_ = text.lines(whole)
+    let rows = count_rows(lines_)
+    let seeds = rows / (2 * n_masks())
+    if seeds < d.seeds {
+        return Err(path_ + " tiene " + to_str(seeds) + " semillas y parciales.csv tiene " + to_str(d.seeds))
+    }
+    d.t = zeros64(d.seeds * 2 * n_masks() * n_measures())
+    for i in 1..lines_.len() {
+        let l = field(lines_, i)
+        if len(l) > 0 {
+            let c = text.split(l, ",")
+            let s = int(field(c, 0))?
+            if s < d.seeds {
+                let moment = int(field(c, 1))?
+                let m = int(field(c, 2))?
+                for k in 0..n_measures() {
+                    d.t[idx_s(s, moment, m) + k] = text.parse_f64(field(c, 4 + k))?
+                }
+            }
+        }
+    }
+    return Ok(d.seeds)
+}
+
+# --- Shapley ------------------------------------------------------------------------
+
+# Shapley de las 12 regiones sobre una tabla de 4.096 x 8, como en circuit.scar.
+fn shapley(f: Vec<f64>) -> Vec<f64> {
+    let n = n_regions()
+    let c = zeros64(n * n_masks())
+    for i in 0..n {
+        for m in 0..n_masks() {
+            let t = ones(m)
+            if alive(m, i) {
+                c[i * n_masks() + m] = factorial(t - 1) * factorial(n - t) / factorial(n)
+            } else {
+                c[i * n_masks() + m] = 0.0 - factorial(t) * factorial(n - t - 1) / factorial(n)
+            }
+        }
+    }
+    let phi = zeros64(n * n_measures())
+    phi.accumulate_product(c, f, n, n_masks(), n_measures())
+    return phi
+}
+
+fn table_s(d: Data, s: i32, moment: i32) -> Vec<f64> {
+    let f = zeros64(n_masks() * n_measures())
+    f.copy_from(d.s[idx_s(s, moment, 0)..idx_s(s, moment, 0) + n_masks() * n_measures()])
+    return f
+}
+
+fn table_t(d: Data, s: i32, moment: i32) -> Vec<f64> {
+    let f = zeros64(n_masks() * n_measures())
+    f.copy_from(d.t[idx_s(s, moment, 0)..idx_s(s, moment, 0) + n_masks() * n_measures()])
+    return f
+}
+
+# --- estadística --------------------------------------------------------------------
+
+fn mean_(v: Vec<f64>) -> f64 {
+    let mut t: f64 = 0.0
+    for x in v {
+        t = t + x
+    }
+    return t / to_f64(v.len())
+}
+
+fn deviation(v: Vec<f64>) -> f64 {
+    if v.len() < 2 {
+        return 0.0
+    }
+    let m = mean_(v)
+    let mut t: f64 = 0.0
+    for x in v {
+        t = t + (x - m) * (x - m)
+    }
+    return sqrt(t / to_f64(v.len() - 1))
+}
+
+fn minimum(v: Vec<f64>) -> f64 {
+    let mut m = v[0]
+    for x in v {
+        if x < m {
+            m = x
+        }
+    }
+    return m
+}
+
+fn maximum(v: Vec<f64>) -> f64 {
+    let mut m = v[0]
+    for x in v {
+        if x > m {
+            m = x
+        }
+    }
+    return m
+}
+
+fn all_positives(v: Vec<f64>) -> bool {
+    for x in v {
+        if not (x > 0.0) {
+            return false
+        }
+    }
+    return true
+}
+
+fn all_negatives(v: Vec<f64>) -> bool {
+    for x in v {
+        if not (x < 0.0) {
+            return false
+        }
+    }
+    return true
+}
+
+# Firme: el mismo signo en todas las semillas y la media a más de dos errores estándar de 0
+# (la misma definición de siempre). Con una sola semilla no hay error que medir: basta el
+# signo.
+fn steady(v: Vec<f64>) -> bool {
+    if (not all_positives(v)) and (not all_negatives(v)) {
+        return false
+    }
+    if v.len() < 2 {
+        return true
+    }
+    let error = deviation(v) / sqrt(to_f64(v.len()))
+    return absd(mean_(v)) > 2.0 * error
+}
+
+# Los rangos de v (1 = el menor), con los empates promediados.
+fn ranges(v: Vec<f64>) -> Vec<f64> {
+    let r = zeros64(v.len())
+    for i in 0..v.len() {
+        let mut smaller = 0
+        let mut equal = 0
+        for j in 0..v.len() {
+            if v[j] < v[i] {
+                smaller = smaller + 1
+            } else if v[j] == v[i] {
+                equal = equal + 1
+            }
+        }
+        r[i] = to_f64(smaller) + (to_f64(equal) + 1.0) / 2.0
+    }
+    return r
+}
+
+# La correlación de Spearman: la de Pearson entre los rangos.
+fn spearman(a: Vec<f64>, b: Vec<f64>) -> f64 {
+    let ra = ranges(a)
+    let rb = ranges(b)
+    let ma = mean_(ra)
+    let mb = mean_(rb)
+    let mut sab: f64 = 0.0
+    let mut saa: f64 = 0.0
+    let mut sbb: f64 = 0.0
+    for i in 0..ra.len() {
+        sab = sab + (ra[i] - ma) * (rb[i] - mb)
+        saa = saa + (ra[i] - ma) * (ra[i] - ma)
+        sbb = sbb + (rb[i] - mb) * (rb[i] - mb)
+    }
+    if saa == 0.0 or sbb == 0.0 {
+        return 0.0
+    }
+    return sab / sqrt(saa * sbb)
+}
+
+# --- imprimir y guardar ------------------------------------------------------------
+
+fn num(x: f64, width_: i32) -> str {
+    let mut t = text.to_fixed(x, 3)
+    if t == "-0.000" {
+        t = "0.000"
+    }
+    return text.pad_left(t, width_, " ")
+}
+
+fn si_no(b: bool) -> str {
+    if b { return "sí" }
+    return "no"
+}
+
+fn summary(v: Vec<f64>) -> str {
+    return num(mean_(v), 8) + num(minimum(v), 8) + num(maximum(v), 8) + "   " + si_no(steady(v))
+}
+
+fn write_out(f: File, s: str) {
+    match f.write(s) {
+        Ok(n) => {}
+        Err(e) => { print("no se pudo escribir:", e) }
+    }
+}
+
+# Una fila del CSV de números: pregunta, semilla, momento, clave, medida, valor.
+fn save(f: File, p: str, s: i32, moment: i32, key_: str, k: i32, x: f64) {
+    write_out(f, p + "," + to_str(s) + "," + to_str(moment) + "," + key_ + "," + to_str(k) + "," +
+             text.to_fixed(x, 9) + "\n")
+}
+
+fn argument(i: i32, default: str) -> str {
+    match arg(i) {
+        Some(a) => { return a }
+        None => { return default }
+    }
+}
+
+# --- P1: el mapa de Shapley con lesiones incompletas --------------------------------
+
+fn p1(d: Data, f: File) {
+    let ns = d.seeds
+    print("== P1. ¿El mapa de Shapley sobrevive a lesiones incompletas?")
+    print("   Shapley con \"lesionada\" a " + to_str(level_s()) + "/" + to_str(levels()) +
+          " contra el de siempre (lesionada a 0), con las mismas semillas")
+    let mut efficiency = true
+    for moment in 0..2 {
+        print("")
+        print(if moment == 0 { "Lesión antes de aprender" } else { "Lesión después de aprender" })
+        for kk in 0..2 {
+            let k = if kk == 0 { gain() } else { precision() }
+            print("-- " + measure_name(k))
+            print("   región            Shapley a 0 (siempre)          Shapley a " + to_str(level_s()) + "/" + to_str(levels()) +
+                  "                lesión sola a 0   a " + to_str(level_s()) + "/" + to_str(levels()))
+            print("                      media   firme                  media   firme              media     media")
+            let phis_s = zeros64(ns * n_regions())
+            let phis_0 = zeros64(ns * n_regions())
+            let rhos: Vec<f64> = vec_new(ns)
+            let dop_s: Vec<f64> = vec_new(ns)
+            let dop_0: Vec<f64> = vec_new(ns)
+            let gr_s: Vec<f64> = vec_new(ns)
+            let gr_0: Vec<f64> = vec_new(ns)
+            for s in 0..ns {
+                let fs = table_s(d, s, moment)
+                let ft = table_t(d, s, moment)
+                let ps = shapley(fs)
+                let p0 = shapley(ft)
+                let a = zeros64(n_regions())
+                let b = zeros64(n_regions())
+                let mut total_: f64 = 0.0
+                for i in 0..n_regions() {
+                    a[i] = ps[i * n_measures() + k]
+                    b[i] = p0[i * n_measures() + k]
+                    phis_s[s * n_regions() + i] = a[i]
+                    phis_0[s * n_regions() + i] = b[i]
+                    total_ = total_ + a[i]
+                    save(f, "P1_shapley_s", s, moment, region_name(i), k, a[i])
+                    save(f, "P1_shapley_0", s, moment, region_name(i), k, b[i])
+                }
+                # eficiencia: la suma va de "todas a level_s()" a "todas sanas"
+                let expected = s_of(d, s, moment, complete(), k) - s_of(d, s, moment, 0, k)
+                if absd(total_ - expected) > 1e-9 {
+                    efficiency = false
+                }
+                let rho = spearman(a, b)
+                rhos.push(rho)
+                save(f, "P1_rho", s, moment, "todas", k, rho)
+                let mut ds: f64 = 0.0
+                let mut d0: f64 = 0.0
+                for j in 6..10 {
+                    ds = ds + a[j]
+                    d0 = d0 + b[j]
+                }
+                dop_s.push(ds)
+                dop_0.push(d0)
+                # la lesión del grupo de dopamina al mismo nivel
+                gr_s.push(s_of(d, s, moment, complete(), k) - s_of(d, s, moment, complete() ^ 960, k))
+                gr_0.push(t_of(d, s, moment, complete(), k) - t_of(d, s, moment, complete() ^ 960, k))
+            }
+            for i in 0..n_regions() {
+                let vs: Vec<f64> = vec_new(ns)
+                let v0: Vec<f64> = vec_new(ns)
+                let ls: Vec<f64> = vec_new(ns)
+                let l0: Vec<f64> = vec_new(ns)
+                for s in 0..ns {
+                    vs.push(phis_s[s * n_regions() + i])
+                    v0.push(phis_0[s * n_regions() + i])
+                    ls.push(s_of(d, s, moment, complete(), k) - s_of(d, s, moment, complete() ^ (1 << i), k))
+                    l0.push(t_of(d, s, moment, complete(), k) - t_of(d, s, moment, complete() ^ (1 << i), k))
+                }
+                print("   " + text.pad_right(region_name(i), 15, " ") + num(mean_(v0), 9) + "   " +
+                      text.pad_right(si_no(steady(v0)), 20, " ") + num(mean_(vs), 9) + "   " +
+                      text.pad_right(si_no(steady(vs)), 15, " ") + num(mean_(l0), 9) + num(mean_(ls), 10))
+            }
+            print("   Spearman entre los dos mapas (por semilla): media" + num(mean_(rhos), 7) +
+                  ", mínima" + num(minimum(rhos), 7))
+            print("   Suma de las 4 dopamina: a 0" + num(mean_(dop_0), 8) + "; a " + to_str(level_s()) + "/" +
+                  to_str(levels()) + num(mean_(dop_s), 8))
+            print("   Lesión del grupo de dopamina: a 0" + num(mean_(gr_0), 8) + "; a " + to_str(level_s()) + "/" +
+                  to_str(levels()) + num(mean_(gr_s), 8))
+            if moment == 0 and k == gain() {
+                print("   ¿Se cumple lo esperado? El orden se mantiene (Spearman medio > 0,8): " +
+                      si_no(mean_(rhos) > 0.8))
+                # cuánto de lo que hace el grupo ve Shapley en sus regiones; solo tiene sentido
+                # si la lesión del grupo cambia algo
+                if absd(mean_(gr_s)) < 0.05 {
+                    print("   La lesión del grupo de dopamina a " + to_str(level_s()) + "/" + to_str(levels()) +
+                          " casi no cambia la ganancia (" + text.to_fixed(mean_(gr_s), 3) +
+                          "): no hay nada que Shapley tenga que repartirle.")
+                } else {
+                    let reason_0 = mean_(dop_0) / mean_(gr_0)
+                    let reason_s = mean_(dop_s) / mean_(gr_s)
+                    print("   Lo que Shapley ve de la dopamina (suma / lesión del grupo): a 0" + num(reason_0, 8) +
+                          "; a " + to_str(level_s()) + "/" + to_str(levels()) + num(reason_s, 8))
+                }
+            }
+        }
+    }
+    print("")
+    print("   Control: en cada semilla, momento y medida, los Shapley a " + to_str(level_s()) + "/" + to_str(levels()) +
+          " suman lo que va de \"todas a " + to_str(level_s()) + "/" + to_str(levels()) + "\" a \"todas sanas\": " +
+          si_no(efficiency))
+}
+
+# --- P2: perder regiones enteras o que todas queden a medias -----------------------
+
+# La rejilla del grupo g con las regiones de `dead_` (máscara dentro del grupo) a 0 y el
+# resto a `rest`.
+fn combo_blend(g: i32, dead_: i32, rest: i32) -> i32 {
+    let bits = bits_group(g)
+    let sg: Vec<i32> = vec_new(bits.len())
+    for j in 0..bits.len() {
+        sg.push(if alive(dead_, j) { 0 } else { rest })
+    }
+    return combo_of(sg)
+}
+
+fn p2(d: Data, f: File) {
+    let ns = d.seeds
+    print("")
+    print("== P2. ¿Qué daña más: perder regiones enteras o que las cuatro queden a medias?")
+    print("   El mismo daño total: n regiones a 0 (las otras sanas, promedio de todas las formas de")
+    print("   elegirlas) contra las cuatro a (" + to_str(levels()) + " - n)/" + to_str(levels()) +
+          ". Antes de aprender. Diferencia = repartido - entero,")
+    print("   semilla por semilla.")
+    for gg in 0..2 {
+        let g = if gg == 0 { 2 } else { 1 }
+        for kk in 0..2 {
+            let k = if kk == 0 { gain() } else { until_learned() }
+            print("")
+            print("-- " + group_name(g) + ", " + measure_name(k))
+            print("   n   enteras   repartido   diferencia: media     mín     máx   firme")
+            for n in 1..4 {
+                let difs: Vec<f64> = vec_new(ns)
+                let ent: Vec<f64> = vec_new(ns)
+                let rep: Vec<f64> = vec_new(ns)
+                for s in 0..ns {
+                    let mut total_: f64 = 0.0
+                    let mut amount_of = 0
+                    for dead_ in 0..16 {
+                        if ones(dead_) == n {
+                            total_ = total_ + r_of(d, s, g, 0, combo_blend(g, dead_, levels()), k)
+                            amount_of = amount_of + 1
+                        }
+                    }
+                    let e = total_ / to_f64(amount_of)
+                    let r = r_of(d, s, g, 0, combo_blend(g, 0, levels() - n), k)
+                    ent.push(e)
+                    rep.push(r)
+                    difs.push(r - e)
+                    save(f, "P2_" + group_name(g), s, 0, "n" + to_str(n), k, r - e)
+                }
+                print("   " + to_str(n) + num(mean_(ent), 10) + num(mean_(rep), 12) + "        " + summary(difs))
+            }
+            if g == 1 {
+                # las valor: con y sin valor_3 (la que ve el paso 19) entre las enteras
+                print("   (valor: las enteras con valor_3 y sin valor_3)")
+                for n in 1..4 {
+                    let masked_mean: Vec<f64> = vec_new(ns)
+                    let sin: Vec<f64> = vec_new(ns)
+                    for s in 0..ns {
+                        let mut sc: f64 = 0.0
+                        let mut nc = 0
+                        let mut ss: f64 = 0.0
+                        let mut nsn = 0
+                        for dead_ in 0..16 {
+                            if ones(dead_) == n {
+                                let x = r_of(d, s, g, 0, combo_blend(g, dead_, levels()), k)
+                                if alive(dead_, 2) {
+                                    sc = sc + x
+                                    nc = nc + 1
+                                } else {
+                                    ss = ss + x
+                                    nsn = nsn + 1
+                                }
+                            }
+                        }
+                        let r = r_of(d, s, g, 0, combo_blend(g, 0, levels() - n), k)
+                        masked_mean.push(r - sc / to_f64(nc))
+                        if nsn > 0 {
+                            sin.push(r - ss / to_f64(nsn))
+                        }
+                    }
+                    print("   " + to_str(n) + "  con valor_3:" + summary(masked_mean))
+                    if sin.len() > 0 {
+                        print("   " + to_str(n) + "  sin valor_3:" + summary(sin))
+                    }
+                }
+            }
+        }
+    }
+}
+
+# --- P3: cómo cae cada región ------------------------------------------------------
+
+fn p3(d: Data, f: File) {
+    let ns = d.seeds
+    print("")
+    print("== P3. ¿Cómo cae cada región, de a poco o de golpe?")
+    print("   Cada región sola, de " + to_str(levels()) + "/" + to_str(levels()) +
+          " a 0, con las demás sanas, antes de aprender. Media de las semillas.")
+    print("   sin efecto: en ningún nivel se aleja más de 0,05 de la sana. No monótona: sube y baja (más")
+    print("   de 0,02), o lo peor no está en 0/4. Si no: de golpe, si un escalón se lleva más del 70 % de")
+    print("   la caída; gradual, si ninguno pasa del 40 %; intermedia, el resto.")
+    for kk in 0..2 {
+        let k = if kk == 0 { gain() } else { precision() }
+        print("")
+        print("-- " + measure_name(k))
+        let mut title_ = "   región          "
+        for h in 0..levels() + 1 {
+            title_ = title_ + text.pad_left(to_str(levels() - h) + "/" + to_str(levels()), 8, " ")
+        }
+        print(title_ + "   forma")
+        for i in 0..n_regions() {
+            let g = group_of(i)
+            let bits = bits_group(g)
+            let curve = zeros64(levels() + 1)
+            let by_s = zeros64((levels() + 1) * ns)
+            for h in 0..levels() + 1 {
+                let v: Vec<f64> = vec_new(ns)
+                for s in 0..ns {
+                    let sg: Vec<i32> = vec_new(bits.len())
+                    for j in 0..bits.len() {
+                        sg.push(if bits[j] == i { h } else { levels() })
+                    }
+                    let x = r_of(d, s, g, 0, combo_of(sg), k)
+                    v.push(x)
+                    by_s[h * ns + s] = x
+                    save(f, "P3", s, 0, region_name(i) + "_" + to_str(h), k, x)
+                }
+                curve[h] = mean_(v)
+            }
+            # El efecto: lo más lejos que llega la curva de la región sana, en cualquier nivel
+            # (no solo en 0/4: una curva puede bajar y volver).
+            let intact_v = curve[levels()]
+            let mut effect: f64 = 0.0
+            let mut worst = levels()
+            for h in 0..levels() {
+                if absd(curve[h] - intact_v) > effect {
+                    effect = absd(curve[h] - intact_v)
+                    worst = h
+                }
+            }
+            let total = intact_v - curve[0]
+            let mut greatest: f64 = 0.0
+            let mut where_at = 0
+            let mut monotonic = true
+            for h in 0..levels() {
+                let step = curve[h + 1] - curve[h]
+                if absd(step) > greatest {
+                    greatest = absd(step)
+                    where_at = h
+                }
+                if step * total < 0.0 and absd(step) > 0.02 {
+                    monotonic = false
+                }
+            }
+            let mut shape_ = "intermedia"
+            if effect < 0.05 {
+                shape_ = "sin efecto"
+            } else if not monotonic or absd(total) < 0.5 * effect {
+                shape_ = "no monótona: lo peor en " + to_str(worst) + "/" + to_str(levels())
+            } else if greatest > 0.7 * absd(total) {
+                shape_ = "de golpe (entre " + to_str(where_at) + "/" + to_str(levels()) + " y " + to_str(where_at + 1) +
+                        "/" + to_str(levels()) + ")"
+            } else if greatest <= 0.4 * absd(total) {
+                shape_ = "gradual"
+            }
+            let mut row = "   " + text.pad_right(region_name(i), 15, " ")
+            for h in 0..levels() + 1 {
+                row = row + num(curve[levels() - h], 8)
+            }
+            print(row + "   " + shape_)
+            # Si lo peor está en un nivel intermedio: ¿la región a medias deja peor que
+            # muerta, semilla por semilla?
+            if effect >= 0.05 and worst > 0 and worst < levels() {
+                let dif: Vec<f64> = vec_new(ns)
+                let mut worst_ones = 0
+                for s in 0..ns {
+                    let x = by_s[worst * ns + s] - by_s[s]
+                    dif.push(x)
+                    if x < 0.0 {
+                        worst_ones = worst_ones + 1
+                    }
+                }
+                print("      a " + to_str(worst) + "/" + to_str(levels()) + " deja peor que muerta en " + to_str(worst_ones) +
+                      " de " + to_str(ns) + " semillas (diferencia media" + num(mean_(dif), 7) + ", firme: " +
+                      si_no(steady(dif)) + ")")
+            }
+        }
+    }
+}
+
+# --- P4: hasta cuándo hace falta cada región --------------------------------------
+
+fn white_name(b: i32) -> str {
+    if b < n_regions() {
+        return region_name(b)
+    }
+    return "grupo " + group_name(b - n_regions())
+}
+
+fn white_mask(b: i32) -> i32 {
+    if b < n_regions() {
+        return complete() ^ (1 << b)
+    }
+    let bits = bits_group(b - n_regions())
+    let mut m = complete()
+    for j in 0..bits.len() {
+        m = m ^ (1 << bits[j])
+    }
+    return m
+}
+
+fn p4(d: Data, f: File) {
+    let ns = d.seeds
+    let ks = deaths()
+    print("")
+    print("== P4. ¿Hasta cuándo hace falta cada región?")
+    print("   La región (o el grupo) muere en el ensayo k de los 200 de aprendizaje. Ganancia por ensayo,")
+    print("   media de las semillas. \"desde 0\": lesionada desde el principio; \"sana\": no muere.")
+    print("   Recuperado = cuánto del camino de \"desde 0\" a \"sana\" se conserva (1 = como sana). k*: el")
+    print("   primer k desde el que el recuperado medio queda en 0,9 o más, solo donde la lesión desde el")
+    print("   principio cambia la ganancia en 0,1 o más.")
+    let mut title_ = "   blanco                 desde 0    sana"
+    for i in 0..ks.len() {
+        title_ = title_ + text.pad_left("k=" + to_str(ks[i]), 8, " ")
+    }
+    print(title_ + "   k*")
+    for b in 0..n_regions() + n_groups() {
+        let intact: Vec<f64> = vec_new(ns)
+        let zero: Vec<f64> = vec_new(ns)
+        for s in 0..ns {
+            intact.push(t_of(d, s, 0, complete(), gain()))
+            zero.push(t_of(d, s, 0, white_mask(b), gain()))
+        }
+        let mut row = "   " + text.pad_right(white_name(b), 20, " ") + num(mean_(zero), 10) + num(mean_(intact), 8)
+        let effect = mean_(intact) - mean_(zero)
+        let mut k_star = "nunca"
+        let mut found = false
+        let mut recovered = "   recuperado:"
+        let mut worst_late = ""
+        for i in 0..ks.len() {
+            let v: Vec<f64> = vec_new(ns)
+            let mut worst_ones = 0
+            let mut best = 0
+            let dif: Vec<f64> = vec_new(ns)
+            for s in 0..ns {
+                v.push(m_of(d, s, i, b, gain()))
+                let x = m_of(d, s, i, b, gain()) - zero[s]
+                dif.push(x)
+                if x < 0.0 {
+                    worst_ones = worst_ones + 1
+                } else if x > 0.0 {
+                    best = best + 1
+                }
+                save(f, "P4", s, 0, white_name(b) + "_" + to_str(ks[i]), gain(), m_of(d, s, i, b, gain()))
+            }
+            row = row + num(mean_(v), 8)
+            if mean_(v) < mean_(zero) - 0.05 {
+                worst_late = worst_late + "      morir en el ensayo " + to_str(ks[i]) + " deja peor que lesionada desde el principio:" +
+                             num(mean_(dif), 7) + ", peor en " + to_str(worst_ones) + " y mejor en " + to_str(best) +
+                             " de " + to_str(ns) + " semillas\n"
+            }
+            if absd(effect) >= 0.1 {
+                let rec = (mean_(v) - mean_(zero)) / effect
+                recovered = recovered + num(rec, 7)
+                if rec >= 0.9 and not found {
+                    found = true
+                    k_star = to_str(ks[i])
+                }
+            }
+        }
+        if absd(effect) >= 0.1 {
+            print(row + "   " + k_star)
+            print("                                           " + recovered)
+        } else {
+            print(row + "   (la lesión desde el principio casi no cambia la ganancia)")
+        }
+        if len(worst_late) > 0 {
+            print(text.trim_end(worst_late))
+        }
+    }
+}
+
+fn main() {
+    let path_ = argument(0, "parciales.csv")
+    let path_t = argument(1, "corrida_20/resultados_semillas.csv")
+    let d = Data { seeds: 0, shape_: 0, r: vec_new(), s: vec_new(), m: vec_new(), t: vec_new() }
+    match read_partial(path_, d) {
+        Ok(n) => {}
+        Err(e) => {
+            print("no se pudo leer", path_ + ":", e)
+            return
+        }
+    }
+    match read_all_or_nothing(path_t, d) {
+        Ok(n) => {}
+        Err(e) => {
+            print("no se pudo leer", path_t + ":", e)
+            return
+        }
+    }
+    print("Leídas", d.seeds, "semillas de", path_, "y las mismas de", path_t)
+    print("Forma de la lesión:", if d.shape_ == 1 { "atenuada (una fracción de las unidades, siempre)" } else { "intermitente (una fracción de los pasos)" })
+    print("Niveles de salud:", levels(), "| \"lesionada\" en Shapley (P1):", to_str(level_s()) + "/" + to_str(levels()))
+    print("")
+    match file_open("analisis_parciales.csv", "w") {
+        Ok(f) => {
+            write_out(f, "pregunta,semilla,momento,clave,medida,valor\n")
+            p1(d, f)
+            p2(d, f)
+            p3(d, f)
+            if d.shape_ == 0 {
+                p4(d, f)
+            } else {
+                print("")
+                print("== P4 no se repite con la lesión atenuada: morir en el ensayo k no depende de la forma.")
+            }
+            f.close()
+        }
+        Err(e) => { print("no se pudo abrir analisis_parciales.csv:", e) }
+    }
+}

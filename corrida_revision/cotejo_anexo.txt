@@ -89,7 +89,7 @@
   igual  A4.3     mejor en: dice 0, sale 0.00
           dopamina muere en el 150: recupera 93.6 % de lo perdido; ganancia 96.1 % de la sana; media de razones 93.7 % (dice 94)
 == A4.4 Red de módulos
-          variantes: [1, 2] ; la 1 es sin normalización según cotejo_articulo.py
+          variantes: [1, 2] ; la 1 es sin normalización según check_article.py
   igual  A4.4  Q1/Q2 variante 1, antes: dice -0.504, sale -0.50393
   igual  A4.4     negativa en: dice 20, sale 20.00
   igual  A4.4  Q1/Q2 variante 1, después: dice -0.032, sale -0.03234

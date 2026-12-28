@@ -28,8 +28,8 @@ Estos dos programas vuelven a calcular, desde los datos guardados, las cifras qu
 
 ```bash
 pip install numpy pandas scipy
-python3 cotejo_articulo.py
-python3 cotejo_anexo.py
+python3 check_article.py
+python3 check_supplement.py
 ```
 
 ## Volver a correrlo
@@ -38,9 +38,9 @@ Los modelos están escritos en [SCAR Nous](https://github.com/wins58xp/Scar) 0.6
 
 ```bash
 git clone --branch v0.6.0 https://github.com/wins58xp/Scar scar
-python3 scar/cli.py build circuito.scar -o circuito
-./circuito muestra
-SCAR_NOUS=$PWD/scar ./probar.sh
+python3 scar/cli.py build circuit.scar -o circuit
+./circuit muestra
+SCAR_NOUS=$PWD/scar ./check.sh
 ```
 
 La última línea de `muestra` tiene que dar la huella `8627242947987491016`. Cada programa explica sus modos en los comentarios del comienzo. La tabla de carpetas está en el [README](README.md#run-it-again).

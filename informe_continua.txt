@@ -78,7 +78,7 @@
    control: copias del mismo experimento con distinta huella: 0
    control de eficiencia bajo 1e-8 (los CSV tienen 9 decimales): True
    control: contra los Shapley publicados (todo o nada y los dos mapas a 2/4): mayor diferencia 0.000000
-   control: contra los Shapley por tramo de modulos.scar, diferencia bajo 1e-8: True
+   control: contra los Shapley por tramo de modules.scar, diferencia bajo 1e-8: True
    convergencia, diferencia media con m = 8: m = 1: 0.2370, m = 2: 0.1834, m = 4: 0.0639; m = 4 bajo 0,02: False
 -- precisión total, lesión antes de aprender (medias)
    módulo    todo o nada | intermitente: mapa 2/4  continua | atenuada: mapa 2/4  continua

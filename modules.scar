@@ -1,0 +1,2169 @@
+# El segundo sistema: una red de módulos (INVESTIGACION.md, parte 6).
+#
+# Seis módulos de 4 unidades tanh aprenden, con el error de cada ejemplo (aprendizaje
+# supervisado), la función  y = sin(pi a) b + 0,8 tanh(2 c) + 0,15 d. Cada módulo ve solo
+# algunas entradas y llega a una salida lineal. `noise` no ve ninguna: tiene actividad propia
+# y estable, que esta tarea no controla (solo aprende su peso de salida).
+#
+#   modulos muestra [V]      un individuo sano: medidas, curva de aprendizaje y huella
+#   modulos gradiente        el gradiente contra diferencias finitas (control 3)
+#   modulos sanos N [V]      N individuos sanos (V: 0 sin normalización, 1 con): ¿aprenden? (control 8)
+#   modulos huellas N        huella y medidas de N individuos, para comparar con modules.py
+#   modulos lesiones         muestra de lesiones (individuo 0): la referencia del paso 2
+#   modulos controles        los controles de las lesiones (1, 2, 4, 5 y 6)
+#   modulos callar N         prueba 1 de INVESTIGACION.md, parte 5: ruido sin poder callarse
+#   modulos td_sample       parte 8: individuo 0 sano con MC y TD, y el control 4
+#   modulos td N T           parte 8: TD y MC, N individuos con T trabajadores (INVESTIGACION.md, parte 8)
+#   modulos continua N T [D] salud continua (INVESTIGACION.md, parte 13): individuos D a N - 1;
+#                            escribe modulos_continua.csv y modulos_continua_shapley.csv
+#   modulos continua_control el gradiente con unidades a medias y los octavos contra los cuartos
+#   modulos semillas N T     N individuos, las 2 variantes, los 3 mapas y las curvas, con T
+#                            trabajadores; escribe modulos_resultados.csv, modulos_shapley.csv
+#                            y modulos_q.csv, y responde Q1 a Q6
+#
+# Todo en f64. Los ejemplos y los pesos iniciales salen de un hash (individuo, rama, paso,
+# entrada): no se usa rand(), así que la referencia en Python (modules.py) da lo mismo.
+
+use "text"
+
+# --- la tarea y la red ---------------------------------------------------------------
+
+fn n_modules() -> i32 { return 6 }
+fn n_units() -> i32 { return 4 }
+fn n_inputs() -> i32 { return 4 }
+fn levels() -> i32 { return 4 }
+fn n_measures() -> i32 { return 4 }
+fn n_test() -> i32 { return 500 }
+fn pi() -> f64 { return 3.141592653589793 }
+
+# Lo que se puede cambiar de la tarea va junto, como dato: pasos, tasa y normalización.
+struct Job {
+    steps: i32
+    rate: f64
+    lambda: f64
+    mute_noise: bool
+    fixed_noise: bool
+    # Parte 8 de INVESTIGACION.md: pasos por episodio (1 = la tarea original) y si el
+    # objetivo de cada paso es la predicción del paso siguiente (TD) o el premio (MC).
+    episode: i32
+    td: bool
+}
+
+# Las dos variantes del diseño: 0, sin normalización (lambda 0); 1, con normalización.
+# lambda = 0,5 (no 1): con 1, dos de los 20 individuos sanos no aprenden la parte de a y b
+# (control 8; INVESTIGACION.md, parte 6, sección 10).
+fn lambda_of(variant: i32) -> f64 {
+    return if variant == 1 { 0.5 } else { 0.0 }
+}
+
+fn base_task() -> Job {
+    return Job { steps: 20000, rate: 0.05, lambda: 0.0, mute_noise: false, fixed_noise: false, episode: 1, td: false }
+}
+
+fn modulo_name(k: i32) -> str {
+    if k == 0 { return "par_1" }
+    if k == 1 { return "par_2" }
+    if k == 2 { return "fuerte" }
+    if k == 3 { return "debil" }
+    if k == 4 { return "general" }
+    return "ruido"
+}
+
+fn measure_name(k: i32) -> str {
+    if k == 0 { return "precisión total" }
+    if k == 1 { return "precisión en a y b" }
+    if k == 2 { return "precisión en c" }
+    return "precisión en d"
+}
+
+# El campo receptivo de cada módulo: qué entradas ve (a=0, b=1, c=2, d=3). `noise` no ve
+# ninguna: es un vecino con actividad propia y estable.
+fn field(k: i32) -> Vec<i32> {
+    let v: Vec<i32> = vec_new(4)
+    if k == 0 or k == 1 {
+        v.push(0)
+        v.push(1)
+    } else if k == 2 {
+        v.push(2)
+    } else if k == 3 {
+        v.push(3)
+    } else if k == 4 {
+        v.push(0)
+        v.push(1)
+        v.push(3)
+    }
+    return v
+}
+
+# Los pesos de todos en un solo Vec. Cada unidad: sus pesos de entrada (uno por entrada que
+# ve), su sesgo y su peso de salida. Al final, el sesgo de la salida.
+fn unit_size(k: i32) -> i32 { return field(k).len() + 2 }
+
+fn module_start(k: i32) -> i32 {
+    let mut s = 0
+    for j in 0..k {
+        s = s + n_units() * unit_size(j)
+    }
+    return s
+}
+
+fn n_weights() -> i32 { return module_start(n_modules()) + 1 }
+
+# --- el azar puro --------------------------------------------------------------------
+
+# El final de splitmix64 / murmur3, como en el circuito.
+fn mix(x: u64) -> u64 {
+    let mut h = x
+    h = h ^ (h >> 33)
+    h = wrapping_mul(h, 18397679294719823053)
+    h = h ^ (h >> 33)
+    h = wrapping_mul(h, 14181476777654086739)
+    h = h ^ (h >> 33)
+    return h
+}
+
+fn hash4(a: i32, b: i32, c: i32, d: i32) -> u64 {
+    let mut h: u64 = 14695981039346656037
+    h = wrapping_mul(h ^ to_u64(a), 1099511628211)
+    h = wrapping_mul(h ^ to_u64(b), 1099511628211)
+    h = wrapping_mul(h ^ to_u64(c), 1099511628211)
+    h = wrapping_mul(h ^ to_u64(d), 1099511628211)
+    return mix(h)
+}
+
+# Un número en [0, 1) con 53 bits, función pura de los cuatro enteros.
+fn uniform(a: i32, b: i32, c: i32, d: i32) -> f64 {
+    return to_f64(hash4(a, b, c, d) >> 11) / 9007199254740992.0
+}
+
+# Las ramas del hash: 0 entrenamiento, 1 a 4 los conjuntos de prueba (uno por medida),
+# 5 los pesos iniciales.
+fn weights_branch() -> i32 { return 5 }
+
+# Un ejemplo: las 4 entradas. En la prueba de la medida m (rama m + 1), las entradas que no
+# son de su parte valen 0.
+fn example(seed_: i32, branch: i32, n: i32) -> Vec<f64> {
+    let x = zeros64(n_inputs())
+    for i in 0..4 {
+        x[i] = 2.0 * uniform(seed_, branch, n, i) - 1.0
+    }
+    if branch == 2 {
+        x[2] = 0.0
+        x[3] = 0.0
+    } else if branch == 3 {
+        x[0] = 0.0
+        x[1] = 0.0
+        x[3] = 0.0
+    } else if branch == 4 {
+        x[0] = 0.0
+        x[1] = 0.0
+        x[2] = 0.0
+    }
+    return x
+}
+
+fn goal(x: Vec<f64>) -> f64 {
+    return sin(pi() * x[0]) * x[1] + 0.8 * tanh_(2.0 * x[2]) + 0.15 * x[3]
+}
+
+# tanh con exp, en la forma que no desborda.
+fn tanh_(z: f64) -> f64 {
+    let a = if z < 0.0 { 0.0 - z } else { z }
+    let t = exp(-2.0 * a)
+    let r = (1.0 - t) / (1.0 + t)
+    return if z < 0.0 { 0.0 - r } else { r }
+}
+
+fn copy64(v: Vec<f64>) -> Vec<f64> {
+    let c = zeros64(v.len())
+    c.copy_from(v)
+    return c
+}
+
+fn zeros64(n: i32) -> Vec<f64> {
+    let v: Vec<f64> = vec_new(n)
+    for i in 0..n {
+        v.push(0.0)
+    }
+    return v
+}
+
+# Pesos iniciales: los de entrada en [-1, 1), los sesgos en 0 (los de ruido en [-2, 2)), los
+# de salida en [-0,1; 0,1), el sesgo de la salida en 0.
+fn initial_weights(seed_: i32) -> Vec<f64> {
+    let p = zeros64(n_weights())
+    for k in 0..n_modules() {
+        let nk = field(k).len()
+        for u in 0..n_units() {
+            let base = module_start(k) + u * unit_size(k)
+            for i in 0..nk {
+                p[base + i] = 2.0 * uniform(seed_, weights_branch(), base + i, 0) - 1.0
+            }
+            p[base + nk + 1] = 0.2 * uniform(seed_, weights_branch(), base + nk + 1, 0) - 0.1
+            if k == n_modules() - 1 {
+                # ruido: su actividad la fija su sesgo, en [-2, 2)
+                p[base + nk] = 4.0 * uniform(seed_, weights_branch(), base + nk, 0) - 2.0
+            }
+        }
+    }
+    return p
+}
+
+# --- un paso de la red ---------------------------------------------------------------
+
+# Todas las unidades de todos los módulos (la red sana). `pres[k]` es cuántas unidades del
+# módulo k están; puede no ser entero: con 2,5 están enteras las dos primeras y la tercera
+# aporta la mitad (la salud continua, INVESTIGACION.md, parte 13).
+fn present_intact() -> Vec<f64> {
+    let v: Vec<f64> = vec_new(n_modules())
+    for k in 0..n_modules() {
+        v.push(to_f64(n_units()))
+    }
+    return v
+}
+
+# Lo que aporta la unidad u de un módulo con `amount_of` unidades: 1 entera, 0 si no está.
+fn gain_of(amount_of: f64, u: i32) -> f64 {
+    let c = amount_of - to_f64(u)
+    return if c >= 1.0 { 1.0 } else if c <= 0.0 { 0.0 } else { c }
+}
+
+# La salida de la red. Guarda en h la actividad de cada unidad (0 si no está) y devuelve
+# también, en extra[0], g = 1 + lambda A, y en extra[1], P = unidades presentes.
+fn forward(p: Vec<f64>, x: Vec<f64>, pres: Vec<f64>, lambda: f64, h: Vec<f64>, extra: Vec<f64>) -> f64 {
+    let mut j = 0
+    let mut sum_h2 = 0.0
+    let mut n_pres = 0.0
+    for k in 0..n_modules() {
+        let c = field(k)
+        let nk = c.len()
+        for u in 0..n_units() {
+            let gan = gain_of(pres[k], u)
+            if gan > 0.0 {
+                let base = module_start(k) + u * unit_size(k)
+                let mut z = p[base + nk]
+                for i in 0..nk {
+                    z = z + p[base + i] * x[c[i]]
+                }
+                let a = gan * tanh_(z)
+                h[j] = a
+                sum_h2 = sum_h2 + a * a
+                n_pres = n_pres + gan
+            } else {
+                h[j] = 0.0
+            }
+            j = j + 1
+        }
+    }
+    # La normalización divide por la actividad de todas las unidades presentes, sobre el
+    # total de la red sana (24): con menos unidades activas, menos normalización.
+    let g = 1.0 + lambda * (sum_h2 / to_f64(all_n()))
+    let mut s = 0.0
+    j = 0
+    for k in 0..n_modules() {
+        let nk = field(k).len()
+        for u in 0..n_units() {
+            if gain_of(pres[k], u) > 0.0 {
+                let base = module_start(k) + u * unit_size(k)
+                s = s + p[base + nk + 1] * h[j]
+            }
+            j = j + 1
+        }
+    }
+    extra[0] = g
+    extra[1] = n_pres
+    extra[2] = s
+    return p[n_weights() - 1] + s / g
+}
+
+fn all_n() -> i32 { return n_modules() * n_units() }
+
+# El gradiente de 0,5 (salida - y)^2 respecto de cada peso, en grad (se sobrescribe).
+# Devuelve el error (salida - y).
+fn gradient(p: Vec<f64>, x: Vec<f64>, y: f64, pres: Vec<f64>, lambda: f64, grad: Vec<f64>) -> f64 {
+    let h = zeros64(all_n())
+    let extra = zeros64(3)
+    let output = forward(p, x, pres, lambda, h, extra)
+    let g = extra[0]
+    let s = extra[2]
+    let err = output - y
+    for i in 0..n_weights() {
+        grad[i] = 0.0
+    }
+    grad[n_weights() - 1] = err
+    # dL/dA = lambda dL/dg, y dL/dg = -err s / g^2
+    let d_a = lambda * (0.0 - err * s / (g * g))
+    let mut j = 0
+    for k in 0..n_modules() {
+        let c = field(k)
+        let nk = c.len()
+        for u in 0..n_units() {
+            if gain_of(pres[k], u) > 0.0 {
+                let base = module_start(k) + u * unit_size(k)
+                let v = p[base + nk + 1]
+                let a = h[j]
+                grad[base + nk + 1] = err * a / g
+                let d_h = err * v / g + d_a * 2.0 * a / to_f64(all_n())
+                # la actividad es gan * tanh(z); su derivada, gan - a^2 / gan (1 - a^2 si está entera)
+                let gan = gain_of(pres[k], u)
+                let d_z = d_h * (gan - a * a / gan)
+                for i in 0..nk {
+                    grad[base + i] = d_z * x[c[i]]
+                }
+                grad[base + nk] = d_z
+            }
+            j = j + 1
+        }
+    }
+    return err
+}
+
+# --- las lesiones (INVESTIGACION.md, parte 6, sección 4) --------------------------------------
+
+fn intermittent() -> i32 { return 0 }
+fn weakened() -> i32 { return 1 }
+
+# La salud de cada módulo (0 a niveles()) y la forma. Salud 0 es la lesión de todo o nada
+# y salud completa es el módulo sano, en las dos formas.
+# `parts` dice en cuántas partes se divide cada nivel: con 1, la salud va en cuartos (0 a 4);
+# con 2, en octavos (0 a 8).
+struct Lesion {
+    health: Vec<i32>
+    shape_: i32
+    parts: i32
+}
+
+fn intact_lesion() -> Lesion {
+    let l = Lesion { health: vec_new(n_modules()), shape_: intermittent(), parts: 1 }
+    for k in 0..n_modules() {
+        l.health.push(levels())
+    }
+    return l
+}
+
+# La lesión de todo o nada de una máscara (bit k en 1: el módulo k está).
+fn lesion_of(mask: i32) -> Lesion {
+    let l = intact_lesion()
+    for k in 0..n_modules() {
+        if ((mask >> k) & 1) == 0 {
+            l.health[k] = 0
+        }
+    }
+    return l
+}
+
+# Los módulos ausentes de la máscara quedan con salud s y la forma dada (los mapas parciales).
+fn partial_lesion(mask: i32, s: i32, shape_: i32) -> Lesion {
+    let l = intact_lesion()
+    l.shape_ = shape_
+    for k in 0..n_modules() {
+        if ((mask >> k) & 1) == 0 {
+            l.health[k] = s
+        }
+    }
+    return l
+}
+
+# El turno del módulo k en el paso n: de 0 a niveles() - 1, función pura de (individuo,
+# módulo, paso), en su propia rama del hash (10 + k). Participa si el turno < salud.
+fn turn(seed_: i32, k: i32, n: i32) -> i32 {
+    let kk: u64 = to_u64(levels())
+    return to_i32((hash4(seed_, 10 + k, n, 0) >> 32) % kk)
+}
+
+# El mismo turno, más fino: cada turno se divide en `parts`, elegidas en otra rama del hash
+# (20 + k). Con salud s * partes participa en los mismos pasos que `turn` con salud s.
+fn fine_turn(seed_: i32, k: i32, n: i32, parts: i32) -> i32 {
+    if parts == 1 {
+        return turn(seed_, k, n)
+    }
+    let q: u64 = to_u64(parts)
+    return turn(seed_, k, n) * parts + to_i32((hash4(seed_, 20 + k, n, 0) >> 32) % q)
+}
+
+# Cuántas unidades de cada módulo están en el paso n (0 si no participa).
+fn present(seed_: i32, l: Lesion, n: i32, pres: Vec<f64>) {
+    let all_ = to_f64(n_units())
+    for k in 0..n_modules() {
+        let s = l.health[k]
+        if s >= levels() * l.parts {
+            pres[k] = all_
+        } else if s <= 0 {
+            pres[k] = 0.0
+        } else if l.shape_ == weakened() {
+            pres[k] = to_f64(s) / to_f64(l.parts)
+        } else if fine_turn(seed_, k, n, l.parts) < s {
+            pres[k] = all_
+        } else {
+            pres[k] = 0.0
+        }
+    }
+}
+
+# Los pasos de prueba se numeran después de los de entrenamiento, para que un módulo
+# intermitente tenga sus propios turnos en la prueba. Con episodios, cada ejemplo de prueba
+# ocupa `episode` pasos (t es el paso dentro del episodio); con episodio 1, lo de siempre.
+fn test_step(job: Job, m: i32, n: i32, t: i32) -> i32 {
+    return job.steps + (m * n_test() + n) * job.episode + t
+}
+
+# --- entrenar y medir ----------------------------------------------------------------
+
+struct RunResult {
+    measures: Vec<f64>
+    fingerprint: u64
+    pred_fingerprint: u64
+    weights: Vec<f64>
+}
+
+# Los pesos de salida de `noise`, que el control 5 deja fijos en 0.
+fn is_noise_output(i: i32) -> bool {
+    let k = n_modules() - 1
+    let begin_at = module_start(k)
+    if i < begin_at or i >= begin_at + n_units() * unit_size(k) {
+        return false
+    }
+    return (i - begin_at) % unit_size(k) == unit_size(k) - 1
+}
+
+# El sesgo de `noise` no lo aprende esta tarea: es un módulo vecino con su propia actividad,
+# que la red comparte por la normalización pero no controla. Solo su peso de salida se
+# aprende (y, como no aporta nada, debería irse a 0).
+fn is_fixed(i: i32) -> bool {
+    let k = n_modules() - 1
+    let begin_at = module_start(k)
+    if i < begin_at or i >= begin_at + n_units() * unit_size(k) {
+        return false
+    }
+    return (i - begin_at) % unit_size(k) != unit_size(k) - 1
+}
+
+fn rate_at(job: Job, n: i32) -> f64 {
+    let cut = job.steps - job.steps / 4
+    if n < cut {
+        return job.rate
+    }
+    return job.rate * (to_f64(job.steps - n) / to_f64(job.steps - cut))
+}
+
+fn train(seed_: i32, job: Job, l: Lesion, p: Vec<f64>, begin_at: i32, up_to: i32) {
+    let grad = zeros64(n_weights())
+    let pres: Vec<f64> = vec_new(n_modules())
+    for k in 0..n_modules() {
+        pres.push(0.0)
+    }
+    let pres2: Vec<f64> = vec_new(n_modules())
+    for k in 0..n_modules() {
+        pres2.push(0.0)
+    }
+    let h2 = zeros64(all_n())
+    let extra2 = zeros64(3)
+    for n in begin_at..up_to {
+        present(seed_, l, n, pres)
+        # Con episodios (parte 8), el ejemplo queda igual los `episode` pasos y el premio llega
+        # al final. MC: el objetivo es el premio en todos los pasos. TD: el objetivo es la
+        # predicción del paso siguiente, con los módulos presentes en ese paso (semi-gradiente:
+        # el objetivo no se deriva); en el último paso, el premio. Con episodio 1, lo de siempre.
+        let t = n % job.episode
+        let x = example(seed_, 0, n / job.episode)
+        let mut y = goal(x)
+        if job.td and t < job.episode - 1 {
+            present(seed_, l, n + 1, pres2)
+            y = forward(p, x, pres2, job.lambda, h2, extra2)
+        }
+        gradient(p, x, y, pres, job.lambda, grad)
+        # la tasa es fija en los primeros 3/4 y en el último cuarto baja en línea recta hasta
+        # 0: así la red termina cerca de su óptimo y no en el último ruido de los ejemplos
+        # (INVESTIGACION.md, parte 6, sección 10, paso 4)
+        let rate = rate_at(job, n)
+        for i in 0..n_weights() {
+            if not is_fixed(i) and not (job.fixed_noise and is_noise_output(i)) {
+                p[i] = p[i] - rate * grad[i]
+            }
+        }
+        if job.mute_noise {
+            for i in 0..n_weights() {
+                if is_noise_output(i) {
+                    p[i] = 0.0
+                }
+            }
+        }
+    }
+}
+
+fn fingerprint_f64(h0: u64, x: f64) -> u64 {
+    return wrapping_mul(h0 ^ bits_f64(x), 1099511628211)
+}
+
+# La precisión en el conjunto de prueba de la medida m, con la lesión puesta. Suma a la
+# huella cada predicción. Medida 0: 1 - error cuadrático medio / varianza de y. Medidas 1 a 3:
+# 1 - varianza del error / varianza de y.
+fn precision(seed_: i32, job: Job, l: Lesion, p: Vec<f64>, m: i32, fingerprint: Vec<u64>) -> f64 {
+    let pres: Vec<f64> = vec_new(n_modules())
+    for k in 0..n_modules() {
+        pres.push(0.0)
+    }
+    let h = zeros64(all_n())
+    let extra = zeros64(3)
+    let ys = zeros64(n_test())
+    let mut mean_ = 0.0
+    let mut error = 0.0
+    let mut err_sum = 0.0
+    for n in 0..n_test() {
+        let x = example(seed_, m + 1, n)
+        let y = goal(x)
+        # Con episodios, la predicción que se mide es la media de las de cada paso.
+        present(seed_, l, test_step(job, m, n, 0), pres)
+        let mut output = forward(p, x, pres, job.lambda, h, extra)
+        if job.episode > 1 {
+            for t in 1..job.episode {
+                present(seed_, l, test_step(job, m, n, t), pres)
+                output = output + forward(p, x, pres, job.lambda, h, extra)
+            }
+            output = output / to_f64(job.episode)
+        }
+        fingerprint[0] = fingerprint_f64(fingerprint[0], output)
+        ys[n] = y
+        mean_ = mean_ + y
+        error = error + (output - y) * (output - y)
+        err_sum = err_sum + (output - y)
+    }
+    mean_ = mean_ / to_f64(n_test())
+    let mut var = 0.0
+    for n in 0..n_test() {
+        var = var + (ys[n] - mean_) * (ys[n] - mean_)
+    }
+    if m == 0 {
+        return 1.0 - error / var
+    }
+    # En una parte, lo que importa es si la red la sigue: se le quita al error su promedio
+    # (una constante no es parte de la función de esa entrada).
+    let e_mean = err_sum / to_f64(n_test())
+    return 1.0 - (error - to_f64(n_test()) * e_mean * e_mean) / var
+}
+
+fn measure(seed_: i32, job: Job, l: Lesion, p: Vec<f64>) -> RunResult {
+    let fingerprint: Vec<u64> = vec_new(1)
+    fingerprint.push(14695981039346656037)
+    let r = RunResult { measures: vec_new(n_measures()), fingerprint: 0, pred_fingerprint: 0, weights: copy64(p) }
+    for m in 0..n_measures() {
+        r.measures.push(precision(seed_, job, l, p, m, fingerprint))
+    }
+    r.pred_fingerprint = fingerprint[0]
+    let mut hh = fingerprint[0]
+    for i in 0..n_weights() {
+        hh = fingerprint_f64(hh, p[i])
+    }
+    r.fingerprint = hh
+    return r
+}
+
+fn game_weights(seed_: i32, job: Job) -> Vec<f64> {
+    let p = initial_weights(seed_)
+    if job.mute_noise {
+        for i in 0..n_weights() {
+            if is_noise_output(i) {
+                p[i] = 0.0
+            }
+        }
+    }
+    return p
+}
+
+# Los pesos de la red sana ya entrenada (para las lesiones después de aprender).
+fn trained(seed_: i32, job: Job) -> Vec<f64> {
+    let p = game_weights(seed_, job)
+    train(seed_, job, intact_lesion(), p, 0, job.steps)
+    return p
+}
+
+# Un experimento. Momento 0: la red aprende desde cero con la lesión puesta. Momento 1: la
+# lesión se pone sobre la red sana ya entrenada (p1), solo en la prueba.
+fn experiment(seed_: i32, job: Job, l: Lesion, moment: i32, p1: Vec<f64>) -> RunResult {
+    if moment == 1 {
+        return measure(seed_, job, l, p1)
+    }
+    let p = game_weights(seed_, job)
+    train(seed_, job, l, p, 0, job.steps)
+    return measure(seed_, job, l, p)
+}
+
+fn intact_(seed_: i32, job: Job) -> RunResult {
+    let p = trained(seed_, job)
+    return measure(seed_, job, intact_lesion(), p)
+}
+
+# --- imprimir ------------------------------------------------------------------------
+
+fn num(x: f64, width_: i32) -> str {
+    let mut t = text.to_fixed(x, 3)
+    if t == "-0.000" {
+        t = "0.000"
+    }
+    return text.pad_left(t, width_, " ")
+}
+
+fn print_out(r: RunResult) {
+    for m in 0..n_measures() {
+        print("   " + text.pad_right(measure_name(m), 22, " ") + num(r.measures[m], 9))
+    }
+    print("   huella: " + to_str(r.fingerprint))
+}
+
+# --- modos ---------------------------------------------------------------------------
+
+fn sample_mode(lambda: f64) {
+    let job = base_task()
+    job.lambda = lambda
+    print("== Muestra: individuo 0, sano, lambda = " + text.to_fixed(lambda, 2))
+    print("   pesos: " + to_str(n_weights()) + ", pasos: " + to_str(job.steps) +
+          ", tasa: " + text.to_fixed(job.rate, 3))
+    print("-- curva de aprendizaje (precisión total cada 2500 pasos)")
+    let p = initial_weights(0)
+    let mut n = 0
+    while n <= job.steps {
+        let r = measure(0, job, intact_lesion(), p)
+        print("   paso " + text.pad_left(to_str(n), 5, " ") + num(r.measures[0], 9))
+        if n < job.steps {
+            train(0, job, intact_lesion(), p, n, n + 2500)
+        }
+        n = n + 2500
+    }
+    print("-- al final")
+    let r = measure(0, job, intact_lesion(), p)
+    print_out(r)
+    let r2 = intact_(0, job)
+    print("   (entrenando de una vez, la misma huella: " + to_str(r2.fingerprint == r.fingerprint) + ")")
+}
+
+# Control 3: el gradiente contra diferencias finitas centradas, en el individuo 0, en los
+# pasos 0, 1000 y 19999 del entrenamiento sano, en las dos variantes.
+fn gradient_mode() {
+    print("== Control 3: el gradiente contra diferencias finitas")
+    let mut all_ok = true
+    let pres = present_intact()
+    let grad = zeros64(n_weights())
+    let h = zeros64(all_n())
+    let extra = zeros64(3)
+    for li in 0..2 {
+        let job = base_task()
+        job.lambda = lambda_of(li)
+        let p = initial_weights(0)
+        let mut done_ = 0
+        for step in [0, 1000, 19999] {
+            train(0, job, intact_lesion(), p, done_, step)
+            done_ = step
+            let x = example(0, 0, step)
+            let y = goal(x)
+            gradient(p, x, y, pres, job.lambda, grad)
+            let mut worst = 0.0
+            let mut abs_worst = 0.0
+            for i in 0..n_weights() {
+                let saved = p[i]
+                let eps = 0.000001
+                p[i] = saved + eps
+                let a = forward(p, x, pres, job.lambda, h, extra) - y
+                p[i] = saved - eps
+                let b = forward(p, x, pres, job.lambda, h, extra) - y
+                p[i] = saved
+                let numeric = (0.5 * a * a - 0.5 * b * b) / (2.0 * eps)
+                let dif = abs(numeric - grad[i])
+                if dif > abs_worst {
+                    abs_worst = dif
+                }
+                let scale = abs(numeric) + abs(grad[i])
+                if scale > 0.000001 and dif / scale > worst {
+                    worst = dif / scale
+                }
+            }
+            let ok = worst < 0.000001
+            if not ok {
+                all_ok = false
+            }
+            print("   variante " + to_str(li + 1) + ", paso " + text.pad_left(to_str(step), 4, " ") +
+                  ": mayor error relativo " + to_str(worst) + " (absoluto " + to_str(abs_worst) + ") -> bajo 1e-6: " + to_str(ok))
+        }
+    }
+    print("   todos bien: " + to_str(all_ok))
+}
+
+# Control 8: la red sana aprende (precisión total sobre 0,9) en N individuos.
+fn intact_mode(n: i32, lambda: f64, steps: i32, rate: f64) {
+    let job = base_task()
+    job.lambda = lambda
+    if steps > 0 {
+        job.steps = steps
+        job.rate = rate
+    }
+    print("== Control 8: la red sana aprende (lambda = " + text.to_fixed(lambda, 2) + ")")
+    print("   individuo   total   a y b       c       d")
+    let mut worst = 1.0
+    for s in 0..n {
+        let r = intact_(s, job)
+        print("   " + text.pad_left(to_str(s), 9, " ") + num(r.measures[0], 8) + num(r.measures[1], 8) +
+              num(r.measures[2], 8) + num(r.measures[3], 8))
+        if r.measures[0] < worst {
+            worst = r.measures[0]
+        }
+    }
+    print("   la peor precisión total: " + text.to_fixed(worst, 3) + " -> sobre 0,9: " + to_str(worst > 0.9))
+}
+
+# Lo mismo que imprime modules.py, para compararlo línea a línea (control 9).
+fn fingerprints_mode(n: i32) {
+    for s in 0..n {
+        for li in 0..2 {
+            let job = base_task()
+            job.lambda = lambda_of(li)
+            let r = intact_(s, job)
+            let mut t = "individuo " + to_str(s) + ", variante " + to_str(li + 1) + ": huella " + to_str(r.fingerprint) + "  medidas"
+            for m in 0..n_measures() {
+                t = t + " " + text.to_fixed(r.measures[m], 6)
+            }
+            print(t)
+        }
+    }
+}
+
+fn shape_name(f: i32) -> str {
+    return if f == weakened() { "atenuada" } else { "intermitente" }
+}
+
+fn line(title_: str, r: RunResult) -> str {
+    let mut t = "   " + text.pad_right(title_, 30, " ")
+    for m in 0..n_measures() {
+        t = t + num(r.measures[m], 8)
+    }
+    return t + "   " + to_str(r.fingerprint)
+}
+
+# Muestra de lesiones: individuo 0, en las dos variantes, en los dos momentos: la red sana, cada
+# módulo muerto, y cada módulo a 2/4 intermitente y atenuado. Es la referencia del paso 2.
+fn sample_mode_lesions() {
+    print("== Muestra de lesiones: individuo 0")
+    print("   medidas: total, a y b, c, d; y la huella")
+    for li in 0..2 {
+        let job = base_task()
+        job.lambda = lambda_of(li)
+        let p1 = trained(0, job)
+        for moment in 0..2 {
+            print("-- variante " + to_str(li + 1) + ", " + (if moment == 0 { "lesión antes de aprender" } else { "lesión después de aprender" }))
+            print(line("sana", experiment(0, job, intact_lesion(), moment, p1)))
+            for k in 0..n_modules() {
+                let everyone = (1 << n_modules()) - 1
+                print(line("sin " + modulo_name(k), experiment(0, job, lesion_of(everyone ^ (1 << k)), moment, p1)))
+                for f in 0..2 {
+                    let l = partial_lesion(everyone ^ (1 << k), 2, f)
+                    print(line(modulo_name(k) + " a 2/4 " + shape_name(f), experiment(0, job, l, moment, p1)))
+                }
+            }
+        }
+    }
+}
+
+fn absf(x: f64) -> f64 {
+    return if x < 0.0 { 0.0 - x } else { x }
+}
+
+# Los controles del paso 2 (INVESTIGACION.md, parte 6, sección 7: 1, 2, 4, 5 y 6).
+fn controls_mode() {
+    print("== Controles de las lesiones")
+    let everyone = (1 << n_modules()) - 1
+
+    # 1. salud completa = sano; salud 0 = la lesión de todo o nada (bit a bit)
+    let mut ok1 = true
+    let mut cases1 = 0
+    for li in 0..2 {
+        let job = base_task()
+        job.lambda = lambda_of(li)
+        let p1 = trained(0, job)
+        for moment in 0..2 {
+            let h_intact = experiment(0, job, intact_lesion(), moment, p1).fingerprint
+            for f in 0..2 {
+                if experiment(0, job, partial_lesion(0, levels(), f), moment, p1).fingerprint != h_intact {
+                    ok1 = false
+                }
+                cases1 = cases1 + 1
+                for k in 0..n_modules() {
+                    let m = everyone ^ (1 << k)
+                    let h0 = experiment(0, job, lesion_of(m), moment, p1).fingerprint
+                    if experiment(0, job, partial_lesion(m, 0, f), moment, p1).fingerprint != h0 {
+                        ok1 = false
+                    }
+                    cases1 = cases1 + 1
+                }
+            }
+        }
+    }
+    print("1. salud completa da el sano y salud 0 da la lesión, en las dos formas, los dos momentos y las dos variantes: " + to_str(ok1) + " (" + to_str(cases1) + " casos)")
+
+    # 2. participación: la fracción de pasos en que participa un módulo intermitente a s/4
+    let job = base_task()
+    let mut worst_z = 0.0
+    let mut dif_sum = 0.0
+    let mut n_cases = 0
+    for seed_ in 0..20 {
+        for k in 0..n_modules() {
+            for s in 1..levels() {
+                let mut inside = 0
+                for n in 0..job.steps {
+                    if turn(seed_, k, n) < s {
+                        inside = inside + 1
+                    }
+                }
+                let q = to_f64(s) / to_f64(levels())
+                let frac = to_f64(inside) / to_f64(job.steps)
+                let z = absf(frac - q) / sqrt(q * (1.0 - q) / to_f64(job.steps))
+                if z > worst_z {
+                    worst_z = z
+                }
+                dif_sum = dif_sum + (frac - q)
+                n_cases = n_cases + 1
+            }
+        }
+    }
+    let dif_mean = dif_sum / to_f64(n_cases)
+    print("2. participación: en 20 individuos, 6 módulos y salud 1 a 3, la mayor |z| es " + text.to_fixed(worst_z, 2) +
+          " -> bajo 4,5: " + to_str(worst_z < 4.5) + "; la diferencia media con s/4 es " + text.to_fixed(dif_mean, 5) +
+          " -> bajo 0,002: " + to_str(absf(dif_mean) < 0.002))
+
+    # 4. con lambda 0, g vale exactamente 1 en cada paso (la variante 1 no se toca)
+    let mut ok4 = true
+    let p = initial_weights(0)
+    let pres = present_intact()
+    let h = zeros64(all_n())
+    let extra = zeros64(3)
+    for n in 0..1000 {
+        let x = example(0, 0, n)
+        forward(p, x, pres, 0.0, h, extra)
+        if extra[0] != 1.0 {
+            ok4 = false
+        }
+    }
+    print("4. con lambda 0 la normalización vale exactamente 1 (1.000 ejemplos): " + to_str(ok4))
+
+    # 5. el argumento de la sección 1: sin normalización y con la salida de ruido fija en 0,
+    # ruido intermitente da las mismas predicciones que ruido muerto
+    let mut ok5 = true
+    let mute = base_task()
+    mute.mute_noise = true
+    let no_noise = everyone ^ (1 << (n_modules() - 1))
+    for seed_ in 0..3 {
+        let p1 = trained(seed_, mute)
+        for moment in 0..2 {
+            let dead = experiment(seed_, mute, lesion_of(no_noise), moment, p1).pred_fingerprint
+            for s in 1..levels() {
+                for f in 0..2 {
+                    if experiment(seed_, mute, partial_lesion(no_noise, s, f), moment, p1).pred_fingerprint != dead {
+                        ok5 = false
+                    }
+                }
+            }
+        }
+    }
+    print("5. con la salida de ruido fija en 0 (lambda 0), ruido a 1/4, 2/4 y 3/4 da las mismas predicciones que muerto (3 individuos, 2 formas, 2 momentos): " + to_str(ok5))
+    let mute1 = base_task()
+    mute1.mute_noise = true
+    mute1.lambda = lambda_of(1)
+    let p1 = trained(0, mute1)
+    let d1 = experiment(0, mute1, lesion_of(no_noise), 1, p1).pred_fingerprint != experiment(0, mute1, partial_lesion(no_noise, 2, intermittent()), 1, p1).pred_fingerprint
+    print("   y con normalización ya no (ruido sigue en la normalización): " + to_str(d1))
+
+    # 6. estabilidad: pesos y predicciones acotados en cada módulo a 1/4, 2/4 y 3/4, en las
+    # dos formas, en las dos variantes, antes de aprender (individuos 0 y 1)
+    let mut worst_p = 0.0
+    let mut cases6 = 0
+    for seed_ in 0..2 {
+        for li in 0..2 {
+            let t = base_task()
+            t.lambda = lambda_of(li)
+            for k in 0..n_modules() {
+                for s in 1..levels() {
+                    for f in 0..2 {
+                        let l = partial_lesion(everyone ^ (1 << k), s, f)
+                        let pp = game_weights(seed_, t)
+                        train(seed_, t, l, pp, 0, t.steps)
+                        for i in 0..n_weights() {
+                            if absf(pp[i]) > worst_p {
+                                worst_p = absf(pp[i])
+                            }
+                        }
+                        cases6 = cases6 + 1
+                    }
+                }
+            }
+        }
+    }
+    let ps = trained(0, base_task())
+    let mut intact_worst = 0.0
+    for i in 0..n_weights() {
+        if absf(ps[i]) > intact_worst {
+            intact_worst = absf(ps[i])
+        }
+    }
+    print("6. estabilidad: en " + to_str(cases6) + " casos, el mayor |peso| es " + text.to_fixed(worst_p, 2) +
+          " (en la red sana, " + text.to_fixed(intact_worst, 2) + ") -> bajo 50: " + to_str(worst_p < 50.0))
+}
+
+# --- los 20 individuos: mapas, curvas y análisis (INVESTIGACION.md, parte 6, secciones 5 y 6) -----
+
+fn n_masks() -> i32 { return 1 << n_modules() }
+fn complete() -> i32 { return n_masks() - 1 }
+fn n_maps() -> i32 { return 3 }
+fn all_map() -> i32 { return 0 }
+fn inter_map() -> i32 { return 1 }
+fn atten_map() -> i32 { return 2 }
+fn n_curves() -> i32 { return n_modules() * 3 * 2 * 2 }
+fn by_individual() -> i32 { return n_maps() * 2 * n_masks() + n_curves() }
+
+fn map_name(m: i32) -> str {
+    if m == all_map() { return "todo o nada" }
+    if m == inter_map() { return "intermitente a 2/4" }
+    return "atenuado a 2/4"
+}
+
+# El experimento j de un individuo. 0 a 383: mapa (j / 128), momento, máscara. 384 a 455: las
+# curvas: módulo, salud 1 a 3, forma, momento.
+fn job_lesion(j: i32) -> Lesion {
+    if j < n_maps() * 2 * n_masks() {
+        let map_ = j / (2 * n_masks())
+        let m = j % n_masks()
+        if map_ == all_map() {
+            return lesion_of(m)
+        }
+        return partial_lesion(m, 2, if map_ == inter_map() { intermittent() } else { weakened() })
+    }
+    let c = j - n_maps() * 2 * n_masks()
+    let k = c / 12
+    let out_ = 1 + (c % 12) / 4
+    let f = (c % 4) / 2
+    return partial_lesion(complete() ^ (1 << k), out_, f)
+}
+
+fn job_moment(j: i32) -> i32 {
+    if j < n_maps() * 2 * n_masks() {
+        return (j / n_masks()) % 2
+    }
+    return (j - n_maps() * 2 * n_masks()) % 2
+}
+
+fn i_map(n_sem: i32, v: i32, s: i32, map_: i32, moment: i32, m: i32) -> i32 {
+    return (v * n_sem + s) * by_individual() + (map_ * 2 + moment) * n_masks() + m
+}
+
+fn i_curve(n_sem: i32, v: i32, s: i32, k: i32, out_: i32, f: i32, moment: i32) -> i32 {
+    return (v * n_sem + s) * by_individual() + n_maps() * 2 * n_masks() + k * 12 + (out_ - 1) * 4 + f * 2 + moment
+}
+
+task worker_m(jobs: Chan<i32>, table: Shared, fingerprints: Shared, p1s: Vec<f64>,
+                  n_sem: i32, progress: Chan<i32>) -> i32 {
+    let length = n_weights()
+    let mut n = 0
+    while let Some(g) = jobs.recv() {
+        let block = g / by_individual()
+        let v = block / n_sem
+        let seed_ = block % n_sem
+        let j = g % by_individual()
+        let job = base_task()
+        job.lambda = lambda_of(v)
+        let p1 = zeros64(length)
+        p1.copy_from(p1s[block * length..(block + 1) * length])
+        let r = experiment(seed_, job, job_lesion(j), job_moment(j), p1)
+        for k in 0..n_measures() {
+            table.set(g * n_measures() + k, bits_f64(r.measures[k]))
+        }
+        fingerprints.set(g, r.fingerprint)
+        progress.send(1)
+        n = n + 1
+    }
+    return n
+}
+
+fn duration(sec: f64) -> str {
+    let t = to_i64(sec + 0.5)
+    let s = t % 60
+    let mut ss = to_str(s)
+    if s < 10 {
+        ss = "0" + ss
+    }
+    return to_str(t / 60) + " min " + ss + " s"
+}
+
+# El aviso de avance por la salida de errores: al cruzar cada 1 %, con 2 s o más desde el
+# anterior, y al terminar.
+fn wait_progress(progress: Chan<i32>, total: i32) {
+    let t0 = now()
+    let mut done = 0
+    let mut next_one = 1
+    let mut last = t0
+    eprint("experimentos: 0 de", total)
+    while done < total {
+        match progress.recv() {
+            Some(x) => { done = done + x }
+            None => { done = total }
+        }
+        let pct = 100 * done / total
+        let t = now()
+        if done == total or (pct >= next_one and t - last >= 2.0) {
+            let dt = t - t0
+            let missing = dt * to_f64(total - done) / to_f64(done)
+            eprint("experimentos:", done, "de", total, "(" + to_str(pct) + " %),",
+                   "van", duration(dt) + ", faltan", duration(missing))
+            last = t
+            next_one = pct + 1
+        }
+    }
+}
+
+fn value(table: Shared, g: i32, k: i32) -> f64 {
+    return f64_from_bits(table.get(g * n_measures() + k))
+}
+
+fn factorial(n: i32) -> f64 {
+    let mut f = 1.0
+    for i in 2..n + 1 {
+        f = f * to_f64(i)
+    }
+    return f
+}
+
+fn bits_en(m: i32) -> i32 {
+    let mut c = 0
+    for k in 0..n_modules() {
+        c = c + ((m >> k) & 1)
+    }
+    return c
+}
+
+# Shapley exacto del módulo k en un mapa: la suma, sobre las coaliciones S sin k, de
+# |S|! (n - |S| - 1)! / n! (v(S + k) - v(S)).
+fn shapley(table: Shared, n_sem: i32, v: i32, s: i32, map_: i32, moment: i32, k: i32, med: i32) -> f64 {
+    let n = n_modules()
+    let mut phi = 0.0
+    for m in 0..n_masks() {
+        if ((m >> k) & 1) == 0 {
+            let t = bits_en(m)
+            let w = factorial(t) * factorial(n - t - 1) / factorial(n)
+            let masked_mean = value(table, i_map(n_sem, v, s, map_, moment, m | (1 << k)), med)
+            let sin_k = value(table, i_map(n_sem, v, s, map_, moment, m), med)
+            phi = phi + w * (masked_mean - sin_k)
+        }
+    }
+    return phi
+}
+
+# La interacción de Shapley de la pareja (a, b): la suma, sobre las S sin a ni b, de
+# |S|! (n - |S| - 2)! / (n - 1)! (v(S + ab) - v(S + a) - v(S + b) + v(S)).
+fn interaction(table: Shared, n_sem: i32, v: i32, s: i32, map_: i32, moment: i32, a: i32, b: i32, med: i32) -> f64 {
+    let n = n_modules()
+    let mut t_int = 0.0
+    for m in 0..n_masks() {
+        if ((m >> a) & 1) == 0 and ((m >> b) & 1) == 0 {
+            let t = bits_en(m)
+            let w = factorial(t) * factorial(n - t - 2) / factorial(n - 1)
+            let ab = value(table, i_map(n_sem, v, s, map_, moment, m | (1 << a) | (1 << b)), med)
+            let sa = value(table, i_map(n_sem, v, s, map_, moment, m | (1 << a)), med)
+            let sb = value(table, i_map(n_sem, v, s, map_, moment, m | (1 << b)), med)
+            let s0 = value(table, i_map(n_sem, v, s, map_, moment, m), med)
+            t_int = t_int + w * (ab - sa - sb + s0)
+        }
+    }
+    return t_int
+}
+
+fn mean_(v: Vec<f64>) -> f64 {
+    let mut t = 0.0
+    for x in v {
+        t = t + x
+    }
+    return t / to_f64(v.len())
+}
+
+fn deviation(v: Vec<f64>) -> f64 {
+    if v.len() < 2 {
+        return 0.0
+    }
+    let m = mean_(v)
+    let mut t = 0.0
+    for x in v {
+        t = t + (x - m) * (x - m)
+    }
+    return sqrt(t / to_f64(v.len() - 1))
+}
+
+fn everyone(v: Vec<f64>, sign: f64) -> bool {
+    for x in v {
+        if not (x * sign > 0.0) {
+            return false
+        }
+    }
+    return true
+}
+
+# Firme con un signo: todos con ese signo y la media a más de dos errores estándar de 0.
+# Con un solo individuo basta el signo.
+fn steady_with(v: Vec<f64>, sign: f64) -> bool {
+    if not everyone(v, sign) {
+        return false
+    }
+    if v.len() < 2 {
+        return true
+    }
+    return absf(mean_(v)) > 2.0 * deviation(v) / sqrt(to_f64(v.len()))
+}
+
+fn steady(v: Vec<f64>) -> bool {
+    return steady_with(v, 1.0) or steady_with(v, -1.0)
+}
+
+fn count(v: Vec<f64>, sign: f64) -> i32 {
+    let mut c = 0
+    for x in v {
+        if x * sign > 0.0 {
+            c = c + 1
+        }
+    }
+    return c
+}
+
+fn summary(v: Vec<f64>) -> str {
+    let mut mn = v[0]
+    let mut mx = v[0]
+    for x in v {
+        if x < mn { mn = x }
+        if x > mx { mx = x }
+    }
+    return "media " + text.to_fixed(mean_(v), 3) + " [" + text.to_fixed(mn, 3) + ", " + text.to_fixed(mx, 3) +
+           "], negativos " + to_str(count(v, -1.0)) + " de " + to_str(v.len()) + ", firme: " + to_str(steady(v))
+}
+
+# Los números de las predicciones van también a modulos_q.csv, para que modules_analysis.py
+# los repita.
+fn note(q: Vec<str>, name_: str, v: Vec<f64>) {
+    q.push(name_ + "," + text.to_fixed(mean_(v), 6) + "," + text.to_fixed(deviation(v), 6) + "," +
+           to_str(count(v, -1.0)) + "," + to_str(count(v, 1.0)) + "," + to_str(steady(v)))
+}
+
+fn seeds_mode_m(n_sem: i32, workers: i32) {
+    let length = n_weights()
+    let p1s: Vec<f64> = vec_new(2 * n_sem * length)
+    for v in 0..2 {
+        let job = base_task()
+        job.lambda = lambda_of(v)
+        for s in 0..n_sem {
+            eprint("entrenando la red sana: variante", v + 1, "individuo", s + 1, "de", n_sem)
+            let p = trained(s, job)
+            for x in p {
+                p1s.push(x)
+            }
+        }
+    }
+    let total = 2 * n_sem * by_individual()
+    let table = shared_new(total * n_measures())
+    let fingerprints = shared_new(total)
+    let jobs: Chan<i32> = chan_new()
+    let progress: Chan<i32> = chan_new()
+    let hs: Vec<Task<i32>> = vec_new()
+    for w in 0..workers {
+        hs.push(spawn worker_m(jobs, table, fingerprints, copy64(p1s), n_sem, progress))
+    }
+    for g in 0..total {
+        jobs.send(g)
+    }
+    jobs.close()
+    wait_progress(progress, total)
+    let mut done = 0
+    for w in 0..hs.len() {
+        match hs.get(w) { Some(h) => { done = done + h.join() } None => {} }
+    }
+    let mut h: u64 = 14695981039346656037
+    for g in 0..total {
+        h = wrapping_mul(h ^ fingerprints.get(g), 1099511628211)
+    }
+    let mut h0: u64 = 14695981039346656037
+    for j in 0..by_individual() {
+        h0 = wrapping_mul(h0 ^ fingerprints.get(j), 1099511628211)
+    }
+
+    # los experimentos, uno por fila
+    match file_open("modulos_resultados.csv", "w") {
+        Ok(f) => {
+            write_out(f, "variante,individuo,trabajo,tipo,momento,mascara,modulo,salud,forma,huella,m0,m1,m2,m3\n")
+            for g in 0..total {
+                let block = g / by_individual()
+                let j = g % by_individual()
+                let l = job_lesion(j)
+                let mut kind = "curva"
+                let mut mask = -1
+                let mut modulo = -1
+                let mut out_ = 0
+                if j < n_maps() * 2 * n_masks() {
+                    let map_ = j / (2 * n_masks())
+                    kind = if map_ == all_map() { "todo" } else if map_ == inter_map() { "inter" } else { "aten" }
+                    mask = j % n_masks()
+                    out_ = if map_ == all_map() { 0 } else { 2 }
+                } else {
+                    let c = j - n_maps() * 2 * n_masks()
+                    modulo = c / 12
+                    out_ = 1 + (c % 12) / 4
+                }
+                let mut row = to_str(block / n_sem + 1) + "," + to_str(block % n_sem) + "," + to_str(j) + "," + kind + "," +
+                               to_str(job_moment(j)) + "," + to_str(mask) + "," + to_str(modulo) + "," + to_str(out_) + "," +
+                               shape_name(l.shape_) + "," + to_str(fingerprints.get(g))
+                for k in 0..n_measures() {
+                    row = row + "," + text.to_fixed(value(table, g, k), 6)
+                }
+                write_out(f, row + "\n")
+            }
+        }
+        Err(e) => { print("no se pudo abrir modulos_resultados.csv:", e) }
+    }
+
+    print("Experimentos: " + to_str(done) + " de " + to_str(total) + " (" + to_str(n_sem) + " individuos, 2 variantes) con " +
+          to_str(workers) + " trabajadores")
+    print("Huella del individuo 0 (variante 1): " + to_str(h0))
+    print("Huella de todo: " + to_str(h))
+    print("")
+
+    # Shapley de los tres mapas, a un CSV y a la tabla resumida
+    let phis = zeros64(2 * n_sem * n_maps() * 2 * n_modules() * n_measures())
+    match file_open("modulos_shapley.csv", "w") {
+        Ok(f) => {
+            write_out(f, "variante,individuo,mapa,momento,modulo,medida,shapley\n")
+            for v in 0..2 {
+                for s in 0..n_sem {
+                    for map_ in 0..n_maps() {
+                        for moment in 0..2 {
+                            for k in 0..n_modules() {
+                                for med in 0..n_measures() {
+                                    let phi = shapley(table, n_sem, v, s, map_, moment, k, med)
+                                    phis[((((v * n_sem + s) * n_maps() + map_) * 2 + moment) * n_modules() + k) * n_measures() + med] = phi
+                                    write_out(f, to_str(v + 1) + "," + to_str(s) + "," + to_str(map_) + "," + to_str(moment) + "," +
+                                             modulo_name(k) + "," + to_str(med) + "," + text.to_fixed(phi, 6) + "\n")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Err(e) => { print("no se pudo abrir modulos_shapley.csv:", e) }
+    }
+
+    # control 7: eficiencia en cada mapa
+    let mut worst_ef = 0.0
+    for v in 0..2 {
+        for s in 0..n_sem {
+            for map_ in 0..n_maps() {
+                for moment in 0..2 {
+                    for med in 0..n_measures() {
+                        let mut total_ = 0.0
+                        for k in 0..n_modules() {
+                            total_ = total_ + phis[((((v * n_sem + s) * n_maps() + map_) * 2 + moment) * n_modules() + k) * n_measures() + med]
+                        }
+                        let whole = value(table, i_map(n_sem, v, s, map_, moment, complete()), med) - value(table, i_map(n_sem, v, s, map_, moment, 0), med)
+                        if absf(total_ - whole) > worst_ef {
+                            worst_ef = absf(total_ - whole)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    print("Control 7: los 6 Shapley suman lo que va de la red vacía a la completa, en cada mapa: mayor diferencia " +
+          to_str(worst_ef) + " -> bajo 1e-9: " + to_str(worst_ef < 0.000000001))
+    print("")
+
+    for v in 0..2 {
+        for moment in 0..2 {
+            print("== Variante " + to_str(v + 1) + (if v == 0 { " (sin normalización)" } else { " (con normalización)" }) + ", " +
+                  (if moment == 0 { "lesión antes de aprender" } else { "lesión después de aprender" }))
+            for med in [0, 2] {
+                print("-- " + measure_name(med) + ": Shapley, media de los individuos (todo o nada / intermitente / atenuado)")
+                for k in 0..n_modules() {
+                    let mut t = "   " + text.pad_right(modulo_name(k), 10, " ")
+                    for map_ in 0..n_maps() {
+                        let xs = zeros64(n_sem)
+                        for s in 0..n_sem {
+                            xs[s] = phis[((((v * n_sem + s) * n_maps() + map_) * 2 + moment) * n_modules() + k) * n_measures() + med]
+                        }
+                        t = t + num(mean_(xs), 9) + (if steady(xs) { "*" } else { " " })
+                    }
+                    print(t)
+                }
+            }
+            print("")
+        }
+    }
+    print("   (* : firme en los individuos)")
+    print("")
+
+    # --- las predicciones
+    let q: Vec<str> = vec_new()
+    let strong_k = 2
+    let k_noise = 5
+    print("== RESPUESTA (DISENO_SEGUNDO.md, sección 6)")
+    # Q1 y Q2: razón de fuerte en la precisión en c, atenuada menos intermitente
+    let mut q1 = true
+    let mut q2 = true
+    for v in 0..2 {
+        let d0 = zeros64(n_sem)
+        let d1 = zeros64(n_sem)
+        for moment in 0..2 {
+            for s in 0..n_sem {
+                let base = phis[((((v * n_sem + s) * n_maps() + all_map()) * 2 + moment) * n_modules() + strong_k) * n_measures() + 2]
+                let ri = phis[((((v * n_sem + s) * n_maps() + inter_map()) * 2 + moment) * n_modules() + strong_k) * n_measures() + 2] / base
+                let ra = phis[((((v * n_sem + s) * n_maps() + atten_map()) * 2 + moment) * n_modules() + strong_k) * n_measures() + 2] / base
+                if moment == 0 { d0[s] = ra - ri } else { d1[s] = ra - ri }
+            }
+        }
+        print("Q1/Q2, variante " + to_str(v + 1) + ": razón de fuerte (precisión en c), atenuada - intermitente")
+        print("   antes de aprender:   " + summary(d0))
+        print("   después de aprender: " + summary(d1))
+        note(q, "q1_v" + to_str(v + 1), d0)
+        note(q, "q2_v" + to_str(v + 1), d1)
+        if not steady_with(d0, -1.0) { q1 = false }
+        if not (absf(mean_(d1)) < 0.5 * absf(mean_(d0)) and not steady(d1)) { q2 = false }
+    }
+    print("Q1. La atenuada subestima al que compensa (antes de aprender, firme en las dos variantes): " + to_str(q1))
+    print("Q2. Después de aprender, la diferencia se achica a menos de la mitad y deja de ser firme (las dos variantes): " + to_str(q2))
+    print("")
+
+    # Q3, Q4, Q4b: cada módulo a 2/4 intermitente menos muerto (curva a 2/4 contra la máscara sin él)
+    let mut q3 = true
+    let mut q3_total = true
+    let mut worst_ones = ""
+    for k in 0..n_modules() {
+        for moment in 0..2 {
+            for med in 0..n_measures() {
+                let d = zeros64(n_sem)
+                for s in 0..n_sem {
+                    d[s] = value(table, i_curve(n_sem, 0, s, k, 2, intermittent(), moment), med) -
+                           value(table, i_map(n_sem, 0, s, all_map(), moment, complete() ^ (1 << k)), med)
+                }
+                note(q, "q3_" + modulo_name(k) + "_m" + to_str(moment) + "_med" + to_str(med), d)
+                if steady_with(d, -1.0) {
+                    q3 = false
+                    worst_ones = worst_ones + " " + modulo_name(k) + "/" + to_str(moment) + "/m" + to_str(med)
+                    if med == 0 {
+                        q3_total = false
+                    }
+                }
+            }
+        }
+    }
+    print("Q3. Variante 1: ningún módulo a 2/4 intermitente queda firme peor que muerto (6 módulos, 2 momentos, 4 medidas): " + to_str(q3) +
+          (if q3 { "" } else { " (firmes peor:" + worst_ones + ")" }))
+    print("Q3, solo en la precisión total (la medida de la que habla el argumento; sección 10, paso 4): " + to_str(q3_total))
+    for v in 0..2 {
+        for moment in 0..2 {
+            let d = zeros64(n_sem)
+            for s in 0..n_sem {
+                d[s] = value(table, i_curve(n_sem, v, s, k_noise, 2, intermittent(), moment), 0) -
+                       value(table, i_map(n_sem, v, s, all_map(), moment, complete() ^ (1 << k_noise)), 0)
+            }
+            print("   ruido a 2/4 intermitente menos muerto, precisión total, variante " + to_str(v + 1) + ", momento " + to_str(moment) + ": " + summary(d))
+            note(q, "ruido_v" + to_str(v + 1) + "_m" + to_str(moment), d)
+        }
+    }
+    let d41 = zeros64(n_sem)
+    let d4b2 = zeros64(n_sem)
+    let d4b1 = zeros64(n_sem)
+    for s in 0..n_sem {
+        d41[s] = value(table, i_curve(n_sem, 1, s, k_noise, 2, intermittent(), 1), 0) - value(table, i_map(n_sem, 1, s, all_map(), 1, complete() ^ (1 << k_noise)), 0)
+        d4b2[s] = value(table, i_curve(n_sem, 1, s, k_noise, 2, intermittent(), 0), 0) - value(table, i_map(n_sem, 1, s, all_map(), 0, complete() ^ (1 << k_noise)), 0)
+        d4b1[s] = value(table, i_curve(n_sem, 0, s, k_noise, 2, intermittent(), 0), 0) - value(table, i_map(n_sem, 0, s, all_map(), 0, complete() ^ (1 << k_noise)), 0)
+    }
+    print("Q4. Variante 2, después de aprender: ruido intermitente firme peor que muerto: " + to_str(steady_with(d41, -1.0)) + " (se espera false: sección 10, paso 2)")
+    print("Q4b. Variante 2, antes de aprender: ruido intermitente firme peor que muerto, y en la variante 1 no: " +
+          to_str(steady_with(d4b2, -1.0) and not steady_with(d4b1, -1.0)))
+    print("")
+
+    # Q5: phi de ruido en la precisión total, intermitente menos todo o nada (y atenuado menos todo o nada)
+    let mut q5 = false
+    for moment in 0..2 {
+        let di = zeros64(n_sem)
+        let da = zeros64(n_sem)
+        for s in 0..n_sem {
+            let base = phis[((((1 * n_sem + s) * n_maps() + all_map()) * 2 + moment) * n_modules() + k_noise) * n_measures()]
+            di[s] = phis[((((1 * n_sem + s) * n_maps() + inter_map()) * 2 + moment) * n_modules() + k_noise) * n_measures()] - base
+            da[s] = phis[((((1 * n_sem + s) * n_maps() + atten_map()) * 2 + moment) * n_modules() + k_noise) * n_measures()] - base
+        }
+        print("Q5, variante 2, momento " + to_str(moment) + ": phi de ruido (precisión total), intermitente - todo o nada: " + summary(di))
+        print("   atenuado - todo o nada: " + summary(da))
+        note(q, "q5i_m" + to_str(moment), di)
+        note(q, "q5a_m" + to_str(moment), da)
+        if moment == 0 {
+            q5 = steady_with(di, 1.0) and not steady_with(da, 1.0)
+        }
+    }
+    print("Q5. Variante 2, antes de aprender: el mapa intermitente sobrestima a ruido (firme) y el atenuado no: " + to_str(q5))
+    print("")
+
+    # Q6: interacción de los dos par en la precisión en a y b, todo o nada, antes de aprender
+    for v in 0..2 {
+        let it = zeros64(n_sem)
+        for s in 0..n_sem {
+            it[s] = interaction(table, n_sem, v, s, all_map(), 0, 0, 1, 1)
+        }
+        print("Q6, variante " + to_str(v + 1) + ": interacción de par_1 y par_2 (precisión en a y b, antes de aprender): " + summary(it))
+        note(q, "q6_v" + to_str(v + 1), it)
+        if v == 0 {
+            print("Q6. Negativa en todos los individuos (variante 1): " + to_str(count(it, -1.0) == n_sem))
+        }
+    }
+    match file_open("modulos_q.csv", "w") {
+        Ok(f) => {
+            write_out(f, "nombre,media,desviacion,negativos,positivos,firme\n")
+            for i in 0..q.len() {
+                match q.get(i) {
+                    Some(t) => { write_out(f, t + "\n") }
+                    None => {}
+                }
+            }
+        }
+        Err(e) => { print("no se pudo abrir modulos_q.csv:", e) }
+    }
+}
+
+# --- prueba 1: que no se pueda callar (INVESTIGACION.md, parte 5) -------------------------
+
+# Lo que suma ruido a la salida cuando está (sin normalización): sus pesos de salida por su
+# actividad, que no cambian si su peso de salida queda fijo.
+fn noise_contribution(p: Vec<f64>) -> f64 {
+    let k = n_modules() - 1
+    let nk = field(k).len()
+    let mut c = 0.0
+    for u in 0..n_units() {
+        let base = module_start(k) + u * unit_size(k)
+        c = c + p[base + nk + 1] * tanh_(p[base + nk])
+    }
+    return c
+}
+
+# La varianza (suma de cuadrados) de y en el conjunto de prueba de la precisión total.
+fn var_sum_test(seed_: i32) -> f64 {
+    let ys = zeros64(n_test())
+    let mut mean_ = 0.0
+    for n in 0..n_test() {
+        ys[n] = goal(example(seed_, 1, n))
+        mean_ = mean_ + ys[n]
+    }
+    mean_ = mean_ / to_f64(n_test())
+    let mut v = 0.0
+    for n in 0..n_test() {
+        v = v + (ys[n] - mean_) * (ys[n] - mean_)
+    }
+    return v
+}
+
+fn mute_mode(n_sem: i32) {
+    print("== Prueba 1: ruido que no se puede callar (variante 1, lesión antes de aprender)")
+    print("   precisión total: ruido a 2/4 intermitente menos ruido muerto")
+    print("   individuo   peso libre   peso fijo   predicho (fijo)   c        huellas (fijo: muerto, intermitente)")
+    let no_noise = complete() ^ (1 << (n_modules() - 1))
+    let free = base_task()
+    let fixed = base_task()
+    fixed.fixed_noise = true
+    let free_d = zeros64(n_sem)
+    let fixed_d = zeros64(n_sem)
+    let mut rel_worst = 0.0
+    let mut abs_worst = 0.0
+    let mut sxy = 0.0
+    let mut sxx = 0.0
+    let empty = zeros64(n_weights())
+    for s in 0..n_sem {
+        let ml = experiment(s, free, lesion_of(no_noise), 0, empty)
+        let il = experiment(s, free, partial_lesion(no_noise, 2, intermittent()), 0, empty)
+        let mf = experiment(s, fixed, lesion_of(no_noise), 0, empty)
+        let ifj = experiment(s, fixed, partial_lesion(no_noise, 2, intermittent()), 0, empty)
+        free_d[s] = il.measures[0] - ml.measures[0]
+        fixed_d[s] = ifj.measures[0] - mf.measures[0]
+        let c = noise_contribution(initial_weights(s))
+        let predicted = 0.0 - 0.25 * c * c * to_f64(n_test()) / var_sum_test(s)
+        let rel = absf(fixed_d[s] - predicted) / absf(predicted)
+        if rel > rel_worst {
+            rel_worst = rel
+        }
+        if absf(fixed_d[s] - predicted) > abs_worst {
+            abs_worst = absf(fixed_d[s] - predicted)
+        }
+        sxy = sxy + fixed_d[s] * predicted
+        sxx = sxx + predicted * predicted
+        print("   " + text.pad_left(to_str(s), 9, " ") + num(free_d[s], 13) + num(fixed_d[s], 12) + num(predicted, 18) +
+              num(c, 9) + "   " + to_str(mf.fingerprint) + " " + to_str(ifj.fingerprint))
+    }
+    print("   peso libre: " + summary(free_d))
+    print("   peso fijo:  " + summary(fixed_d))
+    print("P1. Con el peso fijo, intermitente peor que muerto, firme; con el peso libre, no firme peor: " +
+          to_str(steady_with(fixed_d, -1.0) and not steady_with(free_d, -1.0)))
+    print("P1b. La diferencia es q (1 - q) c² / var(y), con menos de un 20 % de error en cada individuo: mayor error " +
+          text.to_fixed(100.0 * rel_worst, 1) + " % -> " + to_str(rel_worst < 0.2))
+    print("   (descriptivo, agregado después de correr: mayor error absoluto " + text.to_fixed(abs_worst, 4) +
+          "; pendiente de lo medido contra lo predicho, " + text.to_fixed(sxy / sxx, 3) + ")")
+}
+
+# --- parte 8: TD y MC en la red de módulos (INVESTIGACION.md, parte 8) ------------------------
+#
+#   modulos td_sample       individuo 0, sano, con MC y con TD: medidas y huella (para modules.py),
+#                            y el control 4 (un módulo ausente no cambia sus pesos)
+#   modulos td N T           N individuos, las 2 reglas, los mapas de todo o nada e intermitente
+#                            a 2/4 y cada módulo atenuado a 2/4, con T trabajadores; escribe
+#                            modulos_td_resultados.csv y modulos_td_shapley.csv y responde P0 a P3
+
+fn episode_td() -> i32 { return 5 }
+
+# Regla 0: MC; regla 1: TD. La variante 1 (sin normalización), con episodios de 5 pasos.
+fn rule_task(r: i32) -> Job {
+    let t = base_task()
+    # 0,10 y no 0,05: elegida mirando solo la red sana (INVESTIGACION.md, parte 8, sección 8)
+    t.rate = 0.1
+    t.episode = episode_td()
+    t.td = r == 1
+    return t
+}
+
+fn rule_name(r: i32) -> str {
+    return if r == 1 { "TD" } else { "MC" }
+}
+
+fn weight_greatest(p: Vec<f64>) -> f64 {
+    let mut m = 0.0
+    for x in p {
+        if absf(x) > m {
+            m = absf(x)
+        }
+    }
+    return m
+}
+
+fn mode_td_sample() {
+    print("== Fase 2, muestra: individuo 0, sano, episodios de " + to_str(episode_td()) + " pasos")
+    for r in 0..2 {
+        let job = rule_task(r)
+        let p = trained(0, job)
+        let res = measure(0, job, intact_lesion(), p)
+        print("-- " + rule_name(r) + " (mayor peso " + text.to_fixed(weight_greatest(p), 3) + ")")
+        print_out(res)
+    }
+    # Control 4: un módulo ausente (muerto o intermitente en su turno de ausencia) no cambia sus
+    # pesos. Se entrena 500 pasos con TD con par_1 muerto y con ruido intermitente a 2/4, y se
+    # mira que los pesos de par_1 no se muevan y que los de ruido no cambien en los pasos en que
+    # no está.
+    let job = rule_task(1)
+    let l = intact_lesion()
+    l.health[0] = 0
+    l.health[n_modules() - 1] = 2
+    let p = game_weights(0, job)
+    let before = copy64(p)
+    let mut ok = true
+    let k_r = n_modules() - 1
+    for n in 0..500 {
+        let previous = copy64(p)
+        train(0, job, l, p, n, n + 1)
+        let absent_r = turn(0, k_r, n) >= 2
+        for i in 0..n_weights() {
+            let en_par1 = i >= module_start(0) and i < module_start(1)
+            let in_noise = i >= module_start(k_r) and i < n_weights() - 1
+            if en_par1 and p[i] != before[i] {
+                ok = false
+            }
+            if in_noise and absent_r and p[i] != previous[i] {
+                ok = false
+            }
+        }
+    }
+    print("Control 4 (un módulo ausente no aprende de ese paso, con TD): " + to_str(ok))
+}
+
+# Solo la red sana (control P0 y, si hace falta, la elección de la tasa sin mirar lesiones):
+# N individuos con MC y con TD, la tasa en milésimas y los episodios en miles (0 = 20.000 pasos).
+fn mode_td_intact(n_sem: i32, thousandths: i32, miles: i32) {
+    print("== Fase 2, redes sanas: tasa " + text.to_fixed(to_f64(thousandths) / 1000.0, 3) + ", pasos " +
+          to_str(if miles > 0 { miles * 1000 } else { 20000 }))
+    for r in 0..2 {
+        let job = rule_task(r)
+        job.rate = to_f64(thousandths) / 1000.0
+        if miles > 0 {
+            job.steps = miles * 1000
+        }
+        let v = zeros64(n_sem)
+        let mut greatest = 0.0
+        for s in 0..n_sem {
+            let p = trained(s, job)
+            let res = measure(s, job, intact_lesion(), p)
+            v[s] = res.measures[0]
+            if weight_greatest(p) > greatest { greatest = weight_greatest(p) }
+        }
+        let mut mn = v[0]
+        for x in v {
+            if x < mn { mn = x }
+        }
+        print("   " + rule_name(r) + ": precisión total media " + text.to_fixed(mean_(v), 3) + ", la menor " + text.to_fixed(mn, 3) +
+              ", mayor peso " + text.to_fixed(greatest, 2))
+    }
+}
+
+# Los trabajos de un (individuo, regla): 0 a 255, mapa (0 todo o nada, 1 intermitente a 2/4),
+# momento y máscara; 256 a 267, cada módulo atenuado a 2/4 y el momento.
+fn by_ind_td() -> i32 { return 4 * n_masks() + 2 * n_modules() }
+
+fn lesion_td(j: i32) -> Lesion {
+    if j < 4 * n_masks() {
+        let map_ = j / (2 * n_masks())
+        let m = j % n_masks()
+        if map_ == 0 {
+            return lesion_of(m)
+        }
+        return partial_lesion(m, 2, intermittent())
+    }
+    let c = j - 4 * n_masks()
+    return partial_lesion(complete() ^ (1 << (c / 2)), 2, weakened())
+}
+
+fn moment_td(j: i32) -> i32 {
+    if j < 4 * n_masks() {
+        return (j / n_masks()) % 2
+    }
+    return (j - 4 * n_masks()) % 2
+}
+
+fn i_td(n_sem: i32, r: i32, s: i32, map_: i32, moment: i32, m: i32) -> i32 {
+    return (r * n_sem + s) * by_ind_td() + (map_ * 2 + moment) * n_masks() + m
+}
+
+fn i_td_aten(n_sem: i32, r: i32, s: i32, k: i32, moment: i32) -> i32 {
+    return (r * n_sem + s) * by_ind_td() + 4 * n_masks() + k * 2 + moment
+}
+
+task worker_td(jobs: Chan<i32>, table: Shared, fingerprints: Shared, weights: Shared, p1s: Vec<f64>,
+                   n_sem: i32, progress: Chan<i32>) -> i32 {
+    let length = n_weights()
+    let mut n = 0
+    while let Some(g) = jobs.recv() {
+        let block = g / by_ind_td()
+        let r = block / n_sem
+        let seed_ = block % n_sem
+        let j = g % by_ind_td()
+        let job = rule_task(r)
+        let p1 = zeros64(length)
+        p1.copy_from(p1s[block * length..(block + 1) * length])
+        let res = experiment(seed_, job, lesion_td(j), moment_td(j), p1)
+        for k in 0..n_measures() {
+            table.set(g * n_measures() + k, bits_f64(res.measures[k]))
+        }
+        fingerprints.set(g, res.fingerprint)
+        weights.set(g, bits_f64(weight_greatest(res.weights)))
+        progress.send(1)
+        n = n + 1
+    }
+    return n
+}
+
+fn shapley_td(table: Shared, n_sem: i32, r: i32, s: i32, map_: i32, moment: i32, k: i32, med: i32) -> f64 {
+    let n = n_modules()
+    let mut phi = 0.0
+    for m in 0..n_masks() {
+        if ((m >> k) & 1) == 0 {
+            let t = bits_en(m)
+            let w = factorial(t) * factorial(n - t - 1) / factorial(n)
+            let masked_mean = value(table, i_td(n_sem, r, s, map_, moment, m | (1 << k)), med)
+            let sin_k = value(table, i_td(n_sem, r, s, map_, moment, m), med)
+            phi = phi + w * (masked_mean - sin_k)
+        }
+    }
+    return phi
+}
+
+# La prueba del signo exacta y bilateral (INVESTIGACION.md, parte 7): p = mín(1, 2 P(X <= k)).
+fn p_sign(v: Vec<f64>) -> f64 {
+    let pos = count(v, 1.0)
+    let neg = count(v, -1.0)
+    let n = pos + neg
+    if n == 0 {
+        return 1.0
+    }
+    let k = if pos < neg { pos } else { neg }
+    let mut queue = 0.0
+    let mut c = 1.0
+    for i in 0..k + 1 {
+        if i > 0 {
+            c = c * to_f64(n - i + 1) / to_f64(i)
+        }
+        queue = queue + c
+    }
+    let mut p = 2.0 * queue
+    for i in 0..n {
+        p = p / 2.0
+    }
+    return if p > 1.0 { 1.0 } else { p }
+}
+
+# Holm con alfa 0,05 sobre las 4 pruebas principales: devuelve los p ajustados.
+fn holm4(ps: Vec<f64>) -> Vec<f64> {
+    let m = ps.len()
+    let order: Vec<i32> = vec_new(m)
+    let used: Vec<bool> = vec_new(m)
+    for i in 0..m {
+        used.push(false)
+    }
+    for r in 0..m {
+        let mut best = -1
+        for i in 0..m {
+            if not used[i] and (best < 0 or ps[i] < ps[best]) {
+                best = i
+            }
+        }
+        used[best] = true
+        order.push(best)
+    }
+    let aj = zeros64(m)
+    let mut previous = 0.0
+    for r in 0..m {
+        let i = order[r]
+        let mut a = to_f64(m - r) * ps[i]
+        if a > 1.0 { a = 1.0 }
+        if a < previous { a = previous }
+        previous = a
+        aj[i] = a
+    }
+    return aj
+}
+
+fn td_mode(n_sem: i32, workers: i32) {
+    let length = n_weights()
+    let p1s: Vec<f64> = vec_new(2 * n_sem * length)
+    for r in 0..2 {
+        let job = rule_task(r)
+        for s in 0..n_sem {
+            eprint("entrenando la red sana:", rule_name(r), "individuo", s + 1, "de", n_sem)
+            let p = trained(s, job)
+            for x in p {
+                p1s.push(x)
+            }
+        }
+    }
+    let total = 2 * n_sem * by_ind_td()
+    let table = shared_new(total * n_measures())
+    let fingerprints = shared_new(total)
+    let weights = shared_new(total)
+    let jobs: Chan<i32> = chan_new()
+    let progress: Chan<i32> = chan_new()
+    let hs: Vec<Task<i32>> = vec_new()
+    for w in 0..workers {
+        hs.push(spawn worker_td(jobs, table, fingerprints, weights, copy64(p1s), n_sem, progress))
+    }
+    for g in 0..total {
+        jobs.send(g)
+    }
+    jobs.close()
+    wait_progress(progress, total)
+    let mut done = 0
+    for w in 0..hs.len() {
+        match hs.get(w) { Some(h) => { done = done + h.join() } None => {} }
+    }
+    let mut h: u64 = 14695981039346656037
+    for g in 0..total {
+        h = wrapping_mul(h ^ fingerprints.get(g), 1099511628211)
+    }
+
+    match file_open("modulos_td_resultados.csv", "w") {
+        Ok(f) => {
+            write_out(f, "regla,individuo,trabajo,tipo,momento,mascara,modulo,huella,mayor_peso,m0,m1,m2,m3\n")
+            for g in 0..total {
+                let block = g / by_ind_td()
+                let j = g % by_ind_td()
+                let mut kind = "aten"
+                let mut mask = -1
+                let mut modulo = -1
+                if j < 4 * n_masks() {
+                    kind = if j < 2 * n_masks() { "todo" } else { "inter" }
+                    mask = j % n_masks()
+                } else {
+                    modulo = (j - 4 * n_masks()) / 2
+                }
+                let mut row = rule_name(block / n_sem) + "," + to_str(block % n_sem) + "," + to_str(j) + "," + kind + "," +
+                               to_str(moment_td(j)) + "," + to_str(mask) + "," + to_str(modulo) + "," +
+                               to_str(fingerprints.get(g)) + "," + text.to_fixed(f64_from_bits(weights.get(g)), 6)
+                for k in 0..n_measures() {
+                    row = row + "," + text.to_fixed(value(table, g, k), 6)
+                }
+                write_out(f, row + "\n")
+            }
+        }
+        Err(e) => { print("no se pudo abrir modulos_td_resultados.csv:", e) }
+    }
+    match file_open("modulos_td_shapley.csv", "w") {
+        Ok(f) => {
+            write_out(f, "regla,individuo,mapa,momento,modulo,medida,shapley\n")
+            for r in 0..2 {
+                for s in 0..n_sem {
+                    for map_ in 0..2 {
+                        for mo in 0..2 {
+                            for k in 0..n_modules() {
+                                for med in 0..n_measures() {
+                                    write_out(f, rule_name(r) + "," + to_str(s) + "," + to_str(map_) + "," + to_str(mo) + "," +
+                                             modulo_name(k) + "," + to_str(med) + "," +
+                                             text.to_fixed(shapley_td(table, n_sem, r, s, map_, mo, k, med), 9) + "\n")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Err(e) => { print("no se pudo abrir modulos_td_shapley.csv:", e) }
+    }
+
+    print("Fase 2: experimentos " + to_str(done) + " de " + to_str(total) + " (" + to_str(n_sem) + " individuos, MC y TD, episodios de " +
+          to_str(episode_td()) + " pasos) con " + to_str(workers) + " trabajadores")
+    print("Huella de todo: " + to_str(h))
+    let mut divergentes = 0
+    let mut greatest = 0.0
+    for g in 0..total {
+        let x = f64_from_bits(weights.get(g))
+        if x > greatest { greatest = x }
+        if not (x < 50.0) { divergentes = divergentes + 1 }
+    }
+    print("Control 3 (estabilidad): mayor peso " + text.to_fixed(greatest, 3) + "; experimentos con algún peso de 50 o más: " + to_str(divergentes))
+    print("")
+
+    let k_r = n_modules() - 1
+    let no_noise = complete() ^ (1 << k_r)
+    let ps = zeros64(4)
+    let means = zeros64(4)
+    let mut p0 = true
+    for r in 0..2 {
+        let intact_all = zeros64(n_sem)
+        let d = zeros64(n_sem)
+        let dphi = zeros64(n_sem)
+        for s in 0..n_sem {
+            intact_all[s] = value(table, i_td(n_sem, r, s, 0, 0, complete()), 0)
+            d[s] = value(table, i_td(n_sem, r, s, 1, 0, no_noise), 0) - value(table, i_td(n_sem, r, s, 0, 0, no_noise), 0)
+            dphi[s] = shapley_td(table, n_sem, r, s, 1, 0, k_r, 0) - shapley_td(table, n_sem, r, s, 0, 0, k_r, 0)
+        }
+        let mut mn = intact_all[0]
+        for x in intact_all {
+            if x < mn { mn = x }
+        }
+        if not (mn > 0.9) { p0 = false }
+        print("-- " + rule_name(r) + ", lesión antes de aprender")
+        print("   red sana, precisión total: media " + text.to_fixed(mean_(intact_all), 3) + ", la menor " + text.to_fixed(mn, 3))
+        print("   ruido a 2/4 intermitente menos muerto, precisión total: " + summary(d) + ", p del signo " + text.to_fixed(p_sign(d), 6))
+        print("   Shapley de ruido, intermitente menos todo o nada, precisión total: " + summary(dphi) + ", p del signo " +
+              text.to_fixed(p_sign(dphi), 6))
+        for k in 0..n_modules() - 1 {
+            let dk = zeros64(n_sem)
+            let ak = zeros64(n_sem)
+            for s in 0..n_sem {
+                let sin_k = complete() ^ (1 << k)
+                let dead = value(table, i_td(n_sem, r, s, 0, 0, sin_k), 0)
+                dk[s] = value(table, i_td(n_sem, r, s, 1, 0, sin_k), 0) - dead
+                ak[s] = value(table, i_td_aten(n_sem, r, s, k, 0), 0) - dead
+            }
+            print("   (sin predicción) " + text.pad_right(modulo_name(k), 8, " ") + " intermitente menos muerto: " + summary(dk))
+            print("   (sin predicción) " + text.pad_right(modulo_name(k), 8, " ") + " atenuado menos muerto:     " + summary(ak))
+        }
+        ps[r] = p_sign(d)
+        means[r] = mean_(d)
+        ps[2 + r] = p_sign(dphi)
+        means[2 + r] = mean_(dphi)
+        # los signos, para las pruebas de una cola: se guardan en el signo de la media
+    }
+    let aj = holm4(ps)
+    print("")
+    print("== RESPUESTA (DISENO_TD_MODULOS.md, sección 4; p corregidos con Holm sobre las 4 pruebas principales)")
+    print("P0. La red sana aprende con MC y con TD (precisión total mayor que 0,9 en todos): " + to_str(p0))
+    let p1 = means[1] < -0.005 and aj[1] < 0.05
+    let worst_mc = means[0] < -0.005 and aj[0] < 0.05
+    print("P1. TD: ruido intermitente peor que muerto (media " + text.to_fixed(means[1], 4) + ", p corregido " + text.to_fixed(aj[1], 6) + "): " + to_str(p1))
+    print("P1b. MC: no (media " + text.to_fixed(means[0], 4) + ", p corregido " + text.to_fixed(aj[0], 6) + "): " + to_str(not worst_mc))
+    let p2 = means[3] > 0.0 and aj[3] < 0.05
+    let over_mc = means[2] > 0.0 and aj[2] < 0.05
+    print("P2. TD: el mapa intermitente sobrestima a ruido (media " + text.to_fixed(means[3], 4) + ", p corregido " + text.to_fixed(aj[3], 6) + "): " + to_str(p2))
+    print("P2b. MC: no (media " + text.to_fixed(means[2], 4) + ", p corregido " + text.to_fixed(aj[2], 6) + "): " + to_str(not over_mc))
+    let mut p3 = true
+    let mut items_ = ""
+    for r in 0..2 {
+        for k in 0..n_modules() {
+            let dk = zeros64(n_sem)
+            for s in 0..n_sem {
+                let sin_k = complete() ^ (1 << k)
+                dk[s] = value(table, i_td(n_sem, r, s, 1, 1, sin_k), 0) - value(table, i_td(n_sem, r, s, 0, 1, sin_k), 0)
+            }
+            if steady_with(dk, -1.0) {
+                p3 = false
+                items_ = items_ + " " + rule_name(r) + "/" + modulo_name(k)
+            }
+        }
+    }
+    print("P3. Después de aprender, ningún módulo intermitente firme peor que muerto (precisión total, las 2 reglas): " + to_str(p3) + items_)
+}
+
+# --- la salud continua: el reparto por tramos (INVESTIGACION.md, parte 13) -------------------------
+
+# Los 15 tramos, en octavos: 1 de ancho 8, 2 de ancho 4, 4 de ancho 2 y 8 de ancho 1. En cada
+# uno, un módulo ausente de la máscara queda en el nivel de abajo y uno presente en el de arriba.
+fn n_spans() -> i32 { return 15 }
+
+fn span_width(t: i32) -> i32 {
+    return if t < 1 { 8 } else if t < 3 { 4 } else if t < 7 { 2 } else { 1 }
+}
+
+fn down_span(t: i32) -> i32 {
+    let first = if t < 1 { 0 } else if t < 3 { 1 } else if t < 7 { 3 } else { 7 }
+    return (t - first) * span_width(t)
+}
+
+fn by_ind_cont() -> i32 { return 2 * 2 * n_spans() * n_masks() }
+
+# El experimento j: momento, forma, tramo, máscara.
+fn lesion_cont(j: i32) -> Lesion {
+    let t = (j / n_masks()) % n_spans()
+    let m = j % n_masks()
+    let l = intact_lesion()
+    l.shape_ = (j / (n_spans() * n_masks())) % 2
+    l.parts = 2
+    for k in 0..n_modules() {
+        l.health[k] = down_span(t) + (if ((m >> k) & 1) == 1 { span_width(t) } else { 0 })
+    }
+    return l
+}
+
+fn cont_moment(j: i32) -> i32 { return j / (2 * n_spans() * n_masks()) }
+
+task cont_worker(jobs: Chan<i32>, table: Shared, fingerprints: Shared, p1s: Vec<f64>,
+                     begin_at: i32, progress: Chan<i32>) -> i32 {
+    let length = n_weights()
+    let mut n = 0
+    while let Some(g) = jobs.recv() {
+        let i = g / by_ind_cont()
+        let j = g % by_ind_cont()
+        let p1 = zeros64(length)
+        p1.copy_from(p1s[i * length..(i + 1) * length])
+        let r = experiment(begin_at + i, base_task(), lesion_cont(j), cont_moment(j), p1)
+        for k in 0..n_measures() {
+            table.set(g * n_measures() + k, bits_f64(r.measures[k]))
+        }
+        fingerprints.set(g, r.fingerprint)
+        progress.send(1)
+        n = n + 1
+    }
+    return n
+}
+
+# El Shapley exacto del módulo k dentro de un tramo; `start` es el experimento de la máscara 0.
+fn shapley_span(table: Shared, start: i32, k: i32, med: i32) -> f64 {
+    let n = n_modules()
+    let mut phi = 0.0
+    for m in 0..n_masks() {
+        if ((m >> k) & 1) == 0 {
+            let t = bits_en(m)
+            let w = factorial(t) * factorial(n - t - 1) / factorial(n)
+            phi = phi + w * (value(table, start + (m | (1 << k)), med) - value(table, start + m, med))
+        }
+    }
+    return phi
+}
+
+fn continuous_mode(n_sem: i32, workers: i32, begin_at: i32) {
+    let length = n_weights()
+    let how_many = n_sem - begin_at
+    let p1s: Vec<f64> = vec_new(how_many * length)
+    for s in begin_at..n_sem {
+        for x in trained(s, base_task()) {
+            p1s.push(x)
+        }
+    }
+    let total = how_many * by_ind_cont()
+    let table = shared_new(total * n_measures())
+    let fingerprints = shared_new(total)
+    let jobs: Chan<i32> = chan_new()
+    let progress: Chan<i32> = chan_new()
+    let hs: Vec<Task<i32>> = vec_new()
+    for w in 0..workers {
+        hs.push(spawn cont_worker(jobs, table, fingerprints, copy64(p1s), begin_at, progress))
+    }
+    for g in 0..total {
+        jobs.send(g)
+    }
+    jobs.close()
+    wait_progress(progress, total)
+    let mut done = 0
+    for w in 0..hs.len() {
+        match hs.get(w) { Some(h) => { done = done + h.join() } None => {} }
+    }
+    let mut h: u64 = 14695981039346656037
+    for g in 0..total {
+        h = wrapping_mul(h ^ fingerprints.get(g), 1099511628211)
+    }
+    match file_open("modulos_continua.csv", "w") {
+        Ok(f) => {
+            write_out(f, "individuo,momento,forma,abajo,ancho,mascara,huella,m0,m1,m2,m3\n")
+            for g in 0..total {
+                let j = g % by_ind_cont()
+                let t = (j / n_masks()) % n_spans()
+                let mut row = to_str(begin_at + g / by_ind_cont()) + "," + to_str(cont_moment(j)) + "," +
+                               shape_name(lesion_cont(j).shape_) + "," + to_str(down_span(t)) + "," +
+                               to_str(span_width(t)) + "," + to_str(j % n_masks()) + "," + to_str(fingerprints.get(g))
+                for k in 0..n_measures() {
+                    row = row + "," + text.to_fixed(value(table, g, k), 9)
+                }
+                write_out(f, row + "\n")
+            }
+        }
+        Err(e) => { print("no se pudo abrir modulos_continua.csv:", e) }
+    }
+    # la eficiencia de cada tramo, y los Shapley por tramo a un CSV
+    let mut worst = 0.0
+    match file_open("modulos_continua_shapley.csv", "w") {
+        Ok(f) => {
+            write_out(f, "individuo,momento,forma,abajo,ancho,modulo,medida,shapley\n")
+            for b in 0..total / n_masks() {
+                let start = b * n_masks()
+                let j = start % by_ind_cont()
+                let t = (j / n_masks()) % n_spans()
+                for med in 0..n_measures() {
+                    let mut total_ = 0.0
+                    for k in 0..n_modules() {
+                        let phi = shapley_span(table, start, k, med)
+                        total_ = total_ + phi
+                        write_out(f, to_str(begin_at + start / by_ind_cont()) + "," + to_str(cont_moment(j)) + "," +
+                                 shape_name(lesion_cont(j).shape_) + "," + to_str(down_span(t)) + "," + to_str(span_width(t)) + "," +
+                                 modulo_name(k) + "," + to_str(med) + "," + text.to_fixed(phi, 9) + "\n")
+                    }
+                    let dif = absf(total_ - (value(table, start + complete(), med) - value(table, start, med)))
+                    if dif > worst {
+                        worst = dif
+                    }
+                }
+            }
+        }
+        Err(e) => { print("no se pudo abrir modulos_continua_shapley.csv:", e) }
+    }
+    print("Experimentos: " + to_str(done) + " de " + to_str(total) + " (individuos " + to_str(begin_at) + " a " + to_str(n_sem - 1) + ") con " +
+          to_str(workers) + " trabajadores")
+    print("Huella de todo: " + to_str(h))
+    print("Eficiencia de cada tramo, mayor diferencia: " + to_str(worst) + " -> bajo 1e-9: " + to_str(worst < 0.000000001))
+}
+
+# Los controles de la salud continua: el gradiente con unidades a medias, y que los octavos
+# pares den lo mismo, bit a bit, que los cuartos.
+fn continuous_mode_control() {
+    let mut worst = 0.0
+    let grad = zeros64(n_weights())
+    let h = zeros64(all_n())
+    let extra = zeros64(3)
+    let pres: Vec<f64> = vec_new(n_modules())
+    for k in 0..n_modules() {
+        pres.push(0.5 + 0.5 * to_f64(k))
+    }
+    for li in 0..2 {
+        let job = base_task()
+        job.lambda = lambda_of(li)
+        let p = initial_weights(0)
+        train(0, job, intact_lesion(), p, 0, 1000)
+        for n in 1000..1020 {
+            let x = example(0, 0, n)
+            let y = goal(x)
+            gradient(p, x, y, pres, job.lambda, grad)
+            for i in 0..n_weights() {
+                let saved = p[i]
+                p[i] = saved + 0.000001
+                let a = forward(p, x, pres, job.lambda, h, extra) - y
+                p[i] = saved - 0.000001
+                let b = forward(p, x, pres, job.lambda, h, extra) - y
+                p[i] = saved
+                let dif = absf((0.5 * a * a - 0.5 * b * b) / 0.000002 - grad[i])
+                if dif > worst {
+                    worst = dif
+                }
+            }
+        }
+    }
+    print("gradiente con 0,5 a 3 unidades por módulo, contra diferencias finitas (40 ejemplos): mayor diferencia " +
+          to_str(worst) + " -> bajo 1e-8: " + to_str(worst < 0.00000001))
+    let mut equal = 0
+    let mut cases = 0
+    let p1 = trained(0, base_task())
+    for moment in 0..2 {
+        for f in 0..2 {
+            for s in 1..levels() {
+                for m in [0, 21, 42] {
+                    let l = partial_lesion(m, 2 * s, f)
+                    l.parts = 2
+                    for k in 0..n_modules() {
+                        if ((m >> k) & 1) == 1 {
+                            l.health[k] = 2 * levels()
+                        }
+                    }
+                    cases = cases + 1
+                    if experiment(0, base_task(), l, moment, p1).fingerprint ==
+                       experiment(0, base_task(), partial_lesion(m, s, f), moment, p1).fingerprint {
+                        equal = equal + 1
+                    }
+                }
+            }
+        }
+    }
+    print("a 2/8, 4/8 y 6/8, las mismas huellas que a 1/4, 2/4 y 3/4: " + to_str(equal) + " de " + to_str(cases))
+}
+
+fn write_out(f: File, t: str) {
+    match f.write(t) {
+        Ok(n) => {}
+        Err(e) => { print("no se pudo escribir:", e) }
+    }
+}
+
+fn argument(i: i32, default: str) -> str {
+    match arg(i) {
+        Some(a) => { return a }
+        None => { return default }
+    }
+}
+
+fn main() {
+    let mode = argument(0, "muestra")
+    if mode == "continua" {
+        let n = int(argument(1, "20")).unwrap_or(20)
+        let w = int(argument(2, "4")).unwrap_or(4)
+        continuous_mode(n, w, int(argument(3, "0")).unwrap_or(0))
+    } else if mode == "continua_control" {
+        continuous_mode_control()
+    } else if mode == "td" {
+        let n = int(argument(1, "20")).unwrap_or(20)
+        let w = int(argument(2, "4")).unwrap_or(4)
+        td_mode(n, w)
+    } else if mode == "td_sanos" {
+        let n = int(argument(1, "20")).unwrap_or(20)
+        let t = int(argument(2, "50")).unwrap_or(50)
+        let k = int(argument(3, "0")).unwrap_or(0)
+        mode_td_intact(n, t, k)
+    } else if mode == "td_muestra" {
+        mode_td_sample()
+    } else if mode == "callar" {
+        mute_mode(int(argument(1, "20")).unwrap_or(20))
+    } else if mode == "semillas" {
+        let n = int(argument(1, "20")).unwrap_or(20)
+        let w = int(argument(2, "4")).unwrap_or(4)
+        seeds_mode_m(n, w)
+    } else if mode == "lesiones" {
+        sample_mode_lesions()
+    } else if mode == "controles" {
+        controls_mode()
+    } else if mode == "huellas" {
+        fingerprints_mode(int(argument(1, "1")).unwrap_or(1))
+    } else if mode == "gradiente" {
+        gradient_mode()
+    } else if mode == "sanos" {
+        let n = int(argument(1, "20")).unwrap_or(20)
+        let l = int(argument(2, "0")).unwrap_or(0)
+        let steps = int(argument(3, "0")).unwrap_or(0)
+        let thousandths = int(argument(4, "20")).unwrap_or(20)
+        intact_mode(n, lambda_of(l), steps, to_f64(thousandths) / 1000.0)
+    } else {
+        let l = int(argument(1, "0")).unwrap_or(0)
+        sample_mode(lambda_of(l))
+    }
+}
